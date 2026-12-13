@@ -29,7 +29,8 @@ with sync_playwright() as api:
             raise AssertionError('Updated homepage is not available yet')
         probe.close()
     for width in [360,768,1440]:
-        page = browser.new_page(viewport={'width':width,'height':850})
+        context = browser.new_context(viewport={'width':width,'height':850})
+        page = context.new_page()
         page.set_default_timeout(12000)
         errors = []
         page.on('pageerror',lambda exc:(errors.append(str(exc)),print(str(exc)[:180])))
@@ -227,7 +228,7 @@ with sync_playwright() as api:
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert not errors,errors
         print('Passed',width,url)
-        page.close()
+        context.close()
     if live:
         for path in ('robots.txt','favicon.svg','sitemap.xml'):
             assert browser.new_page().request.get(url+path).ok,path
