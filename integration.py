@@ -12,7 +12,7 @@ with sync_playwright() as api:
         probe = browser.new_page()
         for attempt in range(21):
             response = probe.goto(url+'?release=kai-web-2&probe='+str(attempt))
-            if response.ok and probe.locator('#copy').count() and probe.locator('#feedback').count():
+            if response.ok and probe.locator('link[rel="canonical"]').get_attribute('href') == url:
                 break
             time.sleep(6)
         else:
@@ -62,6 +62,12 @@ with sync_playwright() as api:
         for path in ('robots.txt','favicon.svg','sitemap.xml'):
             assert browser.new_page().request.get(url+path).ok,path
         page=browser.new_page()
+        for address in ('http://kaivo.info.vn/', 'https://www.kaivo.info.vn/', 'https://deenv0.github.io/'):
+            try:
+                check=page.request.get(address,timeout=12000)
+                print('Routing',address,check.status,check.url)
+            except Exception as exc:
+                print('Routing check failed',address,str(exc).splitlines()[0])
         assert page.goto(url+'missing-kai-portfolio-route').status==404
         assert page.locator('a[href="/"]').count()
     browser.close()

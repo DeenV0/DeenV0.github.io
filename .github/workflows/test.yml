@@ -17,4 +17,4 @@ jobs:
       - run: python integration.py
       - name: Verify the published GitHub Pages site
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        run: python integration.py https://deenv0.github.io/
+        run: python integration.py https://kaivo.info.vn/
