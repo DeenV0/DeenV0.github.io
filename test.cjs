@@ -11,3 +11,5 @@ assert.throws(()=>audit("x,y\n1"))
 assert.equal(tickets('id,category,status,minutes\n1,A,open,').median_minutes,null)
 assert.throws(()=>tickets('id,category,status,minutes\n1,A,open,\n1,A,open,'))
 console.log("9 JS checks passed")
+
+require('./shiftpay/test.cjs')
