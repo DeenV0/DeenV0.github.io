@@ -2,7 +2,7 @@
 import sys
 import time
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 live = len(sys.argv) > 1
 if live:
@@ -98,7 +98,7 @@ with sync_playwright() as api:
                 page.wait_for_selector('#error:not(:empty)')
                 assert 'trùng' in page.inner_text('#error')
                 compare_csv('8,')
-                page.wait_for_function("document.querySelector('#error').textContent.includes('Thiếu')")
+                expect(page.locator('#error')).to_contain_text('Thiếu')
                 compare_csv('8,1')
                 page.wait_for_selector('#result')
                 assert page.locator('tbody td').all_text_contents()[-2:]==['6','8']
@@ -192,7 +192,7 @@ with sync_playwright() as api:
                         page.once('dialog',lambda d:d.accept() if accept else d.dismiss())
                     page.fill('#pass',pw)
                     page.set_input_files('#file',path)
-                    page.wait_for_function("document.querySelector('#pass').value===''")
+                    expect(page.locator('#pass')).to_have_value('')
                 shifts=backup('shift')
                 reviews=backup('lab')
                 restore(shifts,secret)
