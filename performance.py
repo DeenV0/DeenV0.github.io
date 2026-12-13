@@ -1,4 +1,5 @@
 """Mobile regression measurements. Tests use a loopback server or the live portfolio."""
+from playwright.sync_api import expect
 from statistics import median
 from urllib.parse import urljoin
 
@@ -25,6 +26,7 @@ def measure(browser, url, live):
            fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime||0,lcp:window.lcp,shift:window.shifts}
         }""")
         samples.append(metrics)
+        assert metrics['bytes']<65000 and metrics['fonts']==0,metrics
         p.close()
     print('PERF', 'live' if live else 'local', {k:round(median(s[k] for s in samples),4) for k in samples[0]})
     for width in [320,390,768]:
@@ -35,5 +37,38 @@ def measure(browser, url, live):
             result=p.evaluate("""()=>[document.documentElement.scrollWidth-innerWidth,
               [...document.querySelectorAll('button,a[href],input,select,textarea')].filter(e=>e.offsetWidth&&e.offsetHeight&&Math.min(e.offsetHeight,e.offsetWidth)<24).length,
               [...document.querySelectorAll('button,input,select,textarea')].filter(e=>e.offsetWidth&&!e.textContent.trim()&&!e.labels?.length&&!e.getAttribute('aria-label')&&!e.getAttribute('aria-labelledby')&&!e.title).map(e=>e.id||e.tagName).slice(0,4)]""")
-            if any(result):print('MOBILE',width,path,result)
+            assert not any(result), (width,path,result)
+            if path=='lab/' and width<=390:
+                assert p.locator('[data-side]').count()==70
+                assert p.locator('[data-side]').evaluate_all('nodes=>nodes.every(n=>n.offsetWidth>=40 && n.offsetHeight>=40)')
         p.close()
+    # Check the default English font delivery and basic keyboard path.
+    p=browser.new_page(viewport={'width':390,'height':840})
+    p.set_default_timeout(10000)
+    p.goto(url+'?lang=en')
+    p.wait_for_selector('body.ready')
+    p.evaluate('document.fonts.ready.then(()=>true)')
+    assert p.evaluate("""()=>[400,700].every(weight=>[...document.fonts].some(f=>f.family==='DM'&&(f.weight==='normal'?400:+f.weight)===weight&&f.status==='loaded'))""")
+    p.keyboard.press('Tab')
+    assert p.locator('.skip').evaluate('el=>el===document.activeElement')
+    p.keyboard.press('Enter')
+    p.wait_for_url('**#projects')
+    p.goto(urljoin(url,'ticketlens/?lang=en'))
+    p.fill('#search','TL-0042')
+    expect(p.locator('.metric strong').first).to_have_text('1')
+    p.fill('#search','')
+    expect(p.locator('.metric strong').first).to_have_text('5,000')
+    p.goto(urljoin(url,'datacheck/?lang=en'))
+    p.click('[data-tab="1"]')
+    p.select_option('#filter','duplicate')
+    expect(p.locator('#rows tbody tr')).to_have_count(2)
+    p.click('[data-tab="2"]')
+    p.select_option('#mode','median')
+    p.click('#apply')
+    expect(p.locator('#rows tbody tr')).to_have_count(14)
+    p.goto(urljoin(url,'sheetdiff/?lang=en'))
+    p.select_option('#filter','3')
+    expect(p.locator('tbody tr')).to_have_count(3)
+    p.select_option('#filter','1')
+    expect(p.locator('tbody tr')).to_have_count(1)
+    p.close()

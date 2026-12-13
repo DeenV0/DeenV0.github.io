@@ -21,7 +21,7 @@ function applyTheme() {
     ? '<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z"/>'
     : '<circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/>'
   $('meta[name="theme-color"]').content = light ? '#f5f8ff' : '#090e18'
-  if (paintedTheme !== light) {
+  if (paintedTheme !== undefined && paintedTheme !== light) {
     landscape(light)
     paintedTheme = light
   }
@@ -40,6 +40,7 @@ function translate() {
   document.documentElement.lang = lang
   document.title = t('Kai Vo | IT Support & Python','Kai Vo | Hỗ trợ IT và lập trình Python')
   all('[data-v]').forEach(e => {
+    if (!vi && !e.dataset.e) return
     e.dataset.e ??= e.textContent
     const value = vi ? e.dataset.v : e.dataset.e
     if (e.textContent !== value) e.textContent = value
@@ -109,16 +110,26 @@ function scheduleMark() {
 }
 translate()
 document.body.classList.add('ready')
-const pictures = [...all('article canvas')]
-if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) if (entry.isIntersecting) {
-      icon(entry.target, pictures.indexOf(entry.target))
-      observer.unobserve(entry.target)
-    }
-  }, {rootMargin:'200px'})
-  pictures.forEach(c => observer.observe(c))
-} else pictures.forEach(icon)
+// Let the text and controls paint before the decorative pixel art.
+requestAnimationFrame(() => {
+  setTimeout(() => {
+    landscape(light)
+    paintedTheme = light
+    observeCards()
+  }, 0)
+})
+function observeCards() {
+  const pictures = [...all('article canvas')]
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        icon(entry.target, pictures.indexOf(entry.target))
+        observer.unobserve(entry.target)
+      }
+    }, {rootMargin:'200px'})
+    pictures.forEach(c => observer.observe(c))
+  } else pictures.forEach(icon)
+}
 scheduleMark()
 window.addEventListener('scroll',scheduleMark,{passive:true})
 window.addEventListener('resize',scheduleMark)
