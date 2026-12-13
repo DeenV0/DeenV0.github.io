@@ -12,6 +12,15 @@ A bilingual portfolio for IT support, Python and Vietnamese AI evaluation. It in
 | [ShiftPay](https://kaivo.info.vn/en/shiftpay/) | Check hours, overtime and pay against a monthly statement | [Source](shiftpay/) |
 | [SheetDiff](https://kaivo.info.vn/sheetdiff/) | Compare two stock lists by SKU and export a filtered change log | [Source](sheetdiff/index.html) |
 
+## Worked examples
+
+[Read the five case studies](https://kaivo.info.vn/case-studies/) and repeat each check with synthetic data.
+
+- [ShiftPay](https://kaivo.info.vn/case-studies/#shiftpay) reconciles a split day and an overnight shift against a 12-hour statement. The sample gap is 100,000 VND at the base rate.
+- [SheetDiff](https://kaivo.info.vn/case-studies/#sheetdiff) groups three field edits under two changed products, even when the row and column orders change.
+
+Run `node test.cjs` for local checks and `python integration.py` for browser workflows, downloads and the case study layout.
+
 ## Privacy and backups
 
 [Manage local data](https://kaivo.info.vn/privacy/?lang=en) for ShiftPay and EvalLab. Back up each application separately. A backup includes all saved months or all saved reviews and drafts for the selected tool. No password recovery is available. Use a password manager. Before replacing existing records, close other tabs, back up current data, then confirm the preview. Restoring a file replaces the selected dataset. It does not merge records.
@@ -66,6 +75,6 @@ Homepage styles live in index.html to avoid a separate blocking request. The sma
 
 ## Search and sharing
 
-Edit the original seven pages and the bilingual metadata in `seo.py`. Edit `locale-source.js` for language switching. Run `python seo.py` to regenerate alternate routes, `locale.js` and [sitemap.xml](https://kaivo.info.vn/sitemap.xml). Run `python seo_check.py` before committing. The integration suite checks all 14 URLs in Chromium, including language switches and social image responses.
+Edit the original seven pages and the bilingual metadata in `seo.py`. Edit `locale-source.js` for language switching. Run `python seo.py` to regenerate alternate routes, `locale.js` and [sitemap.xml](https://kaivo.info.vn/sitemap.xml). Run `python seo_check.py` before committing. The integration suite checks all 15 URLs in Chromium, including language switches and social image responses.
 
 The English home and four English tools have Vietnamese versions under `/vi/`. ShiftPay and Privacy use Vietnamese by default and have English versions under `/en/`. Existing language query links remain supported. Each translation has a self-referencing canonical and reciprocal language links.

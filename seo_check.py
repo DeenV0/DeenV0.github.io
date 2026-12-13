@@ -22,7 +22,7 @@ def static_check():
  titles=set()
  for p,expected in generate():assert p.read_text()==expected,p
  locs=[el.text for el in ET.parse('sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
- assert sorted(locs)==sorted(url(k,l) for k in DATA for l in ('en','vi'))
+ assert sorted(locs)==sorted([url(k,l) for k in DATA for l in ('en','vi')]+[BASE+'/case-studies/'])
  assert BASE+'/sitemap.xml' in Path('robots.txt').read_text()
  for k in DATA:
   raw=Path('social/'+k+'.png').read_bytes()
@@ -66,10 +66,20 @@ def browser_check(browser,base,live):
     p.wait_for_url(urljoin(base,path(k,'vi' if l=='en' else 'en')))
     assert p.locator('html').get_attribute('lang')!=l
   p.close()
+ for width in (320,768,1440):
+  p=browser.new_page(viewport={'width':width,'height':840})
+  assert p.goto(base+'case-studies/').ok
+  assert p.locator('article').count()==5
+  assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  for key in ('lab','ticketlens','datacheck','shiftpay','sheetdiff'):
+   assert p.locator('article#'+key+' .links a').first.get_attribute('href')==path(key,'en')
+   for lang in ('en','vi'):
+    assert '/case-studies/#'+key in file('home',lang).read_text()
+  p.close()
  if live:
   with browser.new_page() as p:
    r=p.request.get(base+'sitemap.xml')
-   assert r.ok and len(ET.fromstring(r.body()))==14
+   assert r.ok and len(ET.fromstring(r.body()))==15
  print('SEO routes passed',base)
 
 if __name__=='__main__':static_check()
