@@ -13,6 +13,7 @@ with sync_playwright() as api:
         for attempt in range(21):
             response = probe.goto(url+'?release=kai-web-2&probe='+str(attempt))
             if (response.ok and probe.locator('link[rel="canonical"]').get_attribute('href') == url
+                and probe.locator('a.demo[href*="shiftpay/"]').count()==1
                 and probe.locator('a.demo[href*="sheetdiff/"]').count() == 1):
                 break
             time.sleep(6)
@@ -107,6 +108,47 @@ with sync_playwright() as api:
                     page.click('#textReport')
                 report=event.value.path().read_text('utf8')
                 assert '100/100' in report and 'Both responses agree.' in report and 'Example correction' in report
+        page.goto(url)
+        page.wait_for_selector('body.ready')
+        page.click('a.demo[href*="shiftpay/"]')
+        page.wait_for_selector('#calendar button')
+        page.click('#demo')
+        assert page.inner_text('#hours')=='16h00'
+        assert page.inner_text('#ot')=='2h00'
+        assert '100000' in ''.join(c for c in page.inner_text('#gap') if c.isdigit())
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.click('#settings')
+        page.fill('#factor','1.5')
+        page.click('#prefs .primary')
+        assert '425000'==''.join(c for c in page.inner_text('#total') if c.isdigit())
+        page.click('#lang')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        if width==1440:
+            from zipfile import ZipFile
+            with page.expect_download() as event:
+                page.click('#xlsx')
+            with ZipFile(event.value.path()) as archive:
+                assert archive.testzip() is None
+                assert b'<v>425000</v>' in archive.read('xl/worksheets/sheet1.xml')
+                assert b'21:00' in archive.read('xl/worksheets/sheet2.xml')
+            assert page.pdf(format='A4').startswith(b'%PDF')
+            page.click('#demo')
+            assert page.locator('tbody tr').count()==0
+            page.click('#first')
+            page.fill('#start','22:00')
+            page.fill('#end','06:00')
+            page.fill('#pause','30')
+            page.click('#entry .primary')
+            page.reload()
+            page.wait_for_selector('tbody tr')
+            assert page.inner_text('#hours')=='7h30'
+            page.click('tbody button:first-child')
+            page.fill('#pause','0')
+            page.click('#entry .primary')
+            assert page.inner_text('#hours')=='8h00'
+            page.once('dialog',lambda dialog:dialog.accept())
+            page.click('tbody .danger')
+            assert page.locator('tbody tr').count()==0
         assert not errors,errors
         print('Passed',width,url)
         page.close()
