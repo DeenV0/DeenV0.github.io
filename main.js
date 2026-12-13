@@ -111,13 +111,13 @@ function scheduleMark() {
 translate()
 document.body.classList.add('ready')
 // Let the text and controls paint before the decorative pixel art.
-requestAnimationFrame(() => {
-  setTimeout(() => {
+document.addEventListener("DOMContentLoaded", () => {
+  requestAnimationFrame(() => {
     landscape(light)
     paintedTheme = light
     observeCards()
-  }, 0)
-})
+  })
+}, {once:true})
 function observeCards() {
   const pictures = [...all('article canvas')]
   if ('IntersectionObserver' in window) {
