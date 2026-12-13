@@ -12,7 +12,8 @@ with sync_playwright() as api:
         probe = browser.new_page()
         for attempt in range(21):
             response = probe.goto(url+'?release=kai-web-2&probe='+str(attempt))
-            if response.ok and probe.locator('link[rel="canonical"]').get_attribute('href') == url:
+            if (response.ok and probe.locator('link[rel="canonical"]').get_attribute('href') == url
+                and probe.locator('a.demo[href*="sheetdiff/"]').count() == 1):
                 break
             time.sleep(6)
         else:
@@ -55,7 +56,11 @@ with sync_playwright() as api:
             page.wait_for_selector('body.ready')
         page.click('#lang')
         assert page.locator('html').get_attribute('lang')=='en'
-        if not live:
+        if live:
+            page.click('a.demo[href*="sheetdiff/"]')
+            page.wait_for_selector("#stats b")
+            assert page.locator("#stats b").all_text_contents()==["1","1","2","1"]
+        else:
             page.click("#lang")
             page.click('a.demo[href*="sheetdiff/"]')
             assert page.locator('#stats b').all_text_contents()==['1','1','2','1']
