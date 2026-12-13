@@ -50,7 +50,7 @@ function review(){
  <section class="panel result"><div class="row"><strong>${t('Verdict','Kết luận')} · ${result(r.preference)}</strong><b>A · ${evaluate(r).A}/100 &nbsp; B · ${evaluate(r).B}/100</b></div>
  <p>${t('Your reasoning','Nhận xét của bạn')}</p><pre>${escapeHTML(r.rationale)}</pre>
  ${r.correction?'<p>'+t('Rewrite','Bản sửa')+'</p><pre>'+escapeHTML(r.correction)+'</pre>':''}
- ${reference()}<div class="tabs space"><button id="edit">${t('Edit review','Sửa bài')}</button><button id="export">JSON</button><button class="primary" id="another">${t('Next unfinished','Bài chưa chấm')}</button></div></section>`:`
+ ${reference()}<div class="tabs space"><button id="edit">${t('Edit review','Sửa bài')}</button><button id="textReport">${t('Review TXT','Báo cáo TXT')}</button><button id="export">JSON</button><button class="primary" id="another">${t('Next unfinished','Bài chưa chấm')}</button></div></section>`:`
  <section class="panel"><div class="row"><h2>${t('Scorecard','Bảng chấm')}</h2><span id="progress" class="badge">${progress()}</span></div>
  <details class="space"><summary>${t('Scoring guide','Hướng dẫn chấm')}</summary><p>${t('1 incorrect · 2 major issues · 3 partial · 4 minor issues · 5 meets the criterion. Multiply each rating by its weight and divide the sum by 5. A gap below 3 is a tie. A critical flag disqualifies the response. Flag both for neither.', '1 sai · 2 lỗi lớn · 3 đạt một phần · 4 lỗi nhỏ · 5 đáp ứng đầy đủ. Nhân điểm từng mục với trọng số rồi chia tổng cho 5. Chênh dưới 3 điểm là hòa. Loại phản hồi có lỗi nghiêm trọng. Đánh dấu cả hai nếu cả hai đều sai nghiêm trọng.')}</p></details>
  <div class="line"><span></span><div class="a"><b>A</b></div><div class="b"><b>B</b></div></div>${form}
@@ -67,6 +67,7 @@ function review(){
  if(!c.key)$('#remove').onclick=()=>{if(confirm(t('Delete pair and review?','Xóa cặp và lượt chấm?'))){state.custom=state.custom.filter(x=>x!==c);delete state.reviews[c.id];go(0,bank[0].id)}}
  if(r.done){
   $('#edit').onclick=()=>{r.done=false;update();draw()}
+  $('#textReport').onclick=()=>download(c.id+'.txt',reviewText(pack(c)))
   $('#export').onclick=()=>download(c.id+'.json',JSON.stringify(pack(c),null,2))
   $('#another').onclick=()=>{const next=all().find(x=>!state.reviews[x.id]?.done);next?go(0,next.id):go(2)}
   return
@@ -116,9 +117,21 @@ function list(cases){
  }).join('')
  document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>go(0,b.dataset.id))
 }
+function reviewText(row){
+ const {review:r,answers}=row
+ const sections=['EvalLab · '+row.id+' · '+row.updated,row.prompt]
+ for(const side of sides){
+  sections.push(side+' · '+row[side]+'/100'+(r.critical[side]?' · '+t('Critical','Nghiêm trọng'):''),answers[side],
+   labels().slice(0,7).map((name,i)=>name+' ('+weights[i]+'%)  '+r.scores[side][i]+'/5').join('\n'))
+ }
+ sections.push(t('Verdict','Kết luận')+' · '+result(row.preference),r.rationale)
+ if(r.correction)sections.push(t('Suggested answer','Câu trả lời đề xuất'),r.correction)
+ if(row.key)sections.push(t('Synthetic practice key','Đáp án mô phỏng')+' · '+result(row.key))
+ return sections.join('\n\n')
+}
 function download(name,content){
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([content],{type:name.endsWith('csv')?'text/csv':'application/json'}))
+ a.href=URL.createObjectURL(new Blob([content],{type:name.endsWith('.txt')?'text/plain;charset=utf-8':name.endsWith('csv')?'text/csv':'application/json'}))
  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
 }
 function pack(c){
