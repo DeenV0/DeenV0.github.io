@@ -3,14 +3,14 @@ let vi=false
 const t=(en,v)=>vi?v:en
 const projects=[
  ['EvalLab','Practice on 100 synthetic cases or review your own answers. Track and export your scores.','Luyện với 100 bài mô phỏng hoặc tự nhập hai câu trả lời. Theo dõi và xuất kết quả.'],
- ['DataCheck','Check CSV files for missing values and duplicate rows before analysis.','Kiểm tra ô trống và dòng trùng lặp trong CSV trước khi phân tích.'],
+ ['DataCheck','Profile CSV, Excel and JSON data, preview cleaning rules and export a quality report.','Phân tích CSV, Excel và JSON, xem trước thay đổi và xuất báo cáo chất lượng.'],
  ['TicketLens','Explore support volume, open tickets and median resolution time.','Phân tích số ticket, lượng tồn và thời gian xử lý trung vị.']
 ]
 function render(){
  document.documentElement.lang=vi?'vi':'en'
  document.querySelectorAll('[data-v]').forEach(e=>{e.dataset.e??=e.textContent;e.textContent=vi?e.dataset.v:e.dataset.e})
  $('#lang').textContent=t('VI','EN')
- $('#grid').innerHTML=projects.map(([name,en,v],n)=>`<article><canvas width="180" height="78" aria-hidden="true"></canvas><div class="copy"><h3>${name}${n===0?" 2.0":""}</h3><p>${t(en,v)}</p><div class="row">${n===0?'<a class="lab-link" href="./lab/index.html?lang='+t('en','vi')+'">'+t('Open EvalLab','Mở EvalLab')+'</a>':'<button data-demo="'+n+'">'+t('Try demo','Chạy thử')+'</button>'}<a href="https://github.com/DeenV0/${name.toLowerCase()}" target="_blank" rel="noopener">${t('Python source','Mã Python')}</a></div></div></article>`).join('')
+ $('#grid').innerHTML=projects.map(([name,en,v],n)=>`<article><canvas width="180" height="78" aria-hidden="true"></canvas><div class="copy"><h3>${name}${n<2?" 2.0":""}</h3><p>${t(en,v)}</p><div class="row">${n<2?'<a class="lab-link" href="./'+(n===0?'lab':'datacheck')+'/index.html?lang='+t('en','vi')+'">'+t('Open ','Mở ')+name+'</a>':'<button data-demo="'+n+'">'+t('Try demo','Chạy thử')+'</button>'}<a href="https://github.com/DeenV0/${name.toLowerCase()}" target="_blank" rel="noopener">${t('Python source','Mã Python')}</a></div></div></article>`).join('')
  document.querySelectorAll('article canvas').forEach(icon)
  document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>openTool(+b.dataset.demo))
 }

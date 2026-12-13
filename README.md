@@ -19,3 +19,5 @@ Run `node test.cjs` with Node 20 or later. No dependency installation is needed.
 DM Sans files are distributed with their original OFL.txt.
 
 [EvalLab 2.0](https://deenv0.github.io/lab/) is the full browser workspace. Its source of truth is the lab directory of [DeenV0/evallab](https://github.com/DeenV0/evallab). Copy that directory here after testing each release.
+
+[DataCheck 2.0](https://deenv0.github.io/datacheck/) includes browser-local file profiling and cleaning. The datacheck/ directory mirrors [DeenV0/datacheck](https://github.com/DeenV0/datacheck).
