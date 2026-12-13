@@ -53,3 +53,13 @@ Run `python -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:800
     python integration.py https://kaivo.info.vn/
 
 The browser checks cover language and theme persistence, navigation, the sample review, contact controls, mobile widths and all five tools locally. Production checks also cover the sitemap, robots file, favicon and custom 404. The DM Sans files are distributed with OFL.txt.
+
+## Mobile performance checks
+
+Run `python integration.py` from the repository root after the browser setup above. The runner serves the site on loopback. The performance module uses three fresh Chromium contexts at 360 × 800, 80 ms emulated latency, a 200,000 byte/s download limit and 4× CPU slowdown. It reports median first and largest contentful paint in milliseconds and the sum of layout shifts during an initial observation window. Use these as lab observations. The separate live run is unthrottled.
+
+The Vietnamese home page uses system fonts. The English page uses two local DM Sans WOFF2 files, converted from the bundled originals with the same character mappings. The homepage avoids repainting the landscape on language changes. Project art renders near the viewport.
+
+The checks enforce a Vietnamese home page budget below 65,000 decoded bytes and verify keyboard navigation, both English fonts, table filtering, and the initial layouts of all five apps and the privacy page at 320, 390 and 768 pixels. Size counts use browser resource timing data after HTTP content decoding. They may differ from bytes transferred over the network.
+
+Homepage styles live in index.html to avoid a separate blocking request. The small style.css file is for the custom 404 page. During review, the [baseline](https://github.com/DeenV0/DeenV0.github.io/actions/runs/49145153235) recorded 141,240 decoded bytes and a 332 ms median first contentful paint. The [optimized branch](https://github.com/DeenV0/DeenV0.github.io/actions/runs/49145778360) recorded 30,784 decoded bytes and 172 ms under the same emulation. The runs used distinct CI workers. Timings vary with runner load.
