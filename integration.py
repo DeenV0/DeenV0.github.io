@@ -13,11 +13,12 @@ with sync_playwright() as api:
         page.on('pageerror',lambda exc:errors.append(str(exc)))
         page.goto(url)
         page.click('#lang')
-        for i in (2,):
-            page.click(f'[data-demo="{i}"]')
-            page.click('#run')
-            assert page.inner_text('pre').startswith('{')
-            page.click('#close')
+        page.click('a[href*="ticketlens/index.html"]')
+        page.wait_for_selector('.metrics')
+        assert '5.000' in page.inner_text('.metrics')
+        assert page.locator('html').get_attribute('lang')=='vi'
+        page.goto(url)
+        page.click('#lang')
         page.click('a[href*="datacheck/index.html"]')
         page.wait_for_selector('#feature')
         assert page.locator('html').get_attribute('lang')=='vi'

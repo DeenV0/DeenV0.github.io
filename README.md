@@ -21,3 +21,5 @@ DM Sans files are distributed with their original OFL.txt.
 [EvalLab 2.0](https://deenv0.github.io/lab/) is the full browser workspace. Its source of truth is the lab directory of [DeenV0/evallab](https://github.com/DeenV0/evallab). Copy that directory here after testing each release.
 
 [DataCheck 2.0](https://deenv0.github.io/datacheck/) includes browser-local file profiling and cleaning. The datacheck/ directory mirrors [DeenV0/datacheck](https://github.com/DeenV0/datacheck).
+
+[TicketLens 2.0](https://deenv0.github.io/ticketlens/) provides ticket analytics, service-level tracking and a synthetic ML comparison. The ticketlens/ directory mirrors the web assets of [DeenV0/ticketlens](https://github.com/DeenV0/ticketlens).
