@@ -20,7 +20,7 @@ with sync_playwright() as api:
         for attempt in range(21):
             response = probe.goto(url+'?release=kai-web-2&probe='+str(attempt))
             if (response.ok and probe.locator('link[rel="canonical"]').get_attribute('href') == url
-                and probe.locator('html').get_attribute('data-release')=='performance-1'
+                and probe.locator('html').get_attribute('data-release')=='seo-1'
                 and probe.locator('a[href*="privacy/"]').count()==1
                 and probe.locator('a.demo[href*="shiftpay/"]').count()==1
                 and probe.locator('a.demo[href*="sheetdiff/"]').count() == 1):
@@ -57,7 +57,7 @@ with sync_playwright() as api:
         page.wait_for_selector('#notice:not(:empty)')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         for path,selector in [('ticketlens','.metrics'),('datacheck','#feature'),('lab','#case')]:
-            page.locator('article a[href*="'+path+'/index.html"]').click()
+            page.locator('article a[href*="'+path+'/"]').click()
             page.wait_for_selector(selector)
             assert page.locator('html').get_attribute('lang')=='vi'
             if path=='lab':
@@ -242,6 +242,8 @@ with sync_playwright() as api:
                 print('Routing check failed',address,str(exc).splitlines()[0])
         assert page.goto(url+'missing-kai-portfolio-route').status==404
         assert page.locator('a[href="/"]').count()
+    from seo_check import browser_check
+    browser_check(browser,url,live)
     from performance import measure
     measure(browser,url,live)
     browser.close()

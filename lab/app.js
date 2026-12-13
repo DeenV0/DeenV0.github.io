@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s)
 const escapeHTML=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const sides=['A','B']
 const tags=['fact','instruction','reasoning','relevance','omission','wording','safety','citation']
-let vi=new URLSearchParams(location.search).get('lang')==='vi'
+let vi=(new URLSearchParams(location.search).get('lang')||document.documentElement.lang)==='vi'
 const t=(en,v)=>vi?v:en
 const labels=()=>vi?['Chính xác','Tuân thủ','Lập luận','Liên quan','Đầy đủ','Diễn đạt','An toàn','Nguồn']:['Accuracy','Instructions','Reasoning','Relevance','Coverage','Clarity','Safety','Citation']
 const result=k=>({tie:t('Tie','Hòa'),neither:t('Neither','Cả hai sai')})[k]||k

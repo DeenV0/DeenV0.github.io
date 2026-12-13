@@ -20,7 +20,7 @@ for(const path of ['index.html','404.html','shiftpay/index.html','sheetdiff/inde
  const html=read(path)
  for(const rule of ["default-src 'none'","script-src 'self';","connect-src 'none'","form-action 'none'","object-src 'none'","base-uri 'none'"])assert.ok(html.includes(rule),path)
  assert.doesNotMatch(html,/<script(?![^>]*(src=|application\/ld\+json))[^>]*>/i)
- if(!path.startsWith('privacy/')&&path!=='404.html')assert.ok(html.includes('privacy/index.html'))
+ if(!path.startsWith('privacy/')&&path!=='404.html')assert.ok(html.includes('privacy/'))
 }
 for(const path of ['datacheck/ui.js','sheetdiff/app.js','ticketlens/app.js'])assert.ok(read(path).includes('5000000'))
 console.log('Local record, export, file size and content policy checks passed')

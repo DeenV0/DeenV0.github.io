@@ -8,7 +8,7 @@ const settings = {
     try { localStorage.setItem('kai.' + key, value) } catch { /* session only */ }
   }
 }
-let vi = (new URL(location.href).searchParams.get('lang') || settings.read('lang')) === 'vi'
+let vi = (new URL(location.href).searchParams.get('lang') || (document.documentElement.lang==='vi'?'vi':settings.read('lang'))) === 'vi'
 let light = settings.read('theme') === 'light'
 let paintedTheme
 let answer = ''
@@ -38,17 +38,11 @@ function feedback() {
 function translate() {
   const lang = vi ? 'vi' : 'en'
   document.documentElement.lang = lang
-  document.title = t('Kai Vo | IT Support & Python','Kai Vo | Hỗ trợ IT và lập trình Python')
   all('[data-v]').forEach(e => {
     if (!vi && !e.dataset.e) return
     e.dataset.e ??= e.textContent
     const value = vi ? e.dataset.v : e.dataset.e
     if (e.textContent !== value) e.textContent = value
-  })
-  all('a.demo').forEach(a => {
-    const url = new URL(a.href)
-    url.searchParams.set('lang',lang)
-    a.href = url.href
   })
   $('#lang').textContent = t('VI','EN')
   $('#lang').setAttribute('aria-label',t('Tiếng Việt','English'))

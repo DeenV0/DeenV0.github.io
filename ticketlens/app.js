@@ -1,5 +1,5 @@
 const $=q=>document.querySelector(q)
-let vi=new URLSearchParams(location.search).get('lang')==='vi'
+let vi=(new URLSearchParams(location.search).get('lang')||document.documentElement.lang)==='vi'
 const t=(en,v)=>vi?v:en
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const fmt=v=>v==null?'—':v.toLocaleString(vi?'vi-VN':'en-US',{maximumFractionDigits:1})

@@ -4,7 +4,7 @@ const storageKey='shiftpay-v1'
 const pad=n=>String(n).padStart(2,'0')
 const now=new Date(),today=[now.getFullYear(),pad(now.getMonth()+1),pad(now.getDate())].join('-')
 const fresh=()=>({rows:[],months:{}})
-let month=today.slice(0,7),vi=new URLSearchParams(location.search).get('lang')!=='en'
+let month=today.slice(0,7),vi=(new URLSearchParams(location.search).get('lang')||document.documentElement.lang)==='vi'
 let book=fresh(),sample=null,editing=null,summary,config,stored=null,locked=false
 try{
  stored=localStorage.getItem(storageKey)
@@ -84,7 +84,7 @@ function draw(){
  document.querySelectorAll('[data-en]').forEach(e=>{
   e.dataset.vi??=e.textContent;e.textContent=t(e.dataset.en,e.dataset.vi)
  })
- $('#back').href='../?lang='+(vi?'vi':'en')
+ $('#back').href=vi?'/vi/':'/?lang=en'
  $('#lang').textContent=vi?'EN':'VI'
  $('#demo').textContent=sample?t('My shifts','Ca của tôi'):t('Try sample','Xem mẫu')
  $('#demoNote').hidden=!sample

@@ -1,7 +1,7 @@
 'use strict'
 const $=s=>document.querySelector(s)
 const params=new URLSearchParams(location.search)
-let vi=params.get('lang')!=='en'
+let vi=(params.get('lang')||document.documentElement.lang)==='vi'
 const t=(en,v)=>vi?v:en
 const keys={shift:'shiftpay-v1',lab:'eval-lab:2.0'}
 const app=$('#app'),statusLine=$('#status'),password=$('#pass')
@@ -42,7 +42,7 @@ function refresh(){
   e.dataset.vi??=e.textContent
   e.textContent=t(e.dataset.en,e.dataset.vi)
  }
- $('#back').href='../?lang='+(vi?'vi':'en')
+ $('#back').href=vi?'/vi/':'/?lang=en'
  $('#lang').textContent=vi?'EN':'VI'
  const name=app.value
  $('#secure').hidden=name==='prefs'

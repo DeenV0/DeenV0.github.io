@@ -1,8 +1,36 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ShiftPay · Bảng công và đối soát lương | Kai Vo</title>
-<meta name="description" content="Track split shifts, overnight hours and overtime. Compare expected and paid wages in VND and export monthly Excel or PDF reports locally.">
+<html lang="vi" data-release="seo-1" data-page="shiftpay"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- SEO -->
+<title>ShiftPay | Chấm công, tính tăng ca và đối soát lương – Kai Vo</title>
+<meta name="description" content="Ghi ca đêm và ca gãy, trừ giờ nghỉ, tính tăng ca và so sánh lương dự kiến với thực nhận. Xuất bảng công tháng ra Excel hoặc in PDF.">
 <link rel="canonical" href="https://kaivo.info.vn/shiftpay/">
+<link rel="alternate" hreflang="en" href="https://kaivo.info.vn/en/shiftpay/">
+<link rel="alternate" hreflang="vi" href="https://kaivo.info.vn/shiftpay/">
+<link rel="alternate" hreflang="x-default" href="https://kaivo.info.vn/shiftpay/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/social/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kai Vo">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="ShiftPay | Chấm công, tính tăng ca và đối soát lương – Kai Vo">
+<meta property="og:description" content="Ghi ca đêm và ca gãy, trừ giờ nghỉ, tính tăng ca và so sánh lương dự kiến với thực nhận. Xuất bảng công tháng ra Excel hoặc in PDF.">
+<meta property="og:url" content="https://kaivo.info.vn/shiftpay/">
+<meta property="og:image" content="https://kaivo.info.vn/social/shiftpay.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="ShiftPay | Chấm công, tính tăng ca và đối soát lương – Kai Vo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ShiftPay | Chấm công, tính tăng ca và đối soát lương – Kai Vo">
+<meta name="twitter:description" content="Ghi ca đêm và ca gãy, trừ giờ nghỉ, tính tăng ca và so sánh lương dự kiến với thực nhận. Xuất bảng công tháng ra Excel hoặc in PDF.">
+<meta name="twitter:image" content="https://kaivo.info.vn/social/shiftpay.png">
+<meta name="twitter:image:alt" content="ShiftPay | Chấm công, tính tăng ca và đối soát lương – Kai Vo">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://kaivo.info.vn/#site","name":"Kai Vo","url":"https://kaivo.info.vn/","inLanguage":["en","vi"],"author":{"@id":"https://kaivo.info.vn/#kai"}},{"@type":"Person","@id":"https://kaivo.info.vn/#kai","name":"Võ Quốc Điền","alternateName":"Kai Vo","url":"https://kaivo.info.vn/","sameAs":["https://github.com/DeenV0","https://www.linkedin.com/in/kai-vo-1603uyd/"],"knowsAbout":["Python","IT support","Vietnamese AI evaluation","Data quality"]},{"@type":"WebPage","@id":"https://kaivo.info.vn/shiftpay/#page","name":"ShiftPay | Chấm công, tính tăng ca và đối soát lương – Kai Vo","url":"https://kaivo.info.vn/shiftpay/","inLanguage":"vi","description":"Ghi ca đêm và ca gãy, trừ giờ nghỉ, tính tăng ca và so sánh lương dự kiến với thực nhận. Xuất bảng công tháng ra Excel hoặc in PDF.","image":"https://kaivo.info.vn/social/shiftpay.png","isPartOf":{"@id":"https://kaivo.info.vn/#site"},"mainEntity":{"@type":"WebApplication","name":"ShiftPay","inLanguage":"vi","url":"https://kaivo.info.vn/shiftpay/","description":"Ghi ca đêm và ca gãy, trừ giờ nghỉ, tính tăng ca và so sánh lương dự kiến với thực nhận. Xuất bảng công tháng ra Excel hoặc in PDF.","image":"https://kaivo.info.vn/social/shiftpay.png","operatingSystem":"Web browser","applicationCategory":"FinanceApplication","author":{"@id":"https://kaivo.info.vn/#kai"},"offers":{"@type":"Offer","price":0,"priceCurrency":"VND"}}}]}</script>
+<!-- END SEO -->
+
+
+
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f4f8;color:#192c43;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
 header{background:#11263e;color:white}main,header>div{width:min(1160px,94%);margin:auto}main{padding-bottom:48px}
@@ -52,9 +80,9 @@ footer{padding-top:18px}#month{width:168px;padding:8px;font-weight:650}#warn{pad
 }
 @media print{.privacy-link{display:none}}
 @media(max-width:480px){#month{max-width:150px}header button{min-height:40px}#calendar button{min-height:52px}}
-</style></head>
+</style><script src="/locale.js" defer></script><style>.privacy-link a{color:inherit;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px}@media print{.privacy-link{display:none}}</style></head>
 <body>
-<header><div class="flex spread"><div class="logo"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#7dead0" stroke-width="2.4"><circle cx="13" cy="13" r="11"/><path d="M13 6v7l5 3"/></svg>Shift<b>Pay</b></div><nav><a id="back" href="../">← Kai Vo</a><button id="demo"></button><button id="lang">EN</button></nav></div></header>
+<header><div class="flex spread"><div class="logo"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#7dead0" stroke-width="2.4"><circle cx="13" cy="13" r="11"/><path d="M13 6v7l5 3"/></svg>Shift<b>Pay</b></div><nav><a id="back" data-tool="home" href="/vi/">← Kai Vo</a><button id="demo"></button><button id="lang">EN</button></nav></div></header>
 <main>
 <div class="flex spread top"><div><h1 data-en="Monthly timesheet">Bảng công tháng</h1><p id="period" class="muted"></p></div>
 <div class="flex"><button id="prev" aria-label="Previous month / Tháng trước">‹</button><input type="month" id="month" min="1900-01" max="2099-12" aria-label="Month / Tháng"><button id="next" aria-label="Next month / Tháng sau">›</button><button class="primary" id="add" data-en="+ Add shift">+ Thêm ca</button></div></div>
@@ -93,4 +121,6 @@ footer{padding-top:18px}#month{width:168px;padding:8px;font-weight:650}#warn{pad
 <label><span data-en="Hours credited (decimal)">Giờ được ghi nhận (số thập phân)</span><input id="credited" type="number" min="0" max="768" step=".01" placeholder="12.5"></label>
 <label><span data-en="Pay received (VND)">Lương đã nhận (đồng)</span><input id="paid" type="number" min="0" max="1000000000000"></label>
 <div class="flex spread"><button type="button" data-close data-en="Cancel">Hủy</button><button class="primary" data-en="Apply">Áp dụng</button></div></form></dialog>
-<script src="../ticketlens/excel.js"></script><script src="engine.js"></script><script src="../local-data.js"></script><script src="app.js"></script><div class="privacy-link" style="margin:20px auto;padding:12px;text-align:center;font:14px system-ui"><a style="color:inherit;text-decoration:underline" href="../privacy/index.html?app=shift">Backup &amp; privacy · Sao lưu và bảo mật</a></div></body></html>
+<script src="/ticketlens/excel.js"></script><script src="/shiftpay/engine.js"></script><script src="/local-data.js"></script><script src="/shiftpay/app.js"></script><!-- RELATED --><div class="privacy-link" style="margin:22px auto;padding:16px 4%;max-width:820px;text-align:center;font:15px/1.55 system-ui">
+<p id="purpose" style="margin:0 auto 12px;color:inherit">Ghi ca đêm và ca gãy, trừ giờ nghỉ, tính tăng ca và so sánh lương dự kiến với thực nhận. Xuất bảng công tháng ra Excel hoặc in PDF.</p>
+<div style="display:flex;justify-content:center;gap:0 20px;flex-wrap:wrap"><a data-tool="sheetdiff" href="/vi/sheetdiff/">SheetDiff</a><a data-tool="datacheck" href="/vi/datacheck/">DataCheck</a><a data-tool="privacy" href="/privacy/?app=shift">Privacy · Sao lưu</a></div></div><!-- END RELATED --></body></html>

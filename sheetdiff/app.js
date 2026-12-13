@@ -1,12 +1,12 @@
 
 const $=s=>document.querySelector(s), inputs=[...document.querySelectorAll('[type=file]')]
-let vi=new URLSearchParams(location.search).get('lang')==='vi'
+let vi=(new URLSearchParams(location.search).get('lang')||document.documentElement.lang)==='vi'
 const t=(a,b)=>vi?b:a
 let sets=[],names=[],errors=[],tokens=[0,0],log=[],page=0,sample=false
 function translate(){
  document.documentElement.lang=vi?'vi':'en'
  $('#lang').textContent=vi?'EN':'VI'
- $('#back').href='../?lang='+(vi?'vi':'en')
+ $('#back').href=vi?'/vi/':'/?lang=en'
  for(const el of document.querySelectorAll('[data-vi]')){
   el.dataset.en??=el.textContent
   el.textContent=vi?el.dataset.vi:el.dataset.en
