@@ -17,3 +17,5 @@ Open index.html in a browser, or run `python -m http.server 8000 --bind 127.0.0.
 Run `node test.cjs` with Node 20 or later. No dependency installation is needed. GitHub Pages can serve the root of main directly. The examples are synthetic. The JavaScript demos do not run Python or upload data.
 
 DM Sans files are distributed with their original OFL.txt.
+
+[EvalLab 2.0](https://deenv0.github.io/lab/) is the full browser workspace. Its source of truth is the lab directory of [DeenV0/evallab](https://github.com/DeenV0/evallab). Copy that directory here after testing each release.

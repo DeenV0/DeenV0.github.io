@@ -13,3 +13,5 @@ jobs:
         with:
           node-version: '22'
       - run: node --check main.js && node --check art.js && node test.cjs
+      - run: python -m pip install playwright && python -m playwright install --with-deps chromium
+      - run: python integration.py
