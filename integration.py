@@ -161,6 +161,7 @@ with sync_playwright() as api:
             page.click('#first')
             page.click('#entry .primary')
             page.goto(urljoin(url,'lab/index.html'))
+            page.click('#next')
             page.fill('#reason','Test draft for backup')
             old=page.evaluate("localStorage.getItem('shiftpay-v1')")
             saved=page.evaluate("localStorage.getItem('eval-lab:2.0')")

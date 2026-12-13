@@ -12,6 +12,14 @@ A bilingual portfolio for IT support, Python and Vietnamese AI evaluation. It in
 | [ShiftPay](https://kaivo.info.vn/shiftpay/?lang=en) | Check hours, overtime and pay against a monthly statement | [Source](shiftpay/) |
 | [SheetDiff](https://kaivo.info.vn/sheetdiff/) | Compare two stock lists by SKU and export a filtered change log | [Source](sheetdiff/index.html) |
 
+## Privacy and backups
+
+[Manage local data](https://kaivo.info.vn/privacy/?lang=en) for ShiftPay and EvalLab. Back up each application separately. A backup includes all saved months or all saved reviews and drafts for the selected tool. No password recovery is available. Use a password manager. Before replacing existing records, close other tabs, back up current data, then confirm the preview. Restoring a file replaces the selected dataset. It does not merge records.
+
+The KVB1 container uses a fresh 16-byte salt, 12-byte IV and AES-256-GCM with the app ID as authenticated data. PBKDF2-SHA256 derives the key in the browser with 600,000 iterations. Only .kvb downloads are encrypted. Normal exports and local storage are readable. All apps share one origin. Do not enter confidential work, passwords or identifying information.
+
+The site applies CSP using HTML metadata. Scripts must come from this origin. Inline styling remains for charts. Run the portfolio from its root so the shared validators and scripts are available. GitHub Actions exercises the backup flow with disposable browser profiles and synthetic data.
+
 ## Try ShiftPay
 
 Open [ShiftPay](https://kaivo.info.vn/shiftpay/?lang=en) and select **Try sample**. Three shifts total 16 hours across two start dates, including 2 hours above the daily threshold. At 25,000 VND/hour and a 1× multiplier, the sample is 4 credited hours and 100,000 VND below the estimate. Change the multiplier to 1.5× to see the estimate rise to 425,000 VND. Return to My shifts to discard sample edits.
@@ -19,7 +27,7 @@ Open [ShiftPay](https://kaivo.info.vn/shiftpay/?lang=en) and select **Try sample
 - Pick a date or Add shift to enter local times and unpaid break minutes. An earlier end means next day. Shifts must be shorter than 24 hours. Overlapping shifts are rejected even across month boundaries.
 - Hours are grouped by start date. The daily threshold applies to combined net minutes, including split shifts. Day equivalents equal all net hours divided by standard hours. Overtime pay uses the selected multiplier. Estimates round per shift to the nearest VND.
 - Rules and payment values are monthly. Each unconfigured month starts at 25,000 VND, 8 hours and 1×. Set them to your agreement. Blank pay or credited hours mean unknown. Positive shortfalls are differences against your inputs. The calculator excludes tax, deductions and allowances.
-- Export Excel for numeric summary and shift data or Print / PDF for a printable report. Your browser stores timesheets locally without account sync. Clearing site data erases them. Exports are for reporting only.
+- Export Excel for numeric summary and shift data or Print / PDF for a printable report. Your browser stores timesheets locally without account sync. Clearing site data erases them. Excel and PDF exports are for reporting only.
 
 ## Try SheetDiff
 
@@ -33,7 +41,7 @@ The sample data is synthetic. Files are processed in the browser. The homepage s
 
 ## Preview
 
-Run `python -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000/. No build step is required. The root of main is served by GitHub Pages. ShiftPay and SheetDiff live in this repository. The other three demo directories mirror the corresponding project repositories.
+Run `python -m http.server 8000 --bind 127.0.0.1` and visit http://127.0.0.1:8000/. No build step is required. The root of main is served by GitHub Pages. ShiftPay and SheetDiff live in this repository. The other three apps use the corresponding project repositories with website-specific privacy controls.
 
 ## Checks
 
