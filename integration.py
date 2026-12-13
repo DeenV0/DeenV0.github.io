@@ -56,6 +56,7 @@ with sync_playwright() as api:
         page.click('#lang')
         assert page.locator('html').get_attribute('lang')=='en'
         if not live:
+            page.click("#lang")
             page.click('a.demo[href*="sheetdiff/"]')
             assert page.locator('#stats b').all_text_contents()==['1','1','2','1']
             assert page.locator('tbody tr').count()==5
