@@ -13,3 +13,4 @@ assert.throws(()=>tickets('id,category,status,minutes\n1,A,open,\n1,A,open,'))
 console.log("9 JS checks passed")
 
 require('./shiftpay/test.cjs')
+require('./security.cjs')

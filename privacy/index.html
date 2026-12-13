@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy &amp; backups · Kai Vo</title><link rel="canonical" href="https://kaivo.info.vn/privacy/">
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:850px;background:#0b1422;color:#f6f9ff;font:16px/1.6 system-ui;padding:24px 5% 60px}nav,.buttons{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}a{color:#8ce8cf}h1{font-size:clamp(27px,5vw,40px);line-height:1.2;margin:36px 0 10px;letter-spacing:-.03em}h2{font-size:21px;margin:0 0 10px}p{color:#c0cfe1;margin:10px 0}section{margin:24px 0;background:#122139;border:1px solid #304059;padding:clamp(16px,4vw,30px);border-radius:18px}label{display:block;margin:15px 0 8px}input,button,select{font:inherit;border-radius:10px;background:#0b172a;color:inherit;padding:10px 14px;border:1px solid #526783;max-width:100%}input,select{width:100%;display:block;margin-top:6px}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #95ead2}.buttons{justify-content:flex-start;margin-top:18px}#backup{background:#88f1d2;color:#092239;font-weight:700}#erase{color:#ffc5b3}button:disabled{opacity:.5;cursor:default}#info{color:#86f2cf}#status{color:#ffd290;overflow-wrap:anywhere}small{display:block;color:#c0cfe1}
+</style></head><body>
+<nav><a id="back" href="../">← Kai Vo</a><button id="lang">EN</button></nav>
+<h1 data-en="Privacy & backups">Quyền riêng tư và sao lưu</h1>
+<p data-en="Manage the data stored by this site in this browser. Close other ShiftPay and EvalLab tabs before restoring or deleting.">Quản lý dữ liệu website lưu trong trình duyệt này. Hãy đóng các tab ShiftPay và EvalLab khác trước khi khôi phục hoặc xóa.</p>
+<section>
+<h2 data-en="Local data">Dữ liệu trên thiết bị</h2>
+<label><span data-en="Application">Ứng dụng</span><select id="app"><option value="shift">ShiftPay</option><option value="lab">EvalLab</option><option value="prefs" data-en="Homepage preferences">Tùy chọn trang chủ</option></select></label>
+<p id="info"></p>
+<div id="secure">
+<label><span data-en="Backup password · 12 characters minimum">Mật khẩu sao lưu · tối thiểu 12 ký tự</span><input type="password" id="pass" autocomplete="new-password" maxlength="256"></label>
+<small data-en="Use a unique passphrase. Only the downloaded .kvb file is encrypted. A lost password cannot be recovered.">Hãy dùng mật khẩu riêng. Chỉ tệp .kvb tải về được mã hóa. Không thể khôi phục mật khẩu đã quên.</small>
+<div class="buttons"><button id="backup" data-en="Download encrypted backup">Tải bản sao mã hóa</button><button id="restore" data-en="Choose backup to restore">Chọn tệp khôi phục</button></div>
+<input type="file" accept=".kvb" id="file" style="display:none" aria-label="Backup">
+<small data-en="To restore, enter the same password and select a .kvb file. Confirm only after checking the preview. This replaces all saved data for the selected app.">Để khôi phục, nhập đúng mật khẩu rồi chọn tệp .kvb. Kiểm tra bản xem trước trước khi xác nhận. Dữ liệu của ứng dụng đã chọn sẽ được thay thế toàn bộ.</small>
+</div>
+<p id="status" role="status"></p>
+<button id="erase" data-en="Delete selected data">Xóa dữ liệu đã chọn</button>
+</section>
+<h2 data-en="What stays on this device">Dữ liệu lưu trên thiết bị</h2>
+<p data-en="ShiftPay stores shifts, rates and payment details. EvalLab stores custom text, reviews and drafts. The homepage remembers language and theme. Browser storage is shared across pages on this origin, with no account sync or app-level encryption. Other users of this browser profile may see these records.">ShiftPay lưu ca làm, đơn giá và lương. EvalLab lưu nội dung tự nhập, đánh giá và bản nháp. Trang chủ nhớ ngôn ngữ và giao diện. Các trang cùng nguồn dùng chung bộ nhớ trình duyệt. Dữ liệu này không đồng bộ tài khoản và không được ứng dụng mã hóa. Người dùng chung hồ sơ trình duyệt có thể đọc dữ liệu.</p>
+<p data-en="DataCheck, SheetDiff and TicketLens process imports in memory. The tools do not upload your records for processing. Use anonymized data. Closing a tab discards temporary work. Clearing site data removes persistent records. Downloaded reports and backups must be deleted separately.">DataCheck, SheetDiff và TicketLens xử lý tệp trong bộ nhớ tạm. Các công cụ không tải dữ liệu của bạn lên máy chủ để xử lý. Hãy dùng dữ liệu ẩn danh. Đóng tab sẽ mất dữ liệu tạm. Xóa dữ liệu trang sẽ mất bản lưu. Các báo cáo và bản sao đã tải xuống cần được xóa riêng.</p>
+<h2 data-en="Hosting and contact">Lưu trữ và liên hệ</h2>
+<p data-en="GitHub Pages serves this site and may log network requests. External links and email are handled by their respective providers.">GitHub Pages cung cấp website và có thể ghi nhật ký truy cập. Liên kết bên ngoài và thư điện tử do nhà cung cấp tương ứng xử lý.</p>
+<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a> · <a href="mailto:diendev@kaivo.info.vn">diendev@kaivo.info.vn</a>
+<script src="../shiftpay/engine.js"></script><script src="../lab/logic.js"></script><script src="../local-data.js"></script><script src="backup.js"></script>
+</body></html>

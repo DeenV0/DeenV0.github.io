@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="vi"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ShiftPay · Bảng công và đối soát lương | Kai Vo</title>
 <meta name="description" content="Track split shifts, overnight hours and overtime. Compare expected and paid wages in VND and export monthly Excel or PDF reports locally.">
 <link rel="canonical" href="https://kaivo.info.vn/shiftpay/">
@@ -77,4 +77,4 @@ footer{padding-top:18px}#month{width:168px;padding:8px;font-weight:650}#warn{pad
 <label><span data-en="Hours credited (decimal)">Giờ được ghi nhận (số thập phân)</span><input id="credited" type="number" min="0" max="768" step=".01" placeholder="12.5"></label>
 <label><span data-en="Pay received (VND)">Lương đã nhận (đồng)</span><input id="paid" type="number" min="0" max="1000000000000"></label>
 <div class="flex spread"><button type="button" data-close data-en="Cancel">Hủy</button><button class="primary" data-en="Apply">Áp dụng</button></div></form></dialog>
-<script src="../ticketlens/excel.js"></script><script src="engine.js"></script><script src="app.js"></script></body></html>
+<script src="../ticketlens/excel.js"></script><script src="engine.js"></script><script src="../local-data.js"></script><script src="app.js"></script><div class="privacy-link" style="margin:20px auto;padding:12px;text-align:center;font:14px system-ui"><a style="color:inherit;text-decoration:underline" href="../privacy/index.html?app=shift">Backup &amp; privacy · Sao lưu và bảo mật</a></div></body></html>

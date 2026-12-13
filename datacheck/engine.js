@@ -40,7 +40,11 @@ function fromCSV(text){
       row.push(cell);cell='';closed=false
       if(row.length>100)throw Error('limit')
       if(ch==='\n'){
-        if(row.length>1||row[0].trim())data.push(row)
+        if(row.length>1||row[0].trim()){
+          data.push(row)
+          if(data.length>20001||data[0].length*(data.length-1)>300000)throw Error('limit')
+          if(row.length!==data[0].length)throw Error('shape')
+        }
         row=[]
       }
     }else if(ch==='"'&&!cell&&!closed)inside=true
@@ -116,7 +120,7 @@ function transform(data,opts){
 
 function exportCSV({headers,rows}){
   const quote=x=>{
-    if(/^[\s]*[=+@-]/.test(x)&&!numeric(x.trim()))x="'"+x
+    if(/^[\s\u0000-\u001f]*[=+@\-＝＋＠－]/u.test(x)&&!numeric(x.trim()))x="'"+x
     return '"'+x.replaceAll('"','""')+'"'
   }
   return '\uFEFF'+[headers,...rows].map(row=>row.map(quote).join(',')).join('\r\n')

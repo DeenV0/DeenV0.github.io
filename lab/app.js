@@ -8,9 +8,19 @@ const labels=()=>vi?['Chính xác','Tuân thủ','Lập luận','Liên quan','Đ
 const result=k=>({tie:t('Tie','Hòa'),neither:t('Neither','Cả hai sai')})[k]||k
 const key='eval-lab:2.0'
 let state={reviews:{},custom:[],current:bank[0].id},persistent=true
-try{state=JSON.parse(localStorage.getItem(key))||state}catch{persistent=false}
+let lastSaved=null
+try{
+ lastSaved=localStorage.getItem(key)
+ if(lastSaved!==null)state=LocalData.lab(JSON.parse(lastSaved))
+}catch{persistent=false}
 function store(){
- try{localStorage.setItem(key,JSON.stringify(state));persistent=true}catch{persistent=false}
+ try{
+  if(persistent){
+   if(lastSaved!==localStorage.getItem(key))throw Error()
+   const raw=JSON.stringify(state)
+   if(raw!==lastSaved){localStorage.setItem(key,raw);lastSaved=raw}
+  }
+ }catch{persistent=false}
  $('#storage').textContent=persistent?t('Saved in this browser only','Chỉ lưu trong trình duyệt này'):t('Storage unavailable. Export before leaving.','Không thể lưu. Hãy xuất trước khi thoát.')
  $('#storage').className=persistent?'':'error'
 }

@@ -13,6 +13,7 @@ with sync_playwright() as api:
         for attempt in range(21):
             response = probe.goto(url+'?release=kai-web-2&probe='+str(attempt))
             if (response.ok and probe.locator('link[rel="canonical"]').get_attribute('href') == url
+                and probe.locator('a[href*="privacy/"]').count()==1
                 and probe.locator('a.demo[href*="shiftpay/"]').count()==1
                 and probe.locator('a.demo[href*="sheetdiff/"]').count() == 1):
                 break
@@ -149,6 +150,71 @@ with sync_playwright() as api:
             page.once('dialog',lambda dialog:dialog.accept())
             page.click('tbody .danger')
             assert page.locator('tbody tr').count()==0
+        # Chromium contexts are disposable. Exercise restores only on synthetic records.
+        if width==1440:
+            from urllib.parse import urljoin
+            from secrets import token_urlsafe
+            from tempfile import TemporaryDirectory
+            secret=token_urlsafe(20)
+            privacy=urljoin(url,'privacy/index.html')
+            page.goto(urljoin(url,'shiftpay/index.html'))
+            page.click('#first')
+            page.click('#entry .primary')
+            page.goto(urljoin(url,'lab/index.html'))
+            page.fill('#reason','Test draft for backup')
+            old=page.evaluate("localStorage.getItem('shiftpay-v1')")
+            saved=page.evaluate("localStorage.getItem('eval-lab:2.0')")
+            page.goto(privacy)
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            with TemporaryDirectory() as folder:
+                def backup(name):
+                    page.select_option('#app',name)
+                    page.fill('#pass',secret)
+                    with page.expect_download() as event:
+                        page.click('#backup')
+                    result=Path(folder)/(name+'.kvb')
+                    event.value.save_as(result)
+                    assert result.read_bytes().startswith(b'KVB1')
+                    assert b'Test draft for backup' not in result.read_bytes()
+                    return result
+                def restore(path,pw,accept=None):
+                    if accept is not None:
+                        page.once('dialog',lambda d:d.accept() if accept else d.dismiss())
+                    page.fill('#pass',pw)
+                    page.set_input_files('#file',path)
+                    page.wait_for_function("document.querySelector('#pass').value===''")
+                shifts=backup('shift')
+                reviews=backup('lab')
+                restore(shifts,secret)
+                assert 'Chưa thay' in page.inner_text('#status')
+                restore(reviews,secret+'x')
+                assert 'Chưa thay' in page.inner_text('#status')
+                assert page.evaluate("localStorage.getItem('eval-lab:2.0')")==saved
+                for name,key,path,raw in [('lab','eval-lab:2.0',reviews,saved),('shift','shiftpay-v1',shifts,old)]:
+                    page.select_option('#app',name)
+                    page.once('dialog',lambda d:d.accept())
+                    page.click('#erase')
+                    assert page.evaluate('(k)=>localStorage.getItem(k)',key) is None
+                    restore(path,secret,False)
+                    assert page.evaluate('(k)=>localStorage.getItem(k)',key) is None
+                    restore(path,secret,True)
+                    assert page.evaluate('(k)=>localStorage.getItem(k)',key)==raw
+                page.goto(urljoin(url,'shiftpay/index.html'))
+                stale=page.context.new_page()
+                stale.goto(page.url)
+                page.click('#settings')
+                page.fill('#rate','32000')
+                page.click('#prefs .primary')
+                stale.click('#settings')
+                stale.fill('#rate','31000')
+                stale.click('#prefs .primary')
+                assert stale.is_visible('#warn')
+                assert '32000' in page.evaluate("localStorage.getItem('shiftpay-v1')")
+                stale.close()
+        page.goto(url)
+        page.click('a[href*="privacy/"]')
+        page.wait_for_selector('#info:not(:empty)')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         assert not errors,errors
         print('Passed',width,url)
         page.close()

@@ -8,7 +8,7 @@ let month=today.slice(0,7),vi=new URLSearchParams(location.search).get('lang')!=
 let book=fresh(),sample=null,editing=null,summary,config,stored=null,locked=false
 try{
  stored=localStorage.getItem(storageKey)
- if(stored)book=JSON.parse(stored)
+ if(stored!==null)book=LocalData.shift(JSON.parse(stored))
  if(!Array.isArray(book.rows)||!book.months)throw Error()
 }catch{locked=true;book=fresh()}
 const t=(en,v)=>vi?v:en
