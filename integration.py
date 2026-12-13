@@ -241,4 +241,6 @@ with sync_playwright() as api:
                 print('Routing check failed',address,str(exc).splitlines()[0])
         assert page.goto(url+'missing-kai-portfolio-route').status==404
         assert page.locator('a[href="/"]').count()
+    from performance import measure
+    measure(browser,url,live)
     browser.close()
