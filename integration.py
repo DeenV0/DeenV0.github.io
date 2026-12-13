@@ -55,6 +55,52 @@ with sync_playwright() as api:
             page.wait_for_selector('body.ready')
         page.click('#lang')
         assert page.locator('html').get_attribute('lang')=='en'
+        if not live:
+            page.click('a.demo[href*="sheetdiff/"]')
+            assert page.locator('#stats b').all_text_contents()==['1','1','2','1']
+            assert page.locator('tbody tr').count()==5
+            assert page.locator('html').get_attribute('lang')=='vi'
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            page.select_option('#filter','3')
+            with page.expect_download() as event:
+                page.click('#csv')
+            assert len(event.value.path().read_text('utf-8-sig').splitlines())==4
+            if width==1440:
+                from zipfile import ZipFile
+                from io import BytesIO
+                stream=BytesIO()
+                with ZipFile(stream,'w') as z:
+                    z.writestr('xl/workbook.xml','<workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet r:id="r1"/></sheets></workbook>')
+                    z.writestr('xl/_rels/workbook.xml.rels','<Relationships><Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>')
+                    z.writestr('xl/worksheets/sheet1.xml','<worksheet><sheetData><row><c r="A1" t="inlineStr"><is><t>ID</t></is></c><c r="B1" t="inlineStr"><is><t>Qty</t></is></c></row><row><c r="A2"><v>1</v></c><c r="B2"><v>6</v></c></row></sheetData></worksheet>')
+                inp=page.locator('input[type=file]')
+                inp.first.set_input_files(dict(name='old.xlsx',mimeType='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer=stream.getvalue()))
+                def compare_csv(rows):
+                    inp.last.set_input_files(dict(name='new.csv',mimeType='text/csv',buffer=('Qty,ID\n'+rows).encode()))
+                compare_csv('8,1\n9,1')
+                page.wait_for_selector('#error:not(:empty)')
+                assert 'trùng' in page.inner_text('#error')
+                compare_csv('8,')
+                page.wait_for_function("document.querySelector('#error').textContent.includes('Thiếu')")
+                compare_csv('8,1')
+                page.wait_for_selector('#result')
+                assert page.locator('tbody td').all_text_contents()[-2:]==['6','8']
+                page.goto(Path('datacheck/index.html').resolve().as_uri())
+                with page.expect_download() as event:
+                    page.click('#issues')
+                report=event.value.path().read_text('utf-8-sig')
+                assert all(k in report for k in ('duplicate','missing','outlier'))
+                page.goto(Path('ticketlens/index.html').resolve().as_uri())
+                assert 0<page.locator('#deadlines tbody tr').count()<=10
+                page.goto(Path('lab/index.html').resolve().as_uri())
+                page.evaluate("""document.querySelectorAll('[data-side]').forEach(b=>{if(b.textContent==='5')b.click()})""")
+                page.fill('#reason','Both responses agree.')
+                page.fill('#rewrite','Example correction')
+                page.click('#submit')
+                with page.expect_download() as event:
+                    page.click('#textReport')
+                report=event.value.path().read_text('utf8')
+                assert '100/100' in report and 'Both responses agree.' in report and 'Example correction' in report
         assert not errors,errors
         print('Passed',width,url)
         page.close()
