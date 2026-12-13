@@ -111,6 +111,10 @@ with sync_playwright() as api:
                 assert all(k in report for k in ('duplicate','missing','outlier'))
                 page.goto(url+'ticketlens/index.html')
                 assert 0<page.locator('#deadlines tbody tr').count()<=10
+                page.click('#openRisk')
+                assert page.locator('#queue tbody tr').count()==10
+                page.select_option('#pool','same')
+                assert page.locator('#queue .estimate').count()==10
                 page.goto(url+'lab/index.html')
                 page.evaluate("""document.querySelectorAll('[data-side]').forEach(b=>{if(b.textContent==='5')b.click()})""")
                 page.fill('#reason','Both responses agree.')

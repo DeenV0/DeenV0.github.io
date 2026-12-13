@@ -30,3 +30,5 @@ details{margin-top:16px;font-size:14px}details p{margin:9px 0}textarea{display:b
 }
 @media print{.privacy-link{display:none}}
 aside :focus-visible{outline-color:#ffda79}nav button{min-height:44px}
+
+.slaUsage{display:inline-block;width:74px;background:#e0e9f1;height:8px;border-radius:9px;margin-right:9px;overflow:hidden}.slaUsage span{display:block;height:100%;background:var(--teal)}.estimate{color:#115d57;background:#dff7ef;padding:5px 9px;border-radius:8px}.explanation strong{display:block;font-size:22px;color:var(--teal);overflow-wrap:anywhere}.benchLink{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;color:#006e64}#queue .row{flex-wrap:wrap}#openRisk{margin-top:15px}aside{overflow-y:auto}

@@ -30,8 +30,8 @@ const pages={
   "/vi/ticketlens/",
   "TicketLens | IT help desk analytics and SLA dashboard – Kai Vo",
   "TicketLens | Phân tích ticket hỗ trợ IT và SLA – Kai Vo",
-  "Review overdue tickets and resolution times across 5,000 simulated requests. Import an anonymized CSV or try machine learning triage on the sample.",
-  "Theo dõi ticket quá hạn và thời gian xử lý trên 5.000 yêu cầu mô phỏng. Nhập CSV đã ẩn danh hoặc thử phân loại ticket bằng mô hình học máy."
+  "Estimate SLA risk, review 5,000 simulated tickets and export a deadline queue to Excel. Import anonymized CSV files or explore ML triage.",
+  "Ước tính nguy cơ trễ SLA, xem 5.000 ticket mô phỏng và xuất danh sách theo hạn ra Excel. Nhập CSV đã ẩn danh hoặc thử phân loại bằng học máy."
  ],
  "sheetdiff": [
   "/sheetdiff/",
