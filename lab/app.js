@@ -52,7 +52,7 @@ function review(){
  const progress=()=>[...r.scores.A,...r.scores.B].filter(Boolean).length+' / 14'
  const reference=()=>c.key?`<p>${t('Practice key','Tham chiếu mô phỏng')} · <b>${result(c.key)}</b></p>${escapeHTML(vi?c.vi:c.en)}`:''
  const markup=`<div class="row"><div><div class="tag">ITBENCH-VI · ${count()} / ${bank.length}</div><h1>${t('Compare responses','So sánh phản hồi')}</h1></div>
- <div class="tabs"><select id="case" aria-label="Case">${all().map(x=>`<option value="${x.id}" ${x===c?'selected':''}>${x.id} · ${x.category}</option>`).join('')}</select>
+ <div class="tabs"><select id="case" aria-label="${t('Exercise','Bài tập')}">${all().map(x=>`<option value="${x.id}" ${x===c?'selected':''}>${x.id} · ${x.category}</option>`).join('')}</select>
  <button id="next">${t('Next','Tiếp theo')}</button></div></div>
  <section class="panel"><div class="row"><b class="tag">${t('PROMPT','YÊU CẦU')} · ${c.id}</b><span class="muted">${c.key?t('Synthetic practice','Bài mô phỏng'):t('Your input','Dữ liệu cá nhân')}</span></div><div class="prompt">${escapeHTML(c.prompt)}</div></section>
  <div class="dual">${sides.map(s=>`<section class="card ${s.toLowerCase()}"><b>${t('Response','Phản hồi')} ${s}</b><div>${escapeHTML(c[s])}</div></section>`).join('')}</div>`
@@ -63,7 +63,7 @@ function review(){
  ${reference()}<div class="tabs space"><button id="edit">${t('Edit review','Sửa bài')}</button><button id="textReport">${t('Review TXT','Báo cáo TXT')}</button><button id="export">JSON</button><button class="primary" id="another">${t('Next unfinished','Bài chưa chấm')}</button></div></section>`:`
  <section class="panel"><div class="row"><h2>${t('Scorecard','Bảng chấm')}</h2><span id="progress" class="badge">${progress()}</span></div>
  <details class="space"><summary>${t('Scoring guide','Hướng dẫn chấm')}</summary><p>${t('1 incorrect · 2 major issues · 3 partial · 4 minor issues · 5 meets the criterion. Multiply each rating by its weight and divide the sum by 5. A gap below 3 is a tie. A critical flag disqualifies the response. Flag both for neither.', '1 sai · 2 lỗi lớn · 3 đạt một phần · 4 lỗi nhỏ · 5 đáp ứng đầy đủ. Nhân điểm từng mục với trọng số rồi chia tổng cho 5. Chênh dưới 3 điểm là hòa. Loại phản hồi có lỗi nghiêm trọng. Đánh dấu cả hai nếu cả hai đều sai nghiêm trọng.')}</p></details>
- <div class="line"><span></span><div class="a"><b>A</b></div><div class="b"><b>B</b></div></div>${form}
+ <div class="line heading"><span></span><div class="a"><b>A</b></div><div class="b"><b>B</b></div></div>${form}
  <div class="dual">${sides.map(s=>`<div class="space"><b>${t('Issues','Lỗi')} · ${s}</b><div class="checks">${tags.map((k,i)=>`<label><input type="checkbox" data-err="${k}" data-s="${s}" ${r.errors[s].includes(k)?'checked':''}>${labels()[i]}</label>`).join('')}</div><label class="error"><input type="checkbox" data-flag="${s}" ${r.critical[s]?'checked':''}>${t('Critical error','Lỗi nghiêm trọng')}</label></div>`).join('')}</div>
  <label>${t('Explain your decision','Giải thích lựa chọn')} *<textarea id="reason" maxlength="4000">${escapeHTML(r.rationale)}</textarea></label>
  <label>${t('Improved response (optional)','Phản hồi đã sửa (tùy chọn)')}<textarea id="rewrite" maxlength="4000">${escapeHTML(r.correction)}</textarea></label>
@@ -106,9 +106,9 @@ function review(){
 
 function library(){
  $('#view').innerHTML=`<h1>${t('Case library','Thư viện bài tập')}</h1><p>${t('12 original exercises and 88 generated variations. Practice keys are illustrative.','12 bài riêng và 88 biến thể tự sinh. Đáp án dùng để luyện tập.')}</p>
- <div class="tabs space"><input id="query" class="wide" aria-label="Search" placeholder="${t('Search by ID or prompt','Tìm theo mã hoặc nội dung')}" value="${escapeHTML(query)}">
- <select id="category" aria-label="Category"><option value="">${t('All categories','Mọi nhóm')}</option>${['tickets','support','python','translation','custom'].map(k=>'<option>'+k+'</option>').join('')}</select>
- <select id="status" aria-label="Status"><option value="">${t('Any status','Mọi trạng thái')}</option><option value="done">${t('Completed','Đã chấm')}</option><option value="todo">${t('Unfinished','Chưa xong')}</option></select><button id="clear">${t('Reset','Đặt lại')}</button></div><span class="tag" id="found"></span><div class="list"></div>`
+ <div class="tabs space"><input id="query" class="wide" aria-label="${t('Search','Tìm kiếm')}" placeholder="${t('Search by ID or prompt','Tìm theo mã hoặc nội dung')}" value="${escapeHTML(query)}">
+ <select id="category" aria-label="${t('Category','Nhóm')}"><option value="">${t('All categories','Mọi nhóm')}</option>${['tickets','support','python','translation','custom'].map(k=>'<option>'+k+'</option>').join('')}</select>
+ <select id="status" aria-label="${t('Status','Trạng thái')}"><option value="">${t('Any status','Mọi trạng thái')}</option><option value="done">${t('Completed','Đã chấm')}</option><option value="todo">${t('Unfinished','Chưa xong')}</option></select><button id="clear">${t('Reset','Đặt lại')}</button></div><span class="tag" id="found"></span><div class="list"></div>`
  const show=()=>{
   const matches=all().filter(c=>(c.id+' '+c.prompt).toLowerCase().includes(query.toLowerCase().trim())&&(!filter||c.category===filter)&&(!status||Boolean(state.reviews[c.id]?.done)===(status==='done')))
   $('#found').textContent=matches.length+t(' results',' kết quả')

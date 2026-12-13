@@ -3,6 +3,22 @@
 <title>Privacy &amp; backups · Kai Vo</title><link rel="canonical" href="https://kaivo.info.vn/privacy/">
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:850px;background:#0b1422;color:#f6f9ff;font:16px/1.6 system-ui;padding:24px 5% 60px}nav,.buttons{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}a{color:#8ce8cf}h1{font-size:clamp(27px,5vw,40px);line-height:1.2;margin:36px 0 10px;letter-spacing:-.03em}h2{font-size:21px;margin:0 0 10px}p{color:#c0cfe1;margin:10px 0}section{margin:24px 0;background:#122139;border:1px solid #304059;padding:clamp(16px,4vw,30px);border-radius:18px}label{display:block;margin:15px 0 8px}input,button,select{font:inherit;border-radius:10px;background:#0b172a;color:inherit;padding:10px 14px;border:1px solid #526783;max-width:100%}input,select{width:100%;display:block;margin-top:6px}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #95ead2}.buttons{justify-content:flex-start;margin-top:18px}#backup{background:#88f1d2;color:#092239;font-weight:700}#erase{color:#ffc5b3}button:disabled{opacity:.5;cursor:default}#info{color:#86f2cf}#status{color:#ffd290;overflow-wrap:anywhere}small{display:block;color:#c0cfe1}
+
+@media screen {
+ :where(a,button,select,input,textarea,summary){touch-action:manipulation}
+ :where(a,button,select,input,textarea,summary,.scroll):focus-visible{outline:3px solid #ffda79;outline-offset:2px}
+ a[href]{display:inline-flex;align-items:center;min-height:32px}
+ button,select,summary{min-height:40px}
+ input[type=checkbox]{width:24px;height:24px;vertical-align:middle}
+ .scroll:focus-visible{outline-offset:-3px}
+}
+@media screen and (max-width:760px){
+ :where(input,textarea,select):not([type=checkbox]){font-size:16px}
+ button,select,summary{min-height:44px}
+ a[href]{min-height:40px}
+}
+@media print{.privacy-link{display:none}}
+a{overflow-wrap:anywhere;max-width:100%}
 </style></head><body>
 <nav><a id="back" href="../">← Kai Vo</a><button id="lang">EN</button></nav>
 <h1 data-en="Privacy & backups">Quyền riêng tư và sao lưu</h1>

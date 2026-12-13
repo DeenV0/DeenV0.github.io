@@ -3,7 +3,8 @@ function landscape(light){
  const c=document.querySelector('#land').getContext('2d')
  let seed=42
  const random=()=> (seed=seed*16807%2147483647)/2147483647
- const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.floor(x),Math.floor(y),w,h)}
+ let paint
+ const rect=(x,y,w,h,color)=>{if(paint!==color){paint=color;c.fillStyle=color}c.fillRect(Math.floor(x),Math.floor(y),w,h)}
  const sky=c.createLinearGradient(0,0,0,151)
  const palette=light?['#67bfea','#99dcfd','#b5dfff','#fcd2af','#ffe3a6']:['#091327','#182451','#493e87','#bb6192','#ffac81']
  palette.forEach((col,i)=>sky.addColorStop(i/4,col))

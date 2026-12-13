@@ -20,6 +20,7 @@ with sync_playwright() as api:
         for attempt in range(21):
             response = probe.goto(url+'?release=kai-web-2&probe='+str(attempt))
             if (response.ok and probe.locator('link[rel="canonical"]').get_attribute('href') == url
+                and probe.locator('html').get_attribute('data-release')=='performance-1'
                 and probe.locator('a[href*="privacy/"]').count()==1
                 and probe.locator('a.demo[href*="shiftpay/"]').count()==1
                 and probe.locator('a.demo[href*="sheetdiff/"]').count() == 1):

@@ -27,3 +27,19 @@ td button{border:none;padding:2px;background:none;text-align:left;color:var(--bl
 summary{cursor:pointer;color:var(--blue)}footer{margin:25px 0 60px}#print{display:none}#detail select{max-width:60%}
 @media(max-width:760px){.metrics{grid-template-columns:1fr 1fr;gap:8px}.duo{grid-template-columns:100%}.box,.metric{padding:13px}.brand{font-size:19px;gap:5px}.tabs{gap:0}.tabs button{padding:10px}.actions{gap:7px}.metric strong{font-size:27px}.drop{padding:14px}header a:not(.brand){font-size:14px}}
 @media print{@page{size:A4 landscape;margin:12mm}body{background:white}.wrap{width:100%}header,#intro,#alert,#app>:not(#print){display:none}#print{display:block}#print .scroll{overflow:visible;max-height:none}#print .metric{color:var(--ink);background:white}#print .metric p{color:var(--soft)}th{position:static}tr,.metric{break-inside:avoid}td,th{padding:5px;font-size:11px}.box{border:none;padding:0}.metrics{grid-template-columns:repeat(4,1fr)}}
+
+@media screen {
+ :where(a,button,select,input,textarea,summary){touch-action:manipulation}
+ :where(a,button,select,input,textarea,summary,.scroll):focus-visible{outline:3px solid #075de0;outline-offset:2px}
+ a[href]{display:inline-flex;align-items:center;min-height:32px}
+ button,select,summary{min-height:40px}
+ input[type=checkbox]{width:24px;height:24px;vertical-align:middle}
+ .scroll:focus-visible{outline-offset:-3px}
+}
+@media screen and (max-width:760px){
+ :where(input,textarea,select):not([type=checkbox]){font-size:16px}
+ button,select,summary{min-height:44px}
+ a[href]{min-height:40px}
+}
+@media print{.privacy-link{display:none}}
+td button{min-height:36px;min-width:32px}

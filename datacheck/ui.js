@@ -42,7 +42,7 @@ function message(code){
  return t(...(error[code]||['Choose a valid UTF-8 CSV, TSV, JSON or XLSX file.','Chọn tệp CSV, TSV, JSON UTF-8 hoặc XLSX hợp lệ.']))
 }
 function reset(d,n){
- source=data=d;fileName=n;report=profile(d);tab=page=0;filter=search=''
+ lastRows=null;source=data=d;fileName=n;report=profile(d);tab=page=0;filter=search=''
  col=Math.max(0,report.columns.findIndex(c=>c.type==='number'))
  opts={trim:true,dedup:true,mode:'keep',value:''}
  $('#alert').textContent='';render()
@@ -73,7 +73,7 @@ function metrics(r){
  return '<div class="metrics">'+items.map(([k,v])=>`<section class="metric"><p>${k}</p><strong>${v}</strong></section>`).join('')+'</div>'
 }
 function table(head,body){
- return '<div class="scroll"><table><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+body.map(row=>'<tr>'+row.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+ return '<div class="scroll" tabindex="0" role="region" aria-label="'+t('Scrollable table','Bảng có thể cuộn')+'"><table><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+body.map(row=>'<tr>'+row.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
 function summary(print=false){
  return table([t('Column','Cột'),t('Type','Kiểu'),t('Distinct','Giá trị riêng'),t('Missing','Trống'),t('Outliers','Ngoại lệ'),'Min',t('Mean','Trung bình'),t('Median','Trung vị'),'Max'],report.columns.map((c,i)=>[
@@ -107,14 +107,20 @@ function records(){
  $('#search').oninput=e=>{search=e.target.value;page=0;showRows()}
  $('#filter').onchange=e=>{filter=e.target.value;page=0;showRows()};showRows()
 }
+let lastRows
 function showRows(){
  const hits=[]
  const q=search.trim().toLowerCase()
+ if(lastRows?.data===data&&lastRows.q===q&&lastRows.filter===filter)return renderHits(lastRows.hits)
  data.rows.forEach((row,i)=>{
   const f=report.flags[i]
   if(filter&&!(filter==='duplicate'?f.duplicate:f[filter].length))return
   if(!q||row.some(v=>v.toLowerCase().includes(q)))hits.push(i)
  })
+ lastRows={data,q,filter,hits}
+ renderHits(hits)
+}
+function renderHits(hits){
  const cells=hits.slice(page*20,page*20+20).map(i=>{
   const f=report.flags[i]
   return [i+1,f.duplicate?t('Duplicate','Trùng'):'',...data.rows[i].map((x,j)=>!x.trim()?'<mark class="bad">∅</mark>':f.outlier.includes(j)?'<mark class="warn">'+esc(x)+'</mark>':esc(x))]
@@ -136,13 +142,13 @@ function clean(){
   $('#replacement').hidden=opts.mode!=='fill'
   try{
    if(opts.mode==='fill'&&!opts.value)throw Error('fill')
-   candidate=transform(data,opts);after=profile(candidate)
+   candidate=transform(data,opts,report.columns);after=profile(candidate)
    $('#preview').innerHTML=table(['',t('Current','Hiện tại'),t('Preview','Sau sửa')],['total','missing','duplicates','score'].map((k,i)=>[(vi?['Dòng','Ô trống','Trùng','Điểm']:['Rows','Missing','Duplicates','Score'])[i],report[k],after[k]]))
    $('#apply').disabled=false
   }catch(e){$('#preview').textContent=message(e.message);$('#apply').disabled=true}
  }
  $('.options').oninput=preview;preview()
- function commit(d,r){data=d;report=r;page=0;filter=search='';tab=1;render()}
+ function commit(d,r){lastRows=null;data=d;report=r;page=0;filter=search='';tab=1;render()}
  $('#apply').onclick=()=>commit(candidate,after)
  $('#restore').onclick=()=>commit(source,profile(source))
 }

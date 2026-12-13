@@ -10,6 +10,7 @@ const settings = {
 }
 let vi = (new URL(location.href).searchParams.get('lang') || settings.read('lang')) === 'vi'
 let light = settings.read('theme') === 'light'
+let paintedTheme
 let answer = ''
 const t = (en, vn) => vi ? vn : en
 
@@ -20,7 +21,10 @@ function applyTheme() {
     ? '<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z"/>'
     : '<circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/>'
   $('meta[name="theme-color"]').content = light ? '#f5f8ff' : '#090e18'
-  landscape(light)
+  if (paintedTheme !== light) {
+    landscape(light)
+    paintedTheme = light
+  }
 }
 
 function feedback() {
@@ -37,7 +41,8 @@ function translate() {
   document.title = t('Kai Vo | IT Support & Python','Kai Vo | Hỗ trợ IT và lập trình Python')
   all('[data-v]').forEach(e => {
     e.dataset.e ??= e.textContent
-    e.textContent = vi ? e.dataset.v : e.dataset.e
+    const value = vi ? e.dataset.v : e.dataset.e
+    if (e.textContent !== value) e.textContent = value
   })
   all('a.demo').forEach(a => {
     const url = new URL(a.href)
@@ -64,6 +69,7 @@ $('#lang').onclick = () => {
   url.searchParams.set('lang',vi?'vi':'en')
   try { history.replaceState(null,'',url) } catch { /* local preview */ }
   translate()
+  scheduleMark()
 }
 all('[data-answer]').forEach(b => b.onclick = () => {
   answer = b.dataset.answer
@@ -81,20 +87,39 @@ $('#copy').onclick = async () => {
     $('#notice').textContent = t('Address selected. Use Copy on your device.','Đã chọn địa chỉ. Hãy dùng lệnh sao chép trên thiết bị.')
   }
 }
+let activeId, frame
+const sections = all('main section[id]')
+const navLinks = all('nav a')
 function mark() {
+  frame = null
   let id = 'home'
-  for (const section of all('main section[id]')) {
+  for (const section of sections) {
     if (section.getBoundingClientRect().top <= 130) id = section.id
   }
   if (window.innerHeight + scrollY >= document.documentElement.scrollHeight - 3) id = 'contact'
-  all('nav a').forEach(link => {
+  if (activeId === id) return
+  activeId = id
+  navLinks.forEach(link => {
     if (link.hash === '#'+id) link.setAttribute('aria-current','location')
     else link.removeAttribute('aria-current')
   })
 }
-document.body.classList.add('ready')
-all('article canvas').forEach(icon)
+function scheduleMark() {
+  if (frame == null) frame = requestAnimationFrame(mark)
+}
 translate()
-mark()
-window.addEventListener('scroll',mark,{passive:true})
-window.addEventListener('resize',mark)
+document.body.classList.add('ready')
+const pictures = [...all('article canvas')]
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      icon(entry.target, pictures.indexOf(entry.target))
+      observer.unobserve(entry.target)
+    }
+  }, {rootMargin:'200px'})
+  pictures.forEach(c => observer.observe(c))
+} else pictures.forEach(icon)
+scheduleMark()
+window.addEventListener('scroll',scheduleMark,{passive:true})
+window.addEventListener('resize',scheduleMark)
+document.fonts?.ready.then(scheduleMark)

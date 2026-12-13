@@ -36,6 +36,22 @@ footer{padding-top:18px}#month{width:168px;padding:8px;font-weight:650}#warn{pad
 @media(max-width:880px){.grid{grid-template-columns:1fr}.totals{grid-template-columns:1fr 1fr}.box,.totals{padding:15px}}
 @media(max-width:520px){.flex,nav{gap:7px}.box{padding:12px}#calendar{gap:3px}#calendar button{padding:5px 2px;align-items:center;height:54px;font-size:13px}#calendar span{font-size:10px}#calendar small{font-size:11px}.totals{gap:12px}.totals strong{font-size:19px}.totals span{font-size:12px}button{padding:9px 10px}.top{margin:20px 0 14px}.grid{margin:12px 0;gap:12px}.logo{font-size:18px}.logo svg{width:22px}header a{font-size:13px}header button{font-size:12px;padding:7px 8px}#month{width:155px}h2{font-size:17px}}
 @media print{body{background:white;color:black;font-size:11px}header{background:white;color:black}header button,header nav,.actions,button,.calendar,dialog,#warn,#empty,.hidePrint{display:none!important}.grid,.scroll{display:block;overflow:visible}.totals{background:white;color:black;padding:0}.totals span,.totals strong,.totals>div:first-child strong{color:black;font-size:15px}.box{padding:6px;border:0}.line{padding:3px}main{width:100%}td,th{font-size:10px;padding:5px 2px}tr{break-inside:avoid}#month{border:0}.logo b{color:black}.top{margin:8px 0}}
+
+@media screen {
+ :where(a,button,select,input,textarea,summary){touch-action:manipulation}
+ :where(a,button,select,input,textarea,summary,.scroll):focus-visible{outline:3px solid #075de0;outline-offset:2px}
+ a[href]{display:inline-flex;align-items:center;min-height:32px}
+ button,select,summary{min-height:40px}
+ input[type=checkbox]{width:24px;height:24px;vertical-align:middle}
+ .scroll:focus-visible{outline-offset:-3px}
+}
+@media screen and (max-width:760px){
+ :where(input,textarea,select):not([type=checkbox]){font-size:16px}
+ button,select,summary{min-height:44px}
+ a[href]{min-height:40px}
+}
+@media print{.privacy-link{display:none}}
+@media(max-width:480px){#month{max-width:150px}header button{min-height:40px}#calendar button{min-height:52px}}
 </style></head>
 <body>
 <header><div class="flex spread"><div class="logo"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#7dead0" stroke-width="2.4"><circle cx="13" cy="13" r="11"/><path d="M13 6v7l5 3"/></svg>Shift<b>Pay</b></div><nav><a id="back" href="../">← Kai Vo</a><button id="demo"></button><button id="lang">EN</button></nav></div></header>
@@ -57,7 +73,7 @@ footer{padding-top:18px}#month{width:168px;padding:8px;font-weight:650}#warn{pad
 <button class="wide" id="settings" data-en="Edit pay rules & payment">Nhập mức lương và thực nhận</button>
 <p class="muted" data-en="Estimate only. Overtime starts after the daily threshold. Taxes, allowances and deductions are excluded.">Ước tính theo ngưỡng giờ mỗi ngày. Chưa tính thuế, phụ cấp hoặc các khoản khấu trừ.</p></section></div>
 <section class="box"><div class="flex spread"><h2 id="count"></h2><div class="actions flex"><button id="xlsx">↓ Excel</button><button id="pdf" data-en="Print / PDF">In / PDF</button></div></div>
-<div class="scroll"><table><thead></thead><tbody></tbody></table></div>
+<div class="scroll" tabindex="0" role="region" aria-label="Scrollable table / Bảng có thể cuộn"><table><thead></thead><tbody></tbody></table></div>
 <div id="empty" class="empty"><p data-en="No shifts this month.">Tháng này chưa có ca.</p><button id="first" class="primary" data-en="Add first shift">Thêm ca đầu tiên</button></div>
 <p class="muted" data-en="Times are local. Overnight shifts (+1) count toward the start date. Pay is rounded to VND per shift.">Giờ địa phương. Ca đêm (+1) tính vào ngày bắt đầu. Tiền công làm tròn đến đồng theo từng ca.</p></section>
 <footer class="muted" data-en="Saved in this browser only. Clearing site data removes your timesheet. Export Excel regularly.">Chỉ lưu trong trình duyệt này. Xóa dữ liệu trang sẽ mất bảng công. Nên xuất Excel định kỳ.</footer>

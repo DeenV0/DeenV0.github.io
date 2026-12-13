@@ -34,7 +34,7 @@ async function read(i){
  refresh()
 }
 function refresh(){
- $('#result').hidden=true;log=[];page=0
+ $('#result').hidden=true;selection=null;log=[];page=0
  const key=$('#key'),old=key.value
  key.replaceChildren();key.disabled=true
  const error=$('#error')
@@ -49,7 +49,8 @@ function refresh(){
  a.headers.forEach(h=>key.add(new Option(h,h)))
  if(a.headers.includes(old))key.value=old
  else key.value=a.headers.find(h=>/^(id|sku|mã|code)$/i.test(h))||a.headers[0]
- const norm=v=>$('#trim').checked?v.trim():v
+ const trim=$('#trim').checked
+ const norm=v=>trim?v.trim():v
  const maps=[]
  for(const [i,d] of sets.entries()){
   const map=new Map(),col=d.headers.indexOf(key.value)
@@ -78,7 +79,13 @@ function refresh(){
 }
 const labels=()=>vi?['Thêm','Xóa','Sửa','Giữ nguyên']:['Added','Removed','Edited','Unchanged']
 const head=()=>[t('Change','Thay đổi'),$('#key').value,t('Field','Cột'),t('Before','Trước'),t('After','Sau')]
-const filtered=()=>log.filter(r=>!$('#filter').value||r[0]===+$('#filter').value)
+let selection
+function filtered(){
+ const kind=+$('#filter').value
+ if(!kind)return log
+ if(selection?.kind!==kind)selection={kind,rows:log.filter(r=>r[0]===kind)}
+ return selection.rows
+}
 const display=([kind,...rest])=>[labels()[kind-1],...rest]
 function tr(values,tag){
  const row=document.createElement('tr')

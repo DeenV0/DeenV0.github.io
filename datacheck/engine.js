@@ -99,9 +99,9 @@ function profile(data){
   return {total,columns,flags,score,missing,duplicates,outliers}
 }
 
-function transform(data,opts){
+function transform(data,opts,columns){
   const seen=new Set(),rows=[]
-  const cols=profile(data).columns
+  const cols=columns??(opts.mode==='median'?profile(data).columns:[])
   for(const source of data.rows){
     const row=source.map((x,j)=>{
       if(x.trim())return opts.trim?x.trim():x

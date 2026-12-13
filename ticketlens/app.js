@@ -15,7 +15,7 @@ let form={text:'Máy in không nhận lệnh',impact:1,urgency:1},classified=fal
 const source=()=>fileName||t('Synthetic sample · 5,000 tickets','Mẫu mô phỏng · 5.000 ticket')
 const files=['id','opened','description','category','priority','agent','status','minutes','age_minutes','impact','urgency']
 function table(head,rows,raw=false){
- return '<div class="scroll"><table><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+(raw?x:esc(x))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+ return '<div class="scroll" tabindex="0" role="region" aria-label="'+t('Scrollable table','Bảng có thể cuộn')+'"><table><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+(raw?x:esc(x))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
 function dropdown(id,items,value,title){
  return `<select id="${id}" aria-label="${esc(title)}">${items.map(([k,v])=>`<option value="${esc(k)}" ${String(value)===String(k)?'selected':''}>${esc(v)}</option>`).join('')}</select>`
@@ -23,8 +23,17 @@ function dropdown(id,items,value,title){
 function bars(data,total){
  return data.map(([name,n])=>`<div class="bars"><b title="${esc(name)}">${esc(name)}</b><div class="track"><div style="width:${100*n/(total||1)}%"></div></div>${fmt(n)}</div>`).join('')
 }
+const searchTerms=new WeakMap()
 function current(){
- return rows.filter(r=>Object.entries(filters).every(([k,v])=>!v||(k==='sla'?sla(r,limits):r[k])===v)&&(!search||[r.id,r.description].join(' ').toLowerCase().includes(search.toLowerCase())))
+ const criteria=Object.entries(filters).filter(([,v])=>v)
+ const q=search.toLowerCase()
+ if(!criteria.length&&!q)return rows
+ return rows.filter(r=>{
+  for(const [k,v] of criteria)if((k==='sla'?sla(r,limits):r[k])!==v)return false
+  if(!q)return true
+  if(!searchTerms.has(r))searchTerms.set(r,(r.id+' '+r.description).toLowerCase())
+  return searchTerms.get(r).includes(q)
+ })
 }
 function topStats(s){
  const items=[[t('Total tickets','Tổng ticket'),fmt(s.total),t('Closed','Đã đóng')+' · '+fmt(s.closed)],
@@ -103,8 +112,9 @@ function compare(){
  <p>${t('Rows are actual classes. Columns are predictions.','Hàng là nhãn thực tế. Cột là dự đoán.')}</p>
  <div class="confusion">${table(['',...m.labels],matrix.map((r,i)=>[m.labels[i],...r.map(n=>`<div style="padding:8px;background:rgba(43,190,169,${n/Math.max(...r,1)*.55})">${n}</div>`)]),true)}</div></div>`
 }
+let filterFrame
 function draw(){
- const data=current(),s=stats(data,limits)
+ cancelAnimationFrame(filterFrame)
  const box=$('#content')
  if(page===3){
   box.innerHTML=triage();inference()
@@ -118,6 +128,7 @@ function draw(){
   $('#method').onchange=e=>{method=e.target.value;draw()}
   return
  }
+ const data=current(),s=stats(data,limits)
  $('#excel').disabled=$('#pdf').disabled=!data.length
  if(!data.length){box.innerHTML='<p class="space">'+t('No matches. Reset filters.','Không có kết quả. Hãy đặt lại bộ lọc.')+'</p>';return}
  box.innerHTML=topStats(s)+[overview,tickets,agents][page](data)+`<p class="foot">${t('SLA uses elapsed minutes, including weekends. Compliance counts closed tickets with a priority only. Missing priority or open age is excluded.','SLA tính phút liên tục, kể cả cuối tuần. Tỷ lệ đạt chỉ xét ticket đã đóng có ưu tiên. Không suy đoán khi thiếu ưu tiên hoặc tuổi ticket.')} · ${label('unknown')}: ${s.unknown}</p>`
@@ -144,7 +155,7 @@ function render(){
   $('#inputs').innerHTML=`<div class="filters">${Object.entries(fields()).map(([k,title])=>{
    const options=k==='sla'?['met','missed','overdue','within','unknown']:[...new Set(rows.map(r=>r[k]).filter(Boolean))].sort()
    return dropdown(k,[['',title],...options.map(x=>[x,k==='status'||k==='sla'?label(x):x])],filters[k],title)
-  }).join('')}<input type="search" id="search" placeholder="${t('ID or description','Mã hoặc mô tả')}" value="${esc(search)}"><button id="reset">${t('Reset','Đặt lại')}</button></div>
+  }).join('')}<input type="search" id="search" aria-label="${t('Search by ID or description','Tìm theo mã hoặc mô tả')}" placeholder="${t('ID or description','Mã hoặc mô tả')}" value="${esc(search)}"><button id="reset">${t('Reset','Đặt lại')}</button></div>
   <details><summary>${t('SLA targets & data options','Ngưỡng SLA và dữ liệu')}</summary><form class="actions space" id="limits">
   ${Object.entries(limits).map(([k,v])=>`<label>${k} <input required type="number" min="1" max="999999" step="1" value="${v}" name="${k}"></label>`).join('')}
   <button>${t('Apply minutes','Áp dụng phút')}</button></form>
@@ -154,7 +165,7 @@ function render(){
   $('.filters').oninput=e=>{
    if(e.target.id==='search')search=e.target.value
    else filters[e.target.id]=e.target.value
-   offset=0;draw()
+   offset=0;cancelAnimationFrame(filterFrame);filterFrame=requestAnimationFrame(draw)
   }
   $('#limits').onsubmit=e=>{e.preventDefault();for(const [k,v] of new FormData(e.target))limits[k]=+v;offset=0;draw()}
   $('#reset').onclick=reset
