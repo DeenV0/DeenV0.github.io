@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShiftPay · Bảng công và đối soát lương | Kai Vo</title>
+<meta name="description" content="Track split shifts, overnight hours and overtime. Compare expected and paid wages in VND and export monthly Excel or PDF reports locally.">
+<link rel="canonical" href="https://kaivo.info.vn/shiftpay/">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f8;color:#192c43;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#11263e;color:white}main,header>div{width:min(1160px,94%);margin:auto}main{padding-bottom:48px}
+.flex,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spread{justify-content:space-between}header>div{padding:15px 0}a{color:inherit;text-decoration:none}
+.logo{font-size:21px;font-weight:750;letter-spacing:-.6px}.logo b{color:#7dead0}.logo svg{vertical-align:-6px;margin-right:8px}
+button,input{font:inherit;color:inherit;border:1px solid #cdd8e3;background:white;border-radius:10px;padding:10px 14px;max-width:100%;min-width:0}
+button{font-weight:620;cursor:pointer;font-size:14px}button:hover{border-color:#02826a;box-shadow:0 2px 8px #15395414}button:focus-visible,input:focus-visible{outline:3px solid #e5a831}
+header button{background:#233c57;border-color:#49617a;padding:7px 12px}button.primary{background:#05755f;color:white;border-color:#05755f}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,3vw,34px);line-height:1.2;letter-spacing:-1px}h2{font-size:18px;letter-spacing:-.3px}
+.top{margin:28px 0 20px}.muted,small{color:#54697f;font-size:13px}.muted{margin-top:6px}
+.box,.totals{border-radius:18px;border:1px solid #dfe6ee;padding:20px;background:white;min-width:0}
+.totals{background:linear-gradient(114deg,#142f4e,#103f4a);color:white;display:grid;grid-template-columns:1.35fr repeat(3,1fr);gap:18px;padding:24px;border:none}
+.totals strong{display:block;font-size:clamp(21px,2.4vw,31px);letter-spacing:-.7px;overflow-wrap:anywhere}
+.totals span{color:#d0dfea;font-size:14px}.totals>div:first-child strong{color:#85f3cb}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin:18px 0;align-items:start}
+#calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:16px 0 10px;text-align:center}
+#calendar button{position:relative;background:#f4f7fb;border:1px solid transparent;text-align:left;height:65px;padding:5px 8px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+#calendar button:hover,#calendar .today{border-color:#137460}#calendar .work{background:#dff6ed;color:#075c4c}#calendar .ot{background:#fff0d9;color:#83440a}
+#calendar i{position:absolute;bottom:0;left:0;height:3px;background:currentColor}#calendar span{font-size:12px}#calendar small{font-weight:650}
+.legend{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.line{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #e8edf2;flex-wrap:wrap}
+#gap{padding:14px;border-radius:12px;background:#ecf6f4;margin:15px 0 10px}#gap.short,#demoNote{background:#fff1d9;color:#7a4009}
+#demoNote{padding:12px 16px;border-radius:12px;margin-bottom:14px}
+#gap b{display:block;font-size:17px;overflow-wrap:anywhere}.wide{width:100%;margin-top:14px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;margin-top:14px;font-size:14px}td,th{text-align:right;white-space:nowrap;padding:12px 8px;border-bottom:1px solid #e3e9ef}th{background:#f3f6fa;font-weight:600}td:first-child,th:first-child{text-align:left}
+td button{padding:6px 10px;margin-left:4px}.danger,[role=alert]{color:#af3528}.empty{text-align:center;padding:20px}.empty[hidden]{display:none}
+dialog{width:min(440px,94%);border:0;border-radius:20px;color:inherit;padding:24px}dialog::backdrop{background:#07182c99}
+label{display:block;font-weight:600;margin:14px 0 0;font-size:14px}label input{display:block;width:100%;margin-top:5px;font-size:16px;font-weight:400}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair>*{min-width:0}dialog .flex{margin-top:20px}
+footer{padding-top:18px}#month{width:168px;padding:8px;font-weight:650}#warn{padding:8px}
+@media(max-width:880px){.grid{grid-template-columns:1fr}.totals{grid-template-columns:1fr 1fr}.box,.totals{padding:15px}}
+@media(max-width:520px){.flex,nav{gap:7px}.box{padding:12px}#calendar{gap:3px}#calendar button{padding:5px 2px;align-items:center;height:54px;font-size:13px}#calendar span{font-size:10px}#calendar small{font-size:11px}.totals{gap:12px}.totals strong{font-size:19px}.totals span{font-size:12px}button{padding:9px 10px}.top{margin:20px 0 14px}.grid{margin:12px 0;gap:12px}.logo{font-size:18px}.logo svg{width:22px}header a{font-size:13px}header button{font-size:12px;padding:7px 8px}#month{width:155px}h2{font-size:17px}}
+@media print{body{background:white;color:black;font-size:11px}header{background:white;color:black}header button,header nav,.actions,button,.calendar,dialog,#warn,#empty,.hidePrint{display:none!important}.grid,.scroll{display:block;overflow:visible}.totals{background:white;color:black;padding:0}.totals span,.totals strong,.totals>div:first-child strong{color:black;font-size:15px}.box{padding:6px;border:0}.line{padding:3px}main{width:100%}td,th{font-size:10px;padding:5px 2px}tr{break-inside:avoid}#month{border:0}.logo b{color:black}.top{margin:8px 0}}
+</style></head>
+<body>
+<header><div class="flex spread"><div class="logo"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#7dead0" stroke-width="2.4"><circle cx="13" cy="13" r="11"/><path d="M13 6v7l5 3"/></svg>Shift<b>Pay</b></div><nav><a id="back" href="../">← Kai Vo</a><button id="demo"></button><button id="lang">EN</button></nav></div></header>
+<main>
+<div class="flex spread top"><div><h1 data-en="Monthly timesheet">Bảng công tháng</h1><p id="period" class="muted"></p></div>
+<div class="flex"><button id="prev" aria-label="Previous month / Tháng trước">‹</button><input type="month" id="month" min="1900-01" max="2099-12" aria-label="Month / Tháng"><button id="next" aria-label="Next month / Tháng sau">›</button><button class="primary" id="add" data-en="+ Add shift">+ Thêm ca</button></div></div>
+<p id="warn" role="alert" hidden></p>
+<p id="demoNote" hidden data-en="Sample data · Changes are temporary. Return to your timesheet to record real shifts.">Dữ liệu mẫu · Thay đổi chỉ là tạm thời. Về bảng công của bạn để ghi ca thật.</p>
+<section class="totals" aria-live="polite">
+<div><span data-en="Estimated pay">Lương dự kiến</span><strong id="total"></strong></div>
+<div><span data-en="Net hours">Giờ thực làm</span><strong id="hours"></strong></div>
+<div><span data-en="Overtime">Tăng ca</span><strong id="ot"></strong></div>
+<div><span data-en="Day equivalents">Ngày công quy đổi</span><strong id="units"></strong></div>
+</section>
+<div class="grid">
+<section class="box calendar"><div class="flex spread"><h2 data-en="Shift calendar">Lịch làm việc</h2><small data-en="Pick a date to add a shift">Chọn ngày để thêm ca</small></div>
+<div id="calendar"></div><div class="flex"><small><i class="legend" style="background:#209878"></i><span data-en="Worked">Có ca</span></small><small><i class="legend" style="background:#d68b32"></i><span data-en="With overtime">Có tăng ca</span></small></div></section>
+<section class="box"><h2 data-en="Pay comparison">Đối soát lương</h2><p class="muted" id="rules"></p><div id="details"></div><div id="gap"></div>
+<button class="wide" id="settings" data-en="Edit pay rules & payment">Nhập mức lương và thực nhận</button>
+<p class="muted" data-en="Estimate only. Overtime starts after the daily threshold. Taxes, allowances and deductions are excluded.">Ước tính theo ngưỡng giờ mỗi ngày. Chưa tính thuế, phụ cấp hoặc các khoản khấu trừ.</p></section></div>
+<section class="box"><div class="flex spread"><h2 id="count"></h2><div class="actions flex"><button id="xlsx">↓ Excel</button><button id="pdf" data-en="Print / PDF">In / PDF</button></div></div>
+<div class="scroll"><table><thead></thead><tbody></tbody></table></div>
+<div id="empty" class="empty"><p data-en="No shifts this month.">Tháng này chưa có ca.</p><button id="first" class="primary" data-en="Add first shift">Thêm ca đầu tiên</button></div>
+<p class="muted" data-en="Times are local. Overnight shifts (+1) count toward the start date. Pay is rounded to VND per shift.">Giờ địa phương. Ca đêm (+1) tính vào ngày bắt đầu. Tiền công làm tròn đến đồng theo từng ca.</p></section>
+<footer class="muted" data-en="Saved in this browser only. Clearing site data removes your timesheet. Export Excel regularly.">Chỉ lưu trong trình duyệt này. Xóa dữ liệu trang sẽ mất bảng công. Nên xuất Excel định kỳ.</footer>
+</main>
+<dialog id="shift"><form id="entry">
+<h2 id="title"></h2>
+<label><span data-en="Start date">Ngày bắt đầu</span><input type="date" min="1900-01-01" max="2099-12-31" id="date" required></label>
+<div class="pair"><label><span data-en="Start">Giờ vào</span><input type="time" id="start" required></label><label><span data-en="End">Giờ ra</span><input type="time" id="end" required></label></div>
+<label><span data-en="Unpaid break (minutes)">Nghỉ không lương (phút)</span><input id="pause" type="number" min="0" max="1439" required></label>
+<p class="muted" id="preview"></p><p role="alert" id="error"></p>
+<div class="flex spread"><button type="button" data-en="Cancel" data-close>Hủy</button><button class="primary" data-en="Save shift">Lưu ca</button></div></form></dialog>
+<dialog id="config"><form id="prefs"><h2 id="configTitle"></h2>
+<label><span data-en="Hourly rate (VND)">Đơn giá giờ (đồng)</span><input id="rate" type="number" min="0" max="100000000" required></label>
+<div class="pair"><label><span data-en="Hours per day">Giờ chuẩn/ngày</span><input id="standard" type="number" min=".25" max="24" step=".25" required></label>
+<label><span data-en="Overtime multiplier">Hệ số tăng ca</span><input id="factor" type="number" min="1" max="10" step=".01" required></label></div>
+<p class="muted" data-en="Applies to every shift in this month. Blank payment fields mean unknown.">Áp dụng cho mọi ca trong tháng này. Để trống nếu chưa có thông tin thực nhận.</p>
+<label><span data-en="Hours credited (decimal)">Giờ được ghi nhận (số thập phân)</span><input id="credited" type="number" min="0" max="768" step=".01" placeholder="12.5"></label>
+<label><span data-en="Pay received (VND)">Lương đã nhận (đồng)</span><input id="paid" type="number" min="0" max="1000000000000"></label>
+<div class="flex spread"><button type="button" data-close data-en="Cancel">Hủy</button><button class="primary" data-en="Apply">Áp dụng</button></div></form></dialog>
+<script src="../ticketlens/excel.js"></script><script src="engine.js"></script><script src="app.js"></script></body></html>
