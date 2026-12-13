@@ -5,7 +5,14 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 live = len(sys.argv) > 1
-url = sys.argv[1] if live else Path('index.html').resolve().as_uri()
+if live:
+    url=sys.argv[1]
+else:
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+    from threading import Thread
+    server=ThreadingHTTPServer(('127.0.0.1',0), SimpleHTTPRequestHandler)
+    Thread(target=server.serve_forever,daemon=True).start()
+    url=f'http://127.0.0.1:{server.server_port}/'
 with sync_playwright() as api:
     browser = api.chromium.launch()
     if live:
@@ -25,7 +32,8 @@ with sync_playwright() as api:
         page = browser.new_page(viewport={'width':width,'height':850})
         page.set_default_timeout(12000)
         errors = []
-        page.on('pageerror',lambda exc:errors.append(str(exc)))
+        page.on('pageerror',lambda exc:(errors.append(str(exc)),print(str(exc)[:180])))
+        page.on('console', lambda msg: print(msg.text[:180]) if msg.type=='error' else None)
         page.goto(url)
         page.wait_for_selector('body.ready')
         assert page.locator('article').count()==3
@@ -65,6 +73,7 @@ with sync_playwright() as api:
         else:
             page.click("#lang")
             page.click('a.demo[href*="sheetdiff/"]')
+            page.wait_for_selector('#stats b')
             assert page.locator('#stats b').all_text_contents()==['1','1','2','1']
             assert page.locator('tbody tr').count()==5
             assert page.locator('html').get_attribute('lang')=='vi'
@@ -93,14 +102,14 @@ with sync_playwright() as api:
                 compare_csv('8,1')
                 page.wait_for_selector('#result')
                 assert page.locator('tbody td').all_text_contents()[-2:]==['6','8']
-                page.goto(Path('datacheck/index.html').resolve().as_uri())
+                page.goto(url+'datacheck/index.html')
                 with page.expect_download() as event:
                     page.click('#issues')
                 report=event.value.path().read_text('utf-8-sig')
                 assert all(k in report for k in ('duplicate','missing','outlier'))
-                page.goto(Path('ticketlens/index.html').resolve().as_uri())
+                page.goto(url+'ticketlens/index.html')
                 assert 0<page.locator('#deadlines tbody tr').count()<=10
-                page.goto(Path('lab/index.html').resolve().as_uri())
+                page.goto(url+'lab/index.html')
                 page.evaluate("""document.querySelectorAll('[data-side]').forEach(b=>{if(b.textContent==='5')b.click()})""")
                 page.fill('#reason','Both responses agree.')
                 page.fill('#rewrite','Example correction')
