@@ -69,7 +69,7 @@ def related(k,l):
 def build(k,src,l):
  s=re.sub(r'<!-- SEO -->.*?<!-- END SEO -->',lambda m:'<!-- SEO -->\n'+meta(k,l)+'\n<!-- END SEO -->',src,flags=re.S)
  s=re.sub(r'<!-- RELATED -->.*?<!-- END RELATED -->',lambda m:'<!-- RELATED -->'+related(k,l)+'<!-- END RELATED -->',s,flags=re.S)
- s=re.sub(r'<html lang="[^"]+"[^>]*>',f'<html lang="{l}" data-release="seo-1" data-page="{k}">',s)
+ s=re.sub(r'<html lang="[^"]+"[^>]*>',f'<html lang="{l}" data-release="seo-1" data-seo-page="{k}">',s)
  s=re.sub(r'data-tool="(\w+)" href="[^"]*"',lambda m:m[0] if '?app=' in m[0] else f'data-tool="{m[1]}" href="{path(m[1],l)}"',s)
  if k in RELATED and '.privacy-link a{' not in s:
   s=s.replace('</head>','<style>.privacy-link a{color:inherit;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px}@media print{.privacy-link{display:none}}</style></head>')

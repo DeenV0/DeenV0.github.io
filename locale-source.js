@@ -1,6 +1,6 @@
 // Keep in-memory work intact when changing language.
 const root=document.documentElement
-const info=pages[root.dataset.page]
+const info=pages[root.dataset.seoPage]
 const select=s=>document.querySelector(s)
 let previous
 function sync(){

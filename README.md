@@ -1,6 +1,6 @@
 # Kai Vo · Personal website
 
-[Live portfolio](https://kaivo.info.vn/) · [Tiếng Việt](https://kaivo.info.vn/?lang=vi)
+[Live portfolio](https://kaivo.info.vn/) · [Tiếng Việt](https://kaivo.info.vn/vi/)
 
 A bilingual portfolio for IT support, Python and Vietnamese AI evaluation. It includes an original pixel landscape drawn on Canvas and a short interactive example about counting distinct support tickets.
 
@@ -9,7 +9,7 @@ A bilingual portfolio for IT support, Python and Vietnamese AI evaluation. It in
 | [EvalLab](https://kaivo.info.vn/lab/) | Compare Vietnamese responses using a weighted rubric | [DeenV0/evallab](https://github.com/DeenV0/evallab) |
 | [DataCheck](https://kaivo.info.vn/datacheck/) | Inspect missing values and duplicates before cleaning a file | [DeenV0/datacheck](https://github.com/DeenV0/datacheck) |
 | [TicketLens](https://kaivo.info.vn/ticketlens/) | Inspect service-level targets and try a simulated triage model | [DeenV0/ticketlens](https://github.com/DeenV0/ticketlens) |
-| [ShiftPay](https://kaivo.info.vn/shiftpay/?lang=en) | Check hours, overtime and pay against a monthly statement | [Source](shiftpay/) |
+| [ShiftPay](https://kaivo.info.vn/en/shiftpay/) | Check hours, overtime and pay against a monthly statement | [Source](shiftpay/) |
 | [SheetDiff](https://kaivo.info.vn/sheetdiff/) | Compare two stock lists by SKU and export a filtered change log | [Source](sheetdiff/index.html) |
 
 ## Privacy and backups
@@ -22,7 +22,7 @@ The site applies CSP using HTML metadata. Scripts must come from this origin. In
 
 ## Try ShiftPay
 
-Open [ShiftPay](https://kaivo.info.vn/shiftpay/?lang=en) and select **Try sample**. Three shifts total 16 hours across two start dates, including 2 hours above the daily threshold. At 25,000 VND/hour and a 1× multiplier, the sample is 4 credited hours and 100,000 VND below the estimate. Change the multiplier to 1.5× to see the estimate rise to 425,000 VND. Return to My shifts to discard sample edits.
+Open [ShiftPay](https://kaivo.info.vn/en/shiftpay/) and select **Try sample**. Three shifts total 16 hours across two start dates, including 2 hours above the daily threshold. At 25,000 VND/hour and a 1× multiplier, the sample is 4 credited hours and 100,000 VND below the estimate. Change the multiplier to 1.5× to see the estimate rise to 425,000 VND. Return to My shifts to discard sample edits.
 
 - Pick a date or Add shift to enter local times and unpaid break minutes. An earlier end means next day. Shifts must be shorter than 24 hours. Overlapping shifts are rejected even across month boundaries.
 - Hours are grouped by start date. The daily threshold applies to combined net minutes, including split shifts. Day equivalents equal all net hours divided by standard hours. Overtime pay uses the selected multiplier. Estimates round per shift to the nearest VND.
@@ -63,3 +63,9 @@ The Vietnamese home page uses system fonts. The English page uses two local DM S
 The checks enforce a Vietnamese home page budget below 65,000 decoded bytes and verify keyboard navigation, both English fonts, table filtering, and the initial layouts of all five apps and the privacy page at 320, 390 and 768 pixels. Size counts use browser resource timing data after HTTP content decoding. They may differ from bytes transferred over the network.
 
 Homepage styles live in index.html to avoid a separate blocking request. The small style.css file is for the custom 404 page. During review, the [baseline](https://github.com/DeenV0/DeenV0.github.io/actions/runs/49145153235) recorded 141,240 decoded bytes and a 332 ms median first contentful paint. The [optimized branch](https://github.com/DeenV0/DeenV0.github.io/actions/runs/49145778360) recorded 30,784 decoded bytes and 172 ms under the same emulation. The runs used distinct CI workers. Timings vary with runner load.
+
+## Search and sharing
+
+Edit the original seven pages and the bilingual metadata in `seo.py`. Edit `locale-source.js` for language switching. Run `python seo.py` to regenerate alternate routes, `locale.js` and [sitemap.xml](https://kaivo.info.vn/sitemap.xml). Run `python seo_check.py` before committing. The integration suite checks all 14 URLs in Chromium, including language switches and social image responses.
+
+The English home and four English tools have Vietnamese versions under `/vi/`. ShiftPay and Privacy use Vietnamese by default and have English versions under `/en/`. Existing language query links remain supported. Each translation has a self-referencing canonical and reciprocal language links.
