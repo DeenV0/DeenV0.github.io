@@ -53,12 +53,13 @@ function account(){
  else $('#signin').onclick=login
 }
 async function library(){
- ui.popup('<h2>Đề của tôi</h2><p id="who"></p><div id="list">Đang tải…</div><button id="logout">Đăng xuất</button>')
+ ui.popup('<h2>Đề của tôi</h2><p id="who"></p><div id="list">Đang tải…</div><div class="actions"><button id="logout">Đăng xuất</button><button class="danger" id="erase">Xóa tài khoản</button></div>')
  $('#who').textContent=user.email
  $('#logout').onclick=async()=>{
   if(ui.busy()){status('Hãy nộp hoặc rời bài trước.');return}
   try{await queue;await api('logout','POST',{});user=null;ui.close();account();ui.home()}catch(x){status(x.message)}
  }
+ $('#erase').onclick=eraseAccount
  const list=$('#list')
  try{
   await queue
@@ -81,6 +82,33 @@ async function library(){
    box.append(document.createElement('br'),open,remove);list.append(box)
   }
  }catch(x){list.textContent=x.message}
+}
+function eraseAccount(){
+ if(ui.busy()){alert('Hãy nộp hoặc rời bài trước khi xóa tài khoản.');return}
+ const owner=user.id
+ ui.popup(`<h2>Xóa tài khoản ExamLab?</h2><p id="identity"></p>
+ <p>Toàn bộ ngân hàng, bài làm và kết quả đã lưu sẽ bị xóa vĩnh viễn. Tài khoản Google của bạn vẫn giữ nguyên.</p>
+ <p>Để xác nhận, bạn cần đăng nhập trong vòng 10 phút gần nhất.</p>
+ <label for="phrase">Nhập <strong>XÓA</strong> để tiếp tục</label>
+ <input id="phrase" autocomplete="off">
+ <div class="actions"><button id="back">Hủy</button><button id="destroy" class="danger" disabled>Xóa vĩnh viễn</button></div>
+ <p id="feedback" role="status"></p><a href="mailto:diendev@kaivo.info.vn">Liên hệ hỗ trợ</a>`)
+ $('#identity').textContent=user.email
+ const input=$('#phrase'),button=$('#destroy'),feedback=$('#feedback')
+ $('#back').onclick=library
+ input.oninput=()=>{button.disabled=input.value.trim().normalize()!=='XÓA'}
+ button.onclick=async()=>{
+  if(button.disabled||owner!==user?.id)return
+  input.disabled=button.disabled=true
+  feedback.textContent='Đang xử lý…'
+  try{
+   await queue
+   const response=await fetch('/api/account',{method:'DELETE',headers:{'X-Confirm-Account':owner}})
+   if(response.status===401){feedback.textContent='Hãy đăng xuất rồi đăng nhập lại để xác nhận.';return}
+   if(!response.ok||(await response.json()).ok!==true)throw Error()
+   user=null;ui.close();account();ui.home();status('Đã xóa tài khoản ExamLab.')
+  }catch{feedback.textContent='Chưa xác nhận được việc xóa. Hãy kiểm tra tài khoản hoặc liên hệ hỗ trợ.'}
+ }
 }
 function login(){
  const popup=window.open('/api/login','examlogin','width=520,height=720')

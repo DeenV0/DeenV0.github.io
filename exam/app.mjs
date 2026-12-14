@@ -19,7 +19,6 @@ let bank,name='',s=null,pos=0,interval,loading=false,filter='all'
 const running=()=>s&&!s.finished
 window.addEventListener('beforeunload',ev=>{if(running()){ev.preventDefault();ev.returnValue=true}})
 $('#brand').onclick=()=>{if(!loading)running()?confirmBox('Rời bài làm','Bài chưa nộp có thể mất. Chỉ bài đã đồng bộ mới có thể mở lại.',home):home()}
-$('#privacy').onclick=()=>popup('<h2>Dữ liệu của bạn</h2><p>Ở chế độ khách, tệp và bài làm được xử lý trong bộ nhớ của trang. Không tải lại hoặc đóng tab khi đang làm. Bạn có thể tải kết quả sau khi nộp.</p><p>Khi bật đồng bộ, đề chữ đã chọn, đáp án và bài làm được lưu trong tài khoản. Ảnh và PDF chỉ dùng trong phiên. Điểm phục vụ tự luyện. Không tải lên tài liệu bạn không có quyền sử dụng.</p>')
 function top(){window.scrollTo(0,0)}
 function home(){
  clearInterval(interval);s=null;pos=0;bank=null;pages.reset();cloud.detach()

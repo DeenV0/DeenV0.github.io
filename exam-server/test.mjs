@@ -45,3 +45,19 @@ const rows=[...bank,...bank.map(q=>({...q,paper:'2',id:'B'+q.id}))]
 const drawn=matrix(rows,bank)
 assert.equal(new Set(drawn.map(x=>x.id)).size,12)
 assert.deepEqual(drawn.map(x=>x.topic),bank.map(x=>x.topic))
+const auth=await call('callback?code=test',{cookie:verifier})
+const jar=auth.headers.getSetCookie()[0].split(';')[0]
+const confirm={origin,cookie:jar,'X-Confirm-Account':id}
+assert.equal((await call('account',{},'DELETE')).status,403)
+assert.equal((await call('account',{origin},'DELETE')).status,401)
+assert.equal((await call('account',{...confirm,'X-Confirm-Account':crypto.randomUUID()},'DELETE')).status,403)
+globalThis.fetch=async()=>new Response('',{status:404})
+assert.equal((await call('account',confirm,'DELETE')).status,503)
+globalThis.fetch=async(url,init)=>{
+ assert.equal(String(url),'https://example.test/rest/v1/rpc/examlab_delete_self')
+ assert.equal(init.headers.Authorization,'Bearer fake-access')
+ assert.deepEqual(JSON.parse(init.body),{confirm_owner:id})
+ return Response.json(true)
+}
+assert.equal((await call('account',confirm,'DELETE')).status,200)
+assert.equal((await (await call('session',{cookie:jar})).json()).user,null)

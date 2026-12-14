@@ -17,4 +17,8 @@ with sync_playwright() as pw:
             p.wait_for_selector({'demo':'#nav','home':'#mode0','score':'#score'}[step])
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(width,step)
             p.screenshot(path=f'preview/{step}{width}.png',full_page=True)
+        for slug in ("privacy","terms"):
+            p.goto(f"http://127.0.0.1:{srv.server_port}/exam/{slug}/")
+            assert p.locator("h1").inner_text() and p.locator("main a").count()
+            assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
     browser.close()

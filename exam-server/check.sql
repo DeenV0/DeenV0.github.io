@@ -25,3 +25,21 @@ end $$;
 insert into examlab_records(id,kind,name,data) values ('33333333-3333-3333-3333-333333333333','bank','B','{"items":[2]}');
 set request.jwt.claim.sub='11111111-1111-1111-1111-111111111111';
 do $$begin if (select count(*) from examlab_records)<>1 or (select name from examlab_records)<>'A' then raise exception 'isolation'; end if;end$$;
+reset role;
+alter table auth.users add column last_sign_in_at timestamptz default now();
+\ir delete-account.sql
+set role authenticated;
+do $$begin
+ if has_function_privilege('anon','public.examlab_delete_self(uuid)','execute') then raise exception 'anon'; end if;
+ if public.examlab_delete_self('22222222-2222-2222-2222-222222222222') then raise exception 'wrong owner'; end if;
+ if not public.examlab_delete_self(auth.uid()) then raise exception 'delete'; end if;
+ if exists(select from public.examlab_records) then raise exception 'cascade'; end if;
+end$$;
+reset role;
+update auth.users set last_sign_in_at = now() - interval '20 minutes';
+set role authenticated;
+set request.jwt.claim.sub='22222222-2222-2222-2222-222222222222';
+do $$begin
+ if public.examlab_delete_self(auth.uid()) then raise exception 'stale'; end if;
+ if (select count(*) from public.examlab_records)<>1 then raise exception 'other owner'; end if;
+end$$;

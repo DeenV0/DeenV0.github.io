@@ -33,6 +33,7 @@ export async function onRequest({request:req,env}){
    if(!code||!verifier)return fail(401)
    const session=await exchange({auth_code:code,code_verifier:verifier})
    if(!session)return fail(401)
+   session.loginAt=Date.now()
    const id=secret(),nonce=secret()
    await sessions.put(id,JSON.stringify(session),{expirationTtl:86400})
    const headers=new Headers({'content-type':'text/html; charset=utf-8','cache-control':'private, no-store','referrer-policy':'no-referrer','content-security-policy':"default-src 'none'; script-src 'nonce-"+nonce+"'"})
@@ -56,6 +57,20 @@ export async function onRequest({request:req,env}){
   }
   if(path==='/api/session'&&req.method==='GET')return json({ready:true,user:session?.user||null})
   if(!session)return fail(401)
+  if(path==='/api/account'&&req.method==='DELETE'){
+   if(!session.loginAt||Date.now()-session.loginAt>600000)return fail(401)
+   if(req.headers.get('X-Confirm-Account')!==session.user.id)return fail(403)
+   const deleted=await fetch(host+'/rest/v1/rpc/examlab_delete_self',{
+    method:'POST',headers:{apikey,Authorization:'Bearer '+session.access,'content-type':'application/json'},
+    body:JSON.stringify({confirm_owner:session.user.id})
+   })
+   if(!deleted.ok)return fail(503)
+   if(await deleted.json()!==true)return fail(401)
+   try{await sessions.delete(sid)}catch{ /* expired KV entries are removed by TTL */ }
+   const response=json({ok:true})
+   response.headers.set('set-cookie',cookie('sid','','; Max-Age=0'))
+   return response
+  }
   if(path!=='/api/records')return fail(404)
   const owner=session.user.id
   const api=new URL(host+'/rest/v1/examlab_records')
