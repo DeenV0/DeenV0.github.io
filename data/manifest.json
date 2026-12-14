@@ -1,0 +1,30 @@
+{
+  "version": "1.0.0",
+  "origin": "synthetic",
+  "sha256": {
+    "README.md": "06e37749bbb88a7d2207a667ab7317baa5dbfd3e38ca69654c9f3ed0f643dc9d",
+    "build.py": "e289580ac7d4de92dfd94263b9b15a9273eaac325b4ddc0fef606bd5561903a8",
+    "datacheck/audit.csv": "902f7508c39eb96946be9a675ab2dc2bddb498d37cbcfa7c0830474a35d9f58d",
+    "datacheck/audit.json": "f23d92b855b7a43b32f27c6078a7c1e4d58860183e8a838d1246b4c08fb07213",
+    "datacheck/rules.json": "256ea007a3e057b468c7fefa06cdb536d7b8fc5abfe7b8ed20dc6c7292052cc5",
+    "evallab/demo.js": "8d606f10aeeec4ad24964a4c7dc1d9c26c23fba47c4d7d956354bb3007ea57f1",
+    "evallab/reviewer-a.jsonl": "e0f65d8059e10c9aa790b56ced8b1720ae66c759056f24ddaf99cca2904a2123",
+    "evallab/reviewer-b.jsonl": "3bb04fdc279f11e918dd1443f375be8503a733b7b610ecfee3b52f294a1dd460",
+    "expected.json": "78ddc9c3843bef62a6d0c4b33435fee07c8ef6815b999c1bccf9ada426128c64",
+    "reject/duplicate-header.csv": "269fe75cc9bdd3ff4dd840da4173fe10666adf643c104c91a7bc672875ca3dbf",
+    "reject/duplicate-key.csv": "57916aa54ab7fc845475a15403a378a415bef8f3cb91793a64be09395854b956",
+    "reject/malformed.csv": "b5a75546e2a8c41370430f0505bcaad88a23a9320d44bf6bf601f4808580232e",
+    "reject/overlap.json": "32be39182132e430ed06c72bb11244c936103605713f72353eea0c89861f3cd1",
+    "reject/repeated-review.jsonl": "5ed9a10c1796ac06f2bfe403704a6e27e5f5bdf888a6e90f79b82639ee3b8b4e",
+    "reject/ticket-duplicate.csv": "d0a2d9d9a01b7d7a9074fb0c898182fed296a836b558b084a19a11ecca84dbe7",
+    "reject/ticket-negative.csv": "146340aacde3820d3da6d682e1df86a14057e76bb6c6fa1c648fd7a24f40b2a5",
+    "reject/ticket-open-duration.csv": "18a79f06395e093981e19611c21c1da59bcbe6f82f09072877834e1bed296954",
+    "sheetdiff/after.csv": "1fd8a38e95af9bb47ef1877512b3d04452d3e4822db6f7c6601edf8600bc62f9",
+    "sheetdiff/before.csv": "aac4bf7d74a08448241811b6e1251e809a7181d4c5d4cf50aa43be1043246313",
+    "shiftpay/book.json": "a701cdb5058eeb605602c017379b23c4e86bdad012f08201b67345cad885e847",
+    "shiftpay/demo.js": "e117b7667ad3faa1f87010a5ae9e4d79b9957a9d37931f0f4a86367d6f3a8cda",
+    "shiftpay/shifts.csv": "f92218bb4f28e006f42c09532cd944a971d759dd81d0cac4a6490cae987a7228",
+    "ticketlens/snapshot.csv": "1bc9084d4ed54dc8b93fc823207261b0fdc182b133ae0040718ec309932b310a",
+    "verify.py": "d43b93ab69463c3f3e396a2e66db0e3ee46d25d759a2d69883b993e1aab58b96"
+  }
+}

@@ -1,0 +1,169 @@
+id,category,status,minutes,priority,age_minutes,opened,agent,description
+S1-01,Access,closed,0,P1,,2025-02-01,Team 1,Ổ đĩa đầy
+S1-02,Network,closed,30,P1,,2025-02-02,Team 2,"VPN, unstable"
+S1-03,Email,closed,59,P1,,2025-02-03,Team 3,Mail delayed
+S1-04,Hardware,closed,60,P1,,2025-02-04,Team 1,Máy in lỗi
+S1-05,Access,closed,61,P1,,2025-02-05,Team 2,Ổ đĩa đầy
+S1-06,Network,closed,0,P1,,2025-02-06,Team 3,"VPN, unstable"
+S1-07,Email,closed,30,P1,,2025-02-07,Team 1,Mail delayed
+S1-08,Hardware,closed,59,P1,,2025-02-08,Team 2,Máy in lỗi
+S1-09,Access,closed,60,P1,,2025-02-09,Team 3,Ổ đĩa đầy
+S1-10,Network,closed,61,P1,,2025-02-10,Team 1,"VPN, unstable"
+S1-11,Email,closed,0,P1,,2025-02-11,Team 2,Mail delayed
+S1-12,Hardware,closed,30,P1,,2025-02-12,Team 3,Máy in lỗi
+S1-13,Access,closed,59,P1,,2025-02-13,Team 1,Ổ đĩa đầy
+S1-14,Network,closed,60,P1,,2025-02-14,Team 2,"VPN, unstable"
+S1-15,Email,closed,61,P1,,2025-02-15,Team 3,Mail delayed
+S1-16,Hardware,closed,0,P1,,2025-02-16,Team 1,Máy in lỗi
+S1-17,Access,closed,30,P1,,2025-02-17,Team 2,Ổ đĩa đầy
+S1-18,Network,closed,59,P1,,2025-02-18,Team 3,"VPN, unstable"
+S1-19,Email,closed,60,P1,,2025-02-19,Team 1,Mail delayed
+S1-20,Hardware,closed,61,P1,,2025-02-20,Team 2,Máy in lỗi
+S1-21,Access,closed,0,P1,,2025-02-21,Team 3,Ổ đĩa đầy
+S1-22,Network,closed,30,P1,,2025-02-22,Team 1,"VPN, unstable"
+S1-23,Email,closed,59,P1,,2025-02-23,Team 2,Mail delayed
+S1-24,Hardware,closed,60,P1,,2025-02-24,Team 3,Máy in lỗi
+S1-25,Access,closed,61,P1,,2025-02-25,Team 1,Ổ đĩa đầy
+S1-26,Network,closed,0,P1,,2025-02-26,Team 2,"VPN, unstable"
+S1-27,Email,closed,30,P1,,2025-02-27,Team 3,Mail delayed
+S1-28,Hardware,closed,59,P1,,2025-02-28,Team 1,Máy in lỗi
+S1-29,Access,closed,60,P1,,2025-03-01,Team 2,Ổ đĩa đầy
+S1-30,Network,closed,61,P1,,2025-03-02,Team 3,"VPN, unstable"
+S1-31,Email,closed,0,P1,,2025-03-03,Team 1,Mail delayed
+S1-32,Hardware,closed,30,P1,,2025-03-04,Team 2,Máy in lỗi
+S1-33,Access,closed,59,P1,,2025-03-05,Team 3,Ổ đĩa đầy
+S1-34,Network,closed,60,P1,,2025-03-06,Team 1,"VPN, unstable"
+S1-35,Email,closed,61,P1,,2025-03-07,Team 2,Mail delayed
+S1-36,Hardware,closed,0,P1,,2025-03-08,Team 3,Máy in lỗi
+S1-37,Access,closed,30,P1,,2025-03-09,Team 1,Ổ đĩa đầy
+S1-38,Network,closed,59,P1,,2025-03-10,Team 2,"VPN, unstable"
+S1-39,Email,closed,60,P1,,2025-03-11,Team 3,Mail delayed
+S1-40,Hardware,closed,61,P1,,2025-03-12,Team 1,Máy in lỗi
+S2-01,Access,closed,0,P2,,2025-02-01,Team 1,Ổ đĩa đầy
+S2-02,Network,closed,120,P2,,2025-02-02,Team 2,"VPN, unstable"
+S2-03,Email,closed,239,P2,,2025-02-03,Team 3,Mail delayed
+S2-04,Hardware,closed,240,P2,,2025-02-04,Team 1,Máy in lỗi
+S2-05,Access,closed,241,P2,,2025-02-05,Team 2,Ổ đĩa đầy
+S2-06,Network,closed,0,P2,,2025-02-06,Team 3,"VPN, unstable"
+S2-07,Email,closed,120,P2,,2025-02-07,Team 1,Mail delayed
+S2-08,Hardware,closed,239,P2,,2025-02-08,Team 2,Máy in lỗi
+S2-09,Access,closed,240,P2,,2025-02-09,Team 3,Ổ đĩa đầy
+S2-10,Network,closed,241,P2,,2025-02-10,Team 1,"VPN, unstable"
+S2-11,Email,closed,0,P2,,2025-02-11,Team 2,Mail delayed
+S2-12,Hardware,closed,120,P2,,2025-02-12,Team 3,Máy in lỗi
+S2-13,Access,closed,239,P2,,2025-02-13,Team 1,Ổ đĩa đầy
+S2-14,Network,closed,240,P2,,2025-02-14,Team 2,"VPN, unstable"
+S2-15,Email,closed,241,P2,,2025-02-15,Team 3,Mail delayed
+S2-16,Hardware,closed,0,P2,,2025-02-16,Team 1,Máy in lỗi
+S2-17,Access,closed,120,P2,,2025-02-17,Team 2,Ổ đĩa đầy
+S2-18,Network,closed,239,P2,,2025-02-18,Team 3,"VPN, unstable"
+S2-19,Email,closed,240,P2,,2025-02-19,Team 1,Mail delayed
+S2-20,Hardware,closed,241,P2,,2025-02-20,Team 2,Máy in lỗi
+S2-21,Access,closed,0,P2,,2025-02-21,Team 3,Ổ đĩa đầy
+S2-22,Network,closed,120,P2,,2025-02-22,Team 1,"VPN, unstable"
+S2-23,Email,closed,239,P2,,2025-02-23,Team 2,Mail delayed
+S2-24,Hardware,closed,240,P2,,2025-02-24,Team 3,Máy in lỗi
+S2-25,Access,closed,241,P2,,2025-02-25,Team 1,Ổ đĩa đầy
+S2-26,Network,closed,0,P2,,2025-02-26,Team 2,"VPN, unstable"
+S2-27,Email,closed,120,P2,,2025-02-27,Team 3,Mail delayed
+S2-28,Hardware,closed,239,P2,,2025-02-28,Team 1,Máy in lỗi
+S2-29,Access,closed,240,P2,,2025-03-01,Team 2,Ổ đĩa đầy
+S2-30,Network,closed,241,P2,,2025-03-02,Team 3,"VPN, unstable"
+S2-31,Email,closed,0,P2,,2025-03-03,Team 1,Mail delayed
+S2-32,Hardware,closed,120,P2,,2025-03-04,Team 2,Máy in lỗi
+S2-33,Access,closed,239,P2,,2025-03-05,Team 3,Ổ đĩa đầy
+S2-34,Network,closed,240,P2,,2025-03-06,Team 1,"VPN, unstable"
+S2-35,Email,closed,241,P2,,2025-03-07,Team 2,Mail delayed
+S2-36,Hardware,closed,0,P2,,2025-03-08,Team 3,Máy in lỗi
+S2-37,Access,closed,120,P2,,2025-03-09,Team 1,Ổ đĩa đầy
+S2-38,Network,closed,239,P2,,2025-03-10,Team 2,"VPN, unstable"
+S2-39,Email,closed,240,P2,,2025-03-11,Team 3,Mail delayed
+S2-40,Hardware,closed,241,P2,,2025-03-12,Team 1,Máy in lỗi
+S3-01,Access,closed,0,P3,,2025-02-01,Team 1,Ổ đĩa đầy
+S3-02,Network,closed,240,P3,,2025-02-02,Team 2,"VPN, unstable"
+S3-03,Email,closed,479,P3,,2025-02-03,Team 3,Mail delayed
+S3-04,Hardware,closed,480,P3,,2025-02-04,Team 1,Máy in lỗi
+S3-05,Access,closed,481,P3,,2025-02-05,Team 2,Ổ đĩa đầy
+S3-06,Network,closed,0,P3,,2025-02-06,Team 3,"VPN, unstable"
+S3-07,Email,closed,240,P3,,2025-02-07,Team 1,Mail delayed
+S3-08,Hardware,closed,479,P3,,2025-02-08,Team 2,Máy in lỗi
+S3-09,Access,closed,480,P3,,2025-02-09,Team 3,Ổ đĩa đầy
+S3-10,Network,closed,481,P3,,2025-02-10,Team 1,"VPN, unstable"
+S3-11,Email,closed,0,P3,,2025-02-11,Team 2,Mail delayed
+S3-12,Hardware,closed,240,P3,,2025-02-12,Team 3,Máy in lỗi
+S3-13,Access,closed,479,P3,,2025-02-13,Team 1,Ổ đĩa đầy
+S3-14,Network,closed,480,P3,,2025-02-14,Team 2,"VPN, unstable"
+S3-15,Email,closed,481,P3,,2025-02-15,Team 3,Mail delayed
+S3-16,Hardware,closed,0,P3,,2025-02-16,Team 1,Máy in lỗi
+S3-17,Access,closed,240,P3,,2025-02-17,Team 2,Ổ đĩa đầy
+S3-18,Network,closed,479,P3,,2025-02-18,Team 3,"VPN, unstable"
+S3-19,Email,closed,480,P3,,2025-02-19,Team 1,Mail delayed
+S3-20,Hardware,closed,481,P3,,2025-02-20,Team 2,Máy in lỗi
+S3-21,Access,closed,0,P3,,2025-02-21,Team 3,Ổ đĩa đầy
+S3-22,Network,closed,240,P3,,2025-02-22,Team 1,"VPN, unstable"
+S3-23,Email,closed,479,P3,,2025-02-23,Team 2,Mail delayed
+S3-24,Hardware,closed,480,P3,,2025-02-24,Team 3,Máy in lỗi
+S3-25,Access,closed,481,P3,,2025-02-25,Team 1,Ổ đĩa đầy
+S3-26,Network,closed,0,P3,,2025-02-26,Team 2,"VPN, unstable"
+S3-27,Email,closed,240,P3,,2025-02-27,Team 3,Mail delayed
+S3-28,Hardware,closed,479,P3,,2025-02-28,Team 1,Máy in lỗi
+S3-29,Access,closed,480,P3,,2025-03-01,Team 2,Ổ đĩa đầy
+S3-30,Network,closed,481,P3,,2025-03-02,Team 3,"VPN, unstable"
+S3-31,Email,closed,0,P3,,2025-03-03,Team 1,Mail delayed
+S3-32,Hardware,closed,240,P3,,2025-03-04,Team 2,Máy in lỗi
+S3-33,Access,closed,479,P3,,2025-03-05,Team 3,Ổ đĩa đầy
+S3-34,Network,closed,480,P3,,2025-03-06,Team 1,"VPN, unstable"
+S3-35,Email,closed,481,P3,,2025-03-07,Team 2,Mail delayed
+S3-36,Hardware,closed,0,P3,,2025-03-08,Team 3,Máy in lỗi
+S3-37,Access,closed,240,P3,,2025-03-09,Team 1,Ổ đĩa đầy
+S3-38,Network,closed,479,P3,,2025-03-10,Team 2,"VPN, unstable"
+S3-39,Email,closed,480,P3,,2025-03-11,Team 3,Mail delayed
+S3-40,Hardware,closed,481,P3,,2025-03-12,Team 1,Máy in lỗi
+S4-01,Access,closed,0,P4,,2025-02-01,Team 1,Ổ đĩa đầy
+S4-02,Network,closed,720,P4,,2025-02-02,Team 2,"VPN, unstable"
+S4-03,Email,closed,1439,P4,,2025-02-03,Team 3,Mail delayed
+S4-04,Hardware,closed,1440,P4,,2025-02-04,Team 1,Máy in lỗi
+S4-05,Access,closed,1441,P4,,2025-02-05,Team 2,Ổ đĩa đầy
+S4-06,Network,closed,0,P4,,2025-02-06,Team 3,"VPN, unstable"
+S4-07,Email,closed,720,P4,,2025-02-07,Team 1,Mail delayed
+S4-08,Hardware,closed,1439,P4,,2025-02-08,Team 2,Máy in lỗi
+S4-09,Access,closed,1440,P4,,2025-02-09,Team 3,Ổ đĩa đầy
+S4-10,Network,closed,1441,P4,,2025-02-10,Team 1,"VPN, unstable"
+S4-11,Email,closed,0,P4,,2025-02-11,Team 2,Mail delayed
+S4-12,Hardware,closed,720,P4,,2025-02-12,Team 3,Máy in lỗi
+S4-13,Access,closed,1439,P4,,2025-02-13,Team 1,Ổ đĩa đầy
+S4-14,Network,closed,1440,P4,,2025-02-14,Team 2,"VPN, unstable"
+S4-15,Email,closed,1441,P4,,2025-02-15,Team 3,Mail delayed
+S4-16,Hardware,closed,0,P4,,2025-02-16,Team 1,Máy in lỗi
+S4-17,Access,closed,720,P4,,2025-02-17,Team 2,Ổ đĩa đầy
+S4-18,Network,closed,1439,P4,,2025-02-18,Team 3,"VPN, unstable"
+S4-19,Email,closed,1440,P4,,2025-02-19,Team 1,Mail delayed
+S4-20,Hardware,closed,1441,P4,,2025-02-20,Team 2,Máy in lỗi
+S4-21,Access,closed,0,P4,,2025-02-21,Team 3,Ổ đĩa đầy
+S4-22,Network,closed,720,P4,,2025-02-22,Team 1,"VPN, unstable"
+S4-23,Email,closed,1439,P4,,2025-02-23,Team 2,Mail delayed
+S4-24,Hardware,closed,1440,P4,,2025-02-24,Team 3,Máy in lỗi
+S4-25,Access,closed,1441,P4,,2025-02-25,Team 1,Ổ đĩa đầy
+S4-26,Network,closed,0,P4,,2025-02-26,Team 2,"VPN, unstable"
+S4-27,Email,closed,720,P4,,2025-02-27,Team 3,Mail delayed
+S4-28,Hardware,closed,1439,P4,,2025-02-28,Team 1,Máy in lỗi
+S4-29,Access,closed,1440,P4,,2025-03-01,Team 2,Ổ đĩa đầy
+S4-30,Network,closed,1441,P4,,2025-03-02,Team 3,"VPN, unstable"
+S4-31,Email,closed,0,P4,,2025-03-03,Team 1,Mail delayed
+S4-32,Hardware,closed,720,P4,,2025-03-04,Team 2,Máy in lỗi
+S4-33,Access,closed,1439,P4,,2025-03-05,Team 3,Ổ đĩa đầy
+S4-34,Network,closed,1440,P4,,2025-03-06,Team 1,"VPN, unstable"
+S4-35,Email,closed,1441,P4,,2025-03-07,Team 2,Mail delayed
+S4-36,Hardware,closed,0,P4,,2025-03-08,Team 3,Máy in lỗi
+S4-37,Access,closed,720,P4,,2025-03-09,Team 1,Ổ đĩa đầy
+S4-38,Network,closed,1439,P4,,2025-03-10,Team 2,"VPN, unstable"
+S4-39,Email,closed,1440,P4,,2025-03-11,Team 3,Mail delayed
+S4-40,Hardware,closed,1441,P4,,2025-03-12,Team 1,Máy in lỗi
+O-1,Network,open,,P1,59,2025-03-13,Team 1,Kiểm tra mạng
+O-2,Network,open,,P1,60,2025-03-13,Team 1,Kiểm tra mạng
+O-3,Network,open,,P1,61,2025-03-13,Team 1,Kiểm tra mạng
+O-4,Network,open,,P2,120,2025-03-13,Team 1,Kiểm tra mạng
+O-5,Network,open,,P3,479,2025-03-13,Team 1,Kiểm tra mạng
+O-6,Network,open,,P4,1500,2025-03-13,Team 1,Kiểm tra mạng
+O-7,Network,open,,P2,,2025-03-13,Team 1,Kiểm tra mạng
+O-8,Network,open,,,80,2025-03-13,Team 1,Kiểm tra mạng

@@ -6,7 +6,8 @@ const now=new Date(),today=[now.getFullYear(),pad(now.getMonth()+1),pad(now.getD
 const fresh=()=>({rows:[],months:{}})
 let month=today.slice(0,7),vi=(new URLSearchParams(location.search).get('lang')||document.documentElement.lang)==='vi'
 let book=fresh(),sample=null,editing=null,summary,config,stored=null,locked=false
-try{
+const fixture=new URLSearchParams(location.search).get('dataset')==='v1'
+if(!fixture)try{
  stored=localStorage.getItem(storageKey)
  if(stored!==null)book=LocalData.shift(JSON.parse(stored))
  if(!Array.isArray(book.rows)||!book.months)throw Error()
@@ -19,7 +20,7 @@ const current=()=>sample||book
 const defaults=()=>({rate:25000,hours:8,factor:1,paid:null,credited:null})
 const el=(tag,value)=>{const e=document.createElement(tag);e.textContent=value;return e}
 function save(){
- if(!sample&&!locked){
+ if(!fixture&&!sample&&!locked){
   try{
    if(localStorage.getItem(storageKey)!==stored)throw Error()
    const json=JSON.stringify(book)
@@ -112,6 +113,7 @@ function draw(){
  $('#back').href=vi?'/vi/':'/?lang=en'
  $('#lang').textContent=vi?'EN':'VI'
  $('#demo').textContent=sample?t('My shifts','Ca của tôi'):t('Try sample','Xem mẫu')
+ if(fixture)$('#demo').textContent=t('Back to test data','Về kho dữ liệu')
  $('#demoNote').hidden=!sample
  $('#warn').hidden=!locked||!!sample
  $('#warn').textContent=t('Changes cannot be saved. Check other tabs and storage. Export this month before reloading.','Không lưu được thay đổi. Kiểm tra tab khác và bộ nhớ. Hãy xuất tháng này trước khi tải lại.')
@@ -188,6 +190,7 @@ $('#prev').onclick=()=>move(-1)
 $('#next').onclick=()=>move(1)
 let previous
 $('#demo').onclick=()=>{
+ if(fixture){location.assign('/data/');return}
  if(sample){sample=null;month=previous}
  else{
   previous=month;sample=fresh()
@@ -212,4 +215,17 @@ $('#xlsx').onclick=()=>{
  const blob=workbook({[t('Overview','Tổng quan')]:totals,[t('Shifts','Bảng công')]:shifts})
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ShiftPay-'+month+(sample?'-sample':'')+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
-draw()
+
+function loadShiftFixture(data){
+ if(!fixture)return
+ sample=LocalData.shift(data)
+ month='2024-02'
+ draw()
+ $('#annual').open=true
+}
+if(fixture){
+ const script=document.createElement('script')
+ script.src='/data/shiftpay/demo.js'
+ script.onerror=()=>{$('main').textContent='Test data unavailable · Không tải được mẫu'}
+ document.head.append(script)
+}else draw()

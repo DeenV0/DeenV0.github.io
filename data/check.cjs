@@ -1,0 +1,28 @@
+const fs=require('node:fs'),assert=require('node:assert/strict')
+const read=p=>fs.readFileSync(__dirname+'/'+p,'utf8')
+const json=p=>JSON.parse(read(p))
+const exp=json('expected.json')
+const ticket=require('../ticketlens/engine'),limits=require('../ticketlens/model').limits
+const rows=ticket.parseCSV(read('ticketlens/snapshot.csv'))
+const subset=(actual,expected)=>Object.entries(expected).forEach(([k,v])=>assert.deepEqual(actual[k],v,k))
+subset(ticket.stats(rows,limits),exp.ticketlens)
+const q=require('../ticketlens/risk').slaQueue(rows,rows,limits)
+assert.deepEqual([q.overdue,q.unknown,q.queue.length],[2,2,4])
+for(const k of ['duplicate','negative','open-duration'])assert.throws(()=>ticket.parseCSV(read('reject/ticket-'+k+'.csv')))
+const dc=require('../datacheck/engine')
+const csv=dc.fromCSV(read('datacheck/audit.csv'))
+assert.deepEqual(csv,dc.fromJSON(read('datacheck/audit.json')))
+const {records,violations,...profile}=exp.datacheck
+subset(dc.profile(csv),profile)
+for(const k of ['duplicate-header','malformed'])assert.throws(()=>dc.fromCSV(read('reject/'+k+'.csv')))
+const store=require('../local-data'),shift=require('../shiftpay/engine')
+const book=store.shift(json('shiftpay/book.json'))
+subset(shift.annual(book,'2024',{}),exp.shiftpay)
+assert.equal(shift.annual(book,'2025',{}).minutes,120)
+assert.throws(()=>store.shift(json('reject/overlap.json')))
+const lab=require('../lab/logic')
+for(const id of ['a','b']){
+ const items=read('evallab/reviewer-'+id+'.jsonl').trim().split('\n').map(s=>JSON.parse(s))
+ for(const x of items)subset(x,lab.evaluate(x.review))
+}
+console.log('PASS · test data and application engines')

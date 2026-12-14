@@ -8,12 +8,17 @@ const labels=()=>vi?['Chính xác','Tuân thủ','Lập luận','Liên quan','Đ
 const result=k=>({tie:t('Tie','Hòa'),neither:t('Neither','Cả hai sai')})[k]||k
 const key='eval-lab:2.0'
 let state={reviews:{},custom:[],current:bank[0].id},persistent=true
+const fixture=new URLSearchParams(location.search).get('dataset')==='v1'
 let lastSaved=null
-try{
+if(!fixture)try{
  lastSaved=localStorage.getItem(key)
  if(lastSaved!==null)state=LocalData.lab(JSON.parse(lastSaved))
 }catch{persistent=false}
 function store(){
+ if(fixture){
+  $('#storage').textContent=t('Test data · changes last until reload','Dữ liệu thử · thay đổi chỉ giữ đến khi tải lại')
+  return
+ }
  try{
   if(persistent){
    if(lastSaved!==localStorage.getItem(key))throw Error()
@@ -38,6 +43,7 @@ function draw(){
  document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>go(+b.dataset.page))
  store()
  ;[review,library,analytics,custom][page]()
+ if(fixture)$('#view').insertAdjacentHTML('afterbegin','<p class="tag"><a href="/data/">← Test data</a> · '+t('Temporary session','Phiên thử tạm thời')+'</p>')
 }
 function go(i,id){
  if(id)state.current=id
@@ -233,4 +239,17 @@ function custom(){
   state.custom.unshift({id,category:'custom',prompt,A,B});input=['','',''];go(0,id)
  }
 }
-draw()
+
+function loadReviewFixture(records){
+ if(!fixture)return
+ const custom=records.map(({id,category,prompt,answers})=>({id,category,prompt,...answers}))
+ state=LocalData.lab({current:custom[0].id,custom,reviews:Object.fromEntries(records.map(x=>[x.id,x.review]))})
+ page=2
+ draw()
+}
+if(fixture){
+ const script=document.createElement('script')
+ script.src='/data/evallab/demo.js'
+ script.onerror=()=>$('#view').textContent='Test data unavailable · Không tải được mẫu'
+ document.head.append(script)
+}else draw()

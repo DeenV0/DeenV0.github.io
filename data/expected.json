@@ -1,0 +1,7 @@
+{
+  "ticketlens": {"total":168,"closed":160,"open":8,"met":128,"missed":32,"overdue":2,"within":4,"unknown":2,"rate":0.8,"median":239.5},
+  "datacheck": {"total":22,"duplicates":2,"missing":3,"outliers":3,"violations":8,"records":[3,5,7,8,9,21,22]},
+  "sheetdiff": {"exact":[1,1,4,1],"tolerance":[1,1,2,3],"cells":3},
+  "shiftpay": {"minutes":1890,"extra":120,"expected":840000,"paid":460000,"gap":215000,"recorded":3},
+  "evallab": {"pairs":12,"matches":10,"kappa":0.777778,"disagreements":["MY-7009","MY-7010"]}
+}

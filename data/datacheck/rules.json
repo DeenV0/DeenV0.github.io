@@ -1,0 +1,32 @@
+[
+  {
+    "column": "id",
+    "kind": "unique",
+    "arg": ""
+  },
+  {
+    "column": "team",
+    "kind": "required",
+    "arg": ""
+  },
+  {
+    "column": "minutes",
+    "kind": "required",
+    "arg": ""
+  },
+  {
+    "column": "minutes",
+    "kind": "min",
+    "arg": "0"
+  },
+  {
+    "column": "minutes",
+    "kind": "max",
+    "arg": "120"
+  },
+  {
+    "column": "opened",
+    "kind": "date",
+    "arg": ""
+  }
+]
