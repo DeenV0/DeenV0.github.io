@@ -1,0 +1,46 @@
+.bank-audit,.confidence,.comparison{padding:16px 18px;border-radius:15px;background:#f1f4ff;margin:20px 0}
+.bank-audit.attention{background:#fff5e7;border:1px solid #efcf9d}
+.bank-audit p,.comparison p{margin:6px 0}
+.bank-audit .tag,.comparison .tag{margin:0 0 6px}
+.audit-list{max-height:260px;overflow:auto}
+.audit-list p{padding:12px;background:white;white-space:pre-wrap;border-radius:12px;color:#292544}
+.confidence{background:#f6f6fc;margin-bottom:8px}
+.confidence b{font-size:15px}
+.level-options{display:flex;gap:8px;margin-top:10px}
+.level-options button{flex:1;font-size:14px;padding:7px 4px;border-radius:10px}
+.level-options [aria-pressed=true]{background:#352b75;color:white;border-color:#352b75}
+.focus-head{margin-top:5px}
+.bands{margin-block:18px;display:grid;gap:11px}
+.band{display:grid;grid-template-columns:110px 1fr 126px;align-items:center;font-size:15px;gap:10px}
+.band b{text-align:right;font-variant-numeric:tabular-nums}
+.track{display:block;background:#e8e9f4;border-radius:20px;overflow:hidden}
+.track span{display:block;height:10px;border-radius:20px;background:#6551df}
+.lanes{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr))}
+.lane{display:flex;align-items:center;gap:8px;margin:0;cursor:pointer;padding:12px;border-radius:12px;font-size:14px}
+.lane input{flex-shrink:0;margin:0}
+.lane b{margin-left:auto;font-size:19px}
+.trap{background:#ffdfdd;color:#882334}
+.lane.wrong{background:#ffeed9;color:#80420a}
+.fragile{background:#e7e4ff;color:#4428b8}
+.lane.blank{background:#eef0f8;color:#494869}
+select#limit{width:auto;margin-top:0;max-width:100%}
+#focus-note{margin:15px 0 10px}
+.plan{display:flex;gap:8px;flex-wrap:wrap;max-height:160px;overflow:auto;padding:4px}
+.plan button{font-size:14px;padding:8px 11px;color:#48339c}
+.comparison{margin:0 0 24px;background:#e4f8ee}
+.comparison .tag{color:#136448}
+.comparison h2{margin-bottom:8px}
+.showcase{display:flex;align-items:center;justify-content:space-between;gap:20px;border:1px solid #dcd8fc;border-radius:18px;padding:20px 24px;background:white;margin-top:24px;flex-wrap:wrap}
+.showcase p{margin:2px 0 0;font-size:15px}
+.showcase .tag{margin-bottom:6px}
+.showcase h3{margin-bottom:3px}
+.showcase a{color:var(--v)}
+@media(max-width:540px){
+ .confidence{padding:12px 9px}
+ .level-options{gap:5px}
+ .level-options button{font-size:13px;padding:7px 2px}
+ .confidence small{display:block}
+ .band{grid-template-columns:74px 1fr auto;gap:6px;font-size:13px}
+ .showcase{padding:16px;gap:12px}
+ .focus-actions>*{flex:1 0 100%}
+}

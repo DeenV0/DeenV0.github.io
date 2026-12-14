@@ -67,3 +67,5 @@ globalThis.fetch=async(url,init)=>{
 }
 assert.equal((await call('account',confirm,'DELETE')).status,200)
 assert.equal((await (await call('session',{cookie:jar})).json()).user,null)
+await import('./audit.test.mjs')
+await import('./focus.test.mjs')

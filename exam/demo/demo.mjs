@@ -1,0 +1,71 @@
+import {example,profile} from '../examples.mjs'
+import {grade} from '../core.mjs'
+import {analyze,selectRound} from '../focus.mjs'
+import {audit} from '../audit.mjs'
+import {escapeText as e} from '../insights.mjs'
+const en=new URLSearchParams(location.search).get('lang')==='en'
+const t=(vi,eng)=>en?eng:vi
+const $=s=>document.querySelector(s)
+const main=$('#case')
+if(en){
+ document.documentElement.lang='en'
+ document.title='ExamLab · Same score, different review'
+ $('#open').textContent='Open ExamLab (VI) →'
+ $('#lang').textContent='VI'
+ $('#lang').href='?lang=vi'
+}
+
+const label={
+ trap:t('Chắc nhưng sai','Confident error'),wrong:t('Sai khác','Other error'),
+ fragile:t('Đoán đúng','Correct guess'),solid:t('Chắc và đúng','Confident and correct')
+}
+const prompts=[
+ 'Find the median of 2, 5, 8, 10 and 12.', 'Do 12 page views guarantee 12 distinct visitors?',
+ 'Which English word means “tùy chọn”?', '36 samples, 4 damaged. How many remain?',
+ 'Every 15 minutes from 8 to 9, including both ends. How many readings?',
+ 'Translate “Save as draft” into Vietnamese.', 'Which number is the smallest?',
+ 'All approved records have codes. Does a code prove approval?', 'Which word means the opposite of increase?',
+ 'What is 25% of 240?', 'Yesterday was Monday. What day is tomorrow?', 'Which English word refers to a copy kept for recovery?'
+]
+function render(a,bank){
+ const profiles=[a,profile(a.items,'B')].map((s,i)=>{
+  const {groups}=analyze(s)
+  const queue=selectRound(s,['trap','wrong','fragile'])
+  const types=s.items.map((_,idx)=>queue.find(r=>r.index===idx)?.reason??'solid')
+  return {s,groups,queue,types,name:i?'Minh':'An',key:i?'B':'A'}
+ })
+ const check=audit(bank.items)
+ main.innerHTML=`
+ <div class="intro"><span class="tag">${t('Tình huống mô phỏng · 2 người học','Interactive demo · 2 simulated learners')}</span>
+ <h1>${t('Cùng đúng 8/12 câu.','Both scored 8/12.')} <em>${t('Ôn gì trước?','What comes first?')}</em></h1>
+ <p>${t('An và Minh chọn giống nhau ở cả 12 câu. Trước khi nộp, mỗi người cho biết mình chắc đến đâu. Chọn một số để so sánh.','An and Minh gave the same 12 answers. They rated their confidence before seeing the key. Pick a question to compare their priorities.')}</p></div>
+ <div class="legend">${Object.entries(label).map(([k,v])=>`<span class="${k}">${v}</span>`).join('')}</div>
+ <div class="duo">${profiles.map(({s,groups,queue,types,name,key})=>`<section class="panel learner">
+ <div class="row"><h2>${name}</h2><strong>${grade(s).right}/12</strong></div>
+ <div class="cells">${types.map((k,i)=>`<button class="${k}" data-q="${i}" aria-label="${name} · ${i+1} · ${label[k]}">${i+1}</button>`).join('')}</div>
+ <p>${groups.trap.length} ${t('câu chắc nhưng sai','confident errors')} · ${groups.fragile.length} ${t('câu đoán đúng','correct guesses')}</p>
+ <div class="order"><b>${t('Ôn trước','First up')}</b>${queue.map(r=>`<span>${r.index+1}</span>`).join('')}</div>
+ <a class="button" href="../?example=${key}">${t('Xem bài của '+name,'Try '+name+'’s report (VI)')} →</a></section>`).join('')}</div>
+ <section class="panel detail" aria-live="polite"></section>
+ <p class="hint">${t('Thứ tự ưu tiên thay đổi theo độ tự tin. Điểm chỉ phụ thuộc vào đáp án. Luyện lại đúng ngay chưa chứng minh bạn ghi nhớ lâu dài.','Confidence changes the review order. Only the answers determine the score. Immediate retests cannot establish long-term retention.')}</p>
+ <section class="panel quality"><span class="tag">${t('Một bước trước khi chấm','Before grading')}</span>
+ <h2>${t('Hai mã đề cùng khóa B. Có gì sai?','Two answer keys say B. What went wrong?')}</h2>
+ <p>${t('Tìm trung vị của 2, 6 và 7. Đối chiếu theo nội dung cho thấy hai khóa B chỉ đến hai số khác nhau.','Find the median of 2, 6 and 7. Matching by answer text reveals that the two B keys point to different values.')}</p>
+ ${check.conflicts[0].map(i=>bank.items[i]).map(q=>`<div class="keyrow"><b>${t('Đề','Set')} ${e(q.paper)}</b>${q.opts.map((o,i)=>`<span class="${'ABC'[i]===q.key?'chosen':''}">${'ABC'[i]} · ${e(o)}</span>`).join('')}</div>`).join('')}
+ <p>${check.conflicts.length} ${t('nhóm mâu thuẫn','conflicting group')} · ${check.duplicates.length} ${t('nhóm trùng','duplicate group')} · ${check.missing.length} ${t('câu thiếu khóa','missing key')}</p>
+ <div class="actions"><a class="button primary" href="../?example=bank">${t('Kiểm tra mẫu','Inspect report (VI)')} →</a><a href="audit.csv" download>${t('Tải CSV mẫu','Download CSV')} ↓</a></div></section>
+ <div class="row evidence"><p>${t('Dữ liệu mô phỏng · Không cần đăng nhập','Synthetic data · No account required')}</p><a href="https://github.com/DeenV0/DeenV0.github.io/blob/main/exam/RESEARCH.md">${t('Thiết kế và kiểm thử','Design and evaluation')} ↗</a></div>`
+ function highlight(i){
+  for(const btn of main.querySelectorAll('[data-q]'))btn.setAttribute('aria-pressed',String(+btn.dataset.q===i))
+  $('.detail').innerHTML=`<span class="tag">${t('Câu','Question')} ${i+1}</span><h3>${e(en?prompts[i]:a.items[i].title)}</h3>
+  <div class="duo">${profiles.map(({name,queue,types})=>{
+   const rank=queue.findIndex(r=>r.index===i)
+   return `<div><strong>${name}</strong> · ${label[types[i]]}<br><b>${rank<0?t('Không xếp ôn','Outside the queue'):t('Ôn thứ ','Review #')+(rank+1)}</b></div>`
+  }).join('')}</div>`
+ }
+ main.onclick=ev=>{const cell=ev.target.closest('[data-q]');if(cell)highlight(+cell.dataset.q)}
+ highlight(1)
+}
+Promise.all([example('A'),example('bank')]).then(data=>render(...data)).catch(()=>{
+ main.textContent=t('Không tải được mẫu. Hãy tải lại trang.','Could not load the examples. Please refresh.')
+})

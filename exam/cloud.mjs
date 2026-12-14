@@ -24,7 +24,7 @@ export function changed(s,now=false){
 }
 export function attach(s){
  const box=$('#syncBtn')
- if(!box||!user)return
+ if(!box||!user||s.simulated)return
  if(s.paper){
   box.textContent='Ảnh và PDF chỉ dùng trong phiên này.'
   if(s.finished&&!s.receipt){
@@ -42,7 +42,7 @@ export function attach(s){
 }
 export function bank(data,name){
  const box=$('#saveBank')
- if(!user||!box)return
+ if(!user||!box||data.simulated)return
  const id=crypto.randomUUID()
  box.innerHTML='<button class="link">Lưu ngân hàng vào tài khoản</button>'
  box.firstChild.onclick=()=>save('bank',id,name,data)

@@ -2,8 +2,10 @@ import {norm,parse,header,pasted,keys,assemble,matrix,grade} from './core.mjs'
 import {workbook,fromCSV} from './files.mjs'
 import * as pages from './viewer.mjs'
 import * as cloud from './cloud.mjs'
+import {analyze,compare,confidenceAt,levels,setAnswer} from './focus.mjs'
+import {renderAudit,confidenceControls,renderInsights,escapeText as e} from './insights.mjs'
+import {example} from './examples.mjs'
 const $=s=>document.querySelector(s), app=$('#app'), dlg=$('#dialog')
-const e=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 const unique=a=>[...new Set(a)]
 const opts=a=>a.map(x=>`<option value="${e(x)}">${e(x)}</option>`).join('')
 const error=x=>{const t=dlg.open?$('#modal .error'):$('#error');if(t){t.textContent=x.message||x;t.scrollIntoView({block:'nearest'})}}
@@ -15,12 +17,14 @@ function confirmBox(title,msg,cb){
  $('#cancel').onclick=()=>dlg.close()
  $('#yes').onclick=()=>{dlg.close();cb()}
 }
-let bank,name='',s=null,pos=0,interval,loading=false,filter='all'
+let original=null,bank,name='',s=null,pos=0,interval,loading=false,filter='all'
 const running=()=>s&&!s.finished
 window.addEventListener('beforeunload',ev=>{if(running()){ev.preventDefault();ev.returnValue=true}})
 $('#brand').onclick=()=>{if(!loading)running()?confirmBox('Rời bài làm','Bài chưa nộp có thể mất. Chỉ bài đã đồng bộ mới có thể mở lại.',home):home()}
 function top(){window.scrollTo(0,0)}
 function home(){
+ original=null
+ if(new URL(location.href).searchParams.has('example'))history.replaceState(null,'',location.pathname)
  clearInterval(interval);s=null;pos=0;bank=null;pages.reset();cloud.detach()
  const paths=['M4 3h16v18H4zM4 9h16M4 15h16M10 9v12','M5 3h10l4 4v14H5zM14 3v5h5M8 13h8M8 17h5','M4 5h16M12 5v15M8 20h8']
  app.innerHTML=`<section class="hero"><div><span class="tag">Ôn thi trực tuyến</span><h1>Tự tạo đề.<br>Biết điểm ngay.</h1>
@@ -28,6 +32,7 @@ function home(){
  <div class="actions"><button class="primary" id="demo">Làm thử 12 câu →</button><a href="sample.csv" download>Tải mẫu CSV ↓</a></div></div><img src="cover.svg" alt=""></section>
  <h2>Bạn có tài liệu dạng nào?</h2><div class="cols">
  ${[['Ngân hàng câu hỏi','Chọn đề có sẵn hoặc trộn câu từ bảng tính.','Excel, CSV'],['Đề giấy hoặc PDF','Giữ nguyên hình vẽ, làm trên phiếu trả lời.','PDF, JPG, PNG'],['Văn bản','Dán câu hỏi và các lựa chọn từ tài liệu.','Dán nội dung, TXT']].map(([a,b,c],i)=>`<button class="card" id="mode${i}"><svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[i]}"/></svg><strong>${a}</strong><span>${b}</span><b>${c} →</b></button>`).join('')}</div>
+ <section class="showcase"><div><span class="tag">Bản thử · Không cần đăng nhập</span><h3>Cùng đúng 8/12 câu, nên ôn gì trước?</h3><p>So sánh hai cách trả lời và thử phát hiện đề có đáp án mâu thuẫn.</p></div><a class="button" href="demo/">Xem tình huống →</a></section>
  <div class="note hint">Chế độ khách không lưu bài sau khi rời trang. Tệp của bạn được đọc trực tiếp trên trình duyệt.</div>${alertBox}
  <details><summary>Chuẩn bị tệp và đáp án</summary><p>Excel và CSV cần cột Câu hỏi, A, B, C, D và Khóa. Có thể thêm Đề, Câu, Chủ đề, Ngữ liệu, Giải thích. Để trống các phương án nếu là câu trả lời ngắn. Ghi đáp án ngắn vào Khóa. Mỗi câu chọn một phương án.</p>
  <p>Với ảnh hoặc PDF, chuẩn bị đáp án dạng 1A 2B 3C. Không có khóa vẫn có thể luyện, chưa tính điểm. Khi đề có công thức hoặc hình, ưu tiên giữ đề gốc.</p>
@@ -117,12 +122,14 @@ function paperSetup(){
 function configure(){
  const papers=unique(bank.items.map(q=>q.paper)),topics=unique(bank.items.map(q=>q.topic).filter(Boolean))
  app.innerHTML=`<div class="narrow">${back}<section class="panel stack"><span class="tag">${bank.items.length} câu · ${papers.length} đề · ${topics.length} chủ đề</span><h2>${e(name)}</h2>
+ <div id="audit"></div>
  <label>Cách tạo đề<select id="mode"><option value="original">Giữ nguyên đề</option>${bank.ca?'<option value="matrix">Tạo đề mới theo ma trận CA4</option>':''}<option value="mix">Trộn câu từ ngân hàng</option></select></label>
  <label id="paperLabel">Mã đề<select id="paper">${opts(papers)}</select></label>
  <div id="mix" hidden><label>Chủ đề<select id="topic"><option value="">Tất cả chủ đề</option>${opts(topics)}</select></label><label>Số câu<input type="number" id="size" value="${Math.min(bank.items.length,20)}"></label><p class="hint">Giữ nguyên nhóm ngữ liệu. Khi lọc chủ đề, loại các nhóm chứa nhiều chủ đề. Đề trộn chấm trên thang 10.</p></div>
  <div class="note" id="preview"></div><div id="missing" hidden>${keyBox}</div>${timer(bank.ca?150:0)}
  <div id="saveBank"></div>${alertBox}<button class="primary" id="go">Bắt đầu làm bài →</button></section></div>`
  $('#back').onclick=home;bindKey()
+ const suspect=renderAudit($('#audit'),bank.items)
  let pool,mix,essay,byMatrix
  function change(){
   mix=$('#mode').value==='mix';byMatrix=$('#mode').value==='matrix'
@@ -146,15 +153,30 @@ function configure(){
    const a=keys($('#answerkey').value,items.length)
    a.forEach((k,i)=>{if(items[i].key&&items[i].key!==k||!items[i].opts['ABCDEF'.indexOf(k)])throw Error('Khóa xung đột ở vị trí '+(i+1));items[i].key=k})
   }
-  start(items,readTime(),essay)
+  const minutes=readTime()
+  const affected=items.filter(q=>suspect.has(q.id)).length
+  if(affected){
+   confirmBox('Dùng khóa hiện tại',`Có ${affected} câu trùng nội dung nhưng khác đáp án trong ngân hàng. Hãy kiểm tra tệp gốc. Nếu tiếp tục, điểm sẽ theo khóa của từng câu.`,()=>start(items,minutes,essay))
+  }else start(items,minutes,essay)
  }catch(x){error(x)}}
  cloud.bank(bank,name);top()
 }
-function start(items,minutes,essay=null,paper=false){
+function start(items,minutes,essay=null,paper=false,baseline=null,roundName=''){
+ if(!baseline)original=null
  const now=Date.now()
  const title=paper||!bank||bank.items===items?name:name+($("#paper")?$("#mode").value==="mix"?" · Trộn câu":($("#mode").value==="matrix"?" · Ma trận ":" · Đề ")+$("#paper").value:"")
- s={id:crypto.randomUUID(),name:title,items,answers:items.map(()=>''),flags:[],manual:{},essay,body:'',mark:'',ca:!!essay,paper,started:now,deadline:minutes?now+minutes*60000:null}
+ s={id:crypto.randomUUID(),name:roundName||title,items,confidence:[],baseline,answers:items.map(()=>''),flags:[],manual:{},essay,body:'',mark:'',ca:!!essay,paper,started:now,deadline:minutes?now+minutes*60000:null}
  pos=0;cloud.detach();run()
+}
+function practice(round){
+ const source=s
+ original??=source
+ const items=round.map(r=>source.items[r.index])
+ start(items,0,null,!!source.paper,round,'Ôn tập · '+original.name.slice(-100))
+}
+function backToOriginal(){
+ cloud.detach();s=original;original=null;pos=0;filter='all'
+ results();top()
 }
 function tick(){
  if(!running())return
@@ -166,6 +188,7 @@ function run(){
  clearInterval(interval)
  app.innerHTML=`<div class="row strip"><strong>${e(s.name.slice(-54))}</strong><div><small>${s.deadline?'Còn lại':'Đã làm'} </small><span class="clock" id="time"></span></div></div>
  <div class="split"><section class="panel ${s.paper?'sheet':''}"><div id="viewer"></div><div id="question"></div>
+ <div id="confidence"></div>
  <div class="row stack"><button id="prev">← Trước</button><button class="link" id="flag"></button><button id="next">Tiếp →</button></div></section>
  <aside class="panel"><h3 id="count"></h3><div class="meter"><div id="bar"></div></div>
  <div id="nav" class="nav"></div><p class="hint">Xanh lá · Đã làm<br>Gạch vàng · Đánh dấu xem lại</p>
@@ -192,17 +215,20 @@ function go(i){
  const q=s.items[pos],view=$('#question'),n=s.items.length
  $('#prev').disabled=!pos
  $('#next').textContent=i===n-1+Number(!!s.essay)?'Nộp bài':'Tiếp →'
- view.innerHTML=q?`<div class="tag">Câu ${pos+1} / ${n} ${e(q.topic||'')}</div>
+ view.innerHTML=q?`<div class="tag">Câu ${pos+1} / ${n} ${s.baseline?' · Gốc #'+e(s.baseline[pos]?.original):''} ${e(q.topic||'')}</div>
  ${q.ctx?`<div class="context">${e(q.ctx)}</div>`:''}
  <div class="text">${e(q.title)}</div>
  ${q.opts.length?q.opts.map((x,j)=>`<button class="option" data-answer="${'ABCDEF'[j]}" aria-pressed="${s.answers[pos]==='ABCDEF'[j]}"><b>${'ABCDEF'[j]}</b>${e(x)}</button>`).join(''):`<label>Trả lời ngắn<input maxlength="800" id="short" autocomplete="off" value="${e(s.answers[pos])}"></label>`}`:
  `<span class="tag">Nghị luận · 30 điểm</span><div class="text">${e(s.essay.prompt)}</div><label>Bài viết<textarea id="body" rows="12" maxlength="30000">${e(s.body)}</textarea></label><small id="words"></small>`
+ const box=$('#confidence')
+ box.replaceChildren()
+ const refresh=q?confidenceControls(box,s,pos,()=>cloud.changed(s)):null
  view.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{
-  const v=b.dataset.answer;s.answers[pos]=s.answers[pos]===v?'':v
+  const v=b.dataset.answer;setAnswer(s,pos,s.answers[pos]===v?'':v);refresh()
   view.querySelectorAll('[data-answer]').forEach(btn=>btn.setAttribute('aria-pressed',s.answers[pos]===btn.dataset.answer))
   nav();cloud.changed(s)
  })
- if($('#short'))$('#short').oninput=ev=>{s.answers[pos]=ev.target.value;nav();cloud.changed(s)}
+ if($('#short'))$('#short').oninput=ev=>{setAnswer(s,pos,ev.target.value);refresh();nav();cloud.changed(s)}
  if($('#body')){
   const count=()=>$('#words').textContent=(s.body.match(/\S+/g)||[]).length+' từ · Mục tiêu 500 từ'
   $('#body').oninput=ev=>{s.body=ev.target.value;count();nav();cloud.changed(s)}
@@ -234,7 +260,8 @@ function results(){
  }
  const score=g.pending===n&&g.states.every(x=>x==='unknown')?'Chưa có khóa':`${g.min}${g.min!==g.max?' – '+Number(g.max.toFixed(2)):''} / ${s.ca?100:10}`
  app.innerHTML=`<section class="panel"><span class="tag">Kết quả luyện tập · ${Math.max(0,Math.round((s.finished-s.started)/1000))} giây</span>
- <h2>${e(s.name)}</h2><div class="score" id="score">${score}</div>
+ ${s.simulated?'<a class="link" href="demo/">← So sánh hai hồ sơ mô phỏng</a>':''}
+ <h2>${e(s.name)}</h2><div class="score"  id="score">${score}</div>
  <p id="summary">${g.right} đúng · ${g.wrong} sai · ${g.blank} bỏ trống · ${g.pending} chờ xác nhận</p>
  ${s.ca?'<p>Chuyên môn = số đúng × 70 / 60. Cộng bài viết tự chấm trên 30 điểm.</p>':''}
  ${g.pending||s.ca&&s.mark===''?'<p class="hint">Khoảng điểm tạm tính bao gồm phần chưa xác nhận. Xem từng câu để tự chấm.</p>':''}
@@ -242,11 +269,12 @@ function results(){
  <div class="actions"><button id="download" class="primary">Tải kết quả ↓</button>${s.receipt?'':'<button id="retry">Làm lại</button>'}${bank?'<button id="new">Tạo đề khác</button>':''}<button id="reset">Về trang đầu</button></div><div id="syncBtn"></div>
  ${s.paper&&!s.receipt&&g.pending===n?`<details><summary>Bổ sung khóa đáp án</summary>${keyBox}<button id="apply">Chấm lại</button>${alertBox}</details>`:''}</section>
  ${s.essay?`<section class="panel"><h3>Nghị luận xã hội</h3><details><summary>Xem bài viết, hướng dẫn và tiêu chí</summary><div class="context">${e(s.essay.prompt)}</div><div class="text">${e(s.body||'Chưa viết bài')}</div><div class="context">${e(s.essay.guide)}</div>${s.essay.rubric.map(r=>`<p><b>${e(r[0])} · ${e(r[1])} điểm</b> ${e(r[2])}</p>`).join('')}</details><label>Điểm tự chấm (0–30)<input id="mark" type="number" min="0" max="30" step=".01" value="${e(s.mark)}"></label><button id="markBtn">Cập nhật điểm</button></section>`:''}
+ <section class="panel" id="insights"></section>
  <section class="panel"><div id="viewer"></div><div id="review"></div></section>`
  if(s.paper&&!s.receipt)pages.show($('#viewer'))
  $('#reset').onclick=home
- if($('#retry'))$('#retry').onclick=()=>start(s.items,s.deadline?(s.deadline-s.started)/60000:0,s.essay,s.paper)
- if($('#new'))$('#new').onclick=()=>{s=null;cloud.detach();configure()}
+ if($('#retry'))$('#retry').onclick=()=>start(s.items,s.deadline?(s.deadline-s.started)/60000:0,s.essay,s.paper,s.baseline||null,s.name)
+ if($('#new'))$('#new').onclick=()=>{original=null;s=null;cloud.detach();configure()}
  if($('#apply')){
   bindKey()
   $('#apply').onclick=()=>{try{
@@ -261,9 +289,13 @@ function results(){
  }
  $('#download').onclick=()=>{
   const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([JSON.stringify({exam:s.name,score,grade:g,items:s.items.map((q,i)=>({...q,response:s.answers[i],status:g.states[i],self:s.manual[i]})),essay:s.body,essayScore:s.mark},null,2)],{type:'application/json'}))
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({exam:s.name,score,grade:g,focus:analyze(s,g),comparison:compare(s,g),baseline:s.baseline,items:s.items.map((q,i)=>({...q,response:s.answers[i],confidence:confidenceAt(s,i),status:g.states[i],self:s.manual[i]})),essay:s.body,essayScore:s.mark},null,2)],{type:'application/json'}))
   a.download='ExamLab-'+s.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
  }
+ renderInsights($('#insights'),s,g,practice,i=>{
+  filter='all';pos=i;review()
+  $('#review').scrollIntoView({block:'center'})
+ },original?backToOriginal:null)
  cloud.attach(s)
  function review(){
   const list=g.states.map((v,i)=>i).filter(i=>filter==='all'||g.states[i]===filter)
@@ -272,7 +304,7 @@ function results(){
   const desc=v=>v&&q.opts.length&&!s.paper?v+'. '+q.opts['ABCDEF'.indexOf(v)]:v||'—'
   $('#review').innerHTML=`<label>Xem lại<select id="filter">${Object.entries({all:'Tất cả',...titles}).map(([k,v])=>`<option value="${k}" ${filter===k?'selected':''}>${v} (${k==='all'?n:g.states.filter(z=>z===k).length})</option>`).join('')}</select></label>
   ${!list.length?'<p>Không có câu trong nhóm này.</p>':`<div class="row"><button id="rprev" ${at===0?'disabled':''}>← Trước</button><span class="pill ${st}">${pos+1} · ${titles[st]}</span><button id="rnext" ${at===list.length-1?'disabled':''}>Tiếp →</button></div>
-  ${q.ctx?`<div class="context">${e(q.ctx)}</div>`:''}<h3 class="stack">${e(q.title)}</h3><p>Bạn chọn · ${e(desc(answer))}</p><p><b>Đáp án · ${e(desc(q.key))}</b></p><div class="context">${e(q.why||'Không có giải thích kèm theo.')}</div>
+  ${q.ctx?`<div class="context">${e(q.ctx)}</div>`:''}<h3 class="stack">${e(q.title)}</h3><p>Bạn chọn · ${e(desc(answer))}${confidenceAt(s,pos)?' · '+levels[confidenceAt(s,pos)]:''}</p><p><b>Đáp án · ${e(desc(q.key))}</b></p><div class="context">${e(q.why||'Không có giải thích kèm theo.')}</div>
   ${!q.opts.length&&q.key&&norm(answer)&&norm(answer)!==norm(q.key)?'<p>Đánh giá cách diễn đạt khác đáp án mẫu</p><div class="actions"><button id="correct">Chấp nhận đúng</button><button id="incorrect">Đánh dấu sai</button></div>':''}`}`
   $('#filter').onchange=ev=>{filter=ev.target.value;review()}
   if(!list.length)return
@@ -282,7 +314,18 @@ function results(){
  }
  review()
 }
+const sample=new URL(location.href).searchParams.get('example')
 home()
+if(['A','B','bank'].includes(sample)){
+ const demoButton=$('#demo')
+ loading=true
+ app.inert=true
+ example(sample).then(data=>{
+  if(!demoButton.isConnected)return
+  if(sample==='bank'){bank=data;name='Mẫu kiểm tra ngân hàng';configure()}
+  else{s=data;name=s.name;results()}
+ }).catch(()=>error('Không thể đọc tình huống mẫu. Hãy tải lại.')).finally(()=>{app.inert=false;loading=false})
+}
 function canSignIn(){
  if(loading||running()){
   popup('<h2>Giữ bài hiện tại</h2><p>Hãy đợi tệp đọc xong hoặc nộp bài trước khi đăng nhập. Đăng nhập sẽ chuyển trang trong tab này.</p>')

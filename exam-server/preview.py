@@ -1,5 +1,8 @@
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from threading import Thread
+from learning_ui import check_learning,check_saved
+import subprocess, sys, json
+subprocess.run([sys.executable,'exam-server/evaluate.py'], check=True)
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 srv=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
@@ -21,12 +24,21 @@ with sync_playwright() as pw:
             p.goto(f"http://127.0.0.1:{srv.server_port}/exam/{slug}/")
             assert p.locator("h1").inner_text() and p.locator("main a").count()
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    check_learning(browser,f'http://127.0.0.1:{srv.server_port}/exam/')
     # Simulate the custom domain and OAuth return without contacting Google.
     import mimetypes
+    account=None
+    records=[]
     def serve(route):
         path=route.request.url.split('exam.kaivo.info.vn/')[-1].split('?')[0]
         if path=='api/session':
-            route.fulfill(json={'ready':True,'user':None})
+            route.fulfill(json={'ready':True,'user':account})
+        elif path=='api/records':
+            if route.request.method=='POST':
+                records.append(json.loads(route.request.post_data))
+                route.fulfill(json={'ok':True})
+            else:
+                route.fulfill(json=records[0] if '?' in route.request.url else records)
         elif path=='api/login':
             route.fulfill(content_type='text/html',body='<script>location.replace("/?login=cancel")</script>')
         else:
@@ -45,4 +57,10 @@ with sync_playwright() as pw:
     p.click('#signin')
     p.wait_for_selector('dialog[open]')
     assert len(p.context.pages)==1 and p.locator('#nav').count()
+    p.close()
+    account={'email':'test@example.test','id':'user1'}
+    p=browser.new_page()
+    p.set_default_timeout(6000)
+    p.route('https://exam.kaivo.info.vn/**',serve)
+    check_saved(p)
     browser.close()

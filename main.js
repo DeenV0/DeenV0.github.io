@@ -38,6 +38,8 @@ function feedback() {
 function translate() {
   const lang = vi ? 'vi' : 'en'
   document.documentElement.lang = lang
+  const sampleLink=document.querySelector('a[href^="https://exam.kaivo.info.vn/demo/"]')
+  if(sampleLink)sampleLink.href='https://exam.kaivo.info.vn/demo/?lang='+lang
   all('[data-v]').forEach(e => {
     if (!vi && !e.dataset.e) return
     e.dataset.e ??= e.textContent
