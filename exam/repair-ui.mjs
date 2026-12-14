@@ -93,11 +93,11 @@ export function repairUI(root,bank,history,changed,exported){
   dialog.showModal()
  }
  function frame(){
-  dialog.innerHTML=`<div class="repair-head row"><div><span class="tag">Bản làm việc · Không ghi đè tệp</span><h2 id="repairTitle">Sửa đáp án</h2></div><button id="repairDone">Xong</button></div>
+  dialog.innerHTML=`<div class="repair-head row"><div><span class="tag">Bản làm việc · Không ghi đè tệp</span><h2 id="repairTitle">Sửa đáp án</h2></div><button id="repairDone">Đóng</button></div>
   <div class="repair-body">
-   <div class="repair-actions">${tools()} ${download}</div>
+   <div class="repair-actions" ${!history.undoable&&!history.redoable?'hidden':''}>${tools()} ${download}</div>
    <p class="xlsx-state" role="status"></p>
-   <p class="repair-notice" role="status">${e(last)} ${countText()}.</p>
+   ${last||dirty.length?'<p class="repair-notice" role="status">'+e(last)+' '+countText()+'.</p>':''}
    <div id="workspace"></div>
    <div class="repair-error" role="alert"></div>
   </div>`
@@ -123,9 +123,11 @@ export function repairUI(root,bank,history,changed,exported){
   find('#keyFilter').onchange=ev=>{scope=ev.target.value;renderQuestion()}
   find('#keySearch').oninput=ev=>{query=ev.target.value;renderQuestion()}
   renderQuestion()
+  if(dialog.open)find('#keyRow')?.focus({preventScroll:true})
  }
  function renderQuestion(){
   const work=find('#keyWork')
+  find('[data-excel]').disabled=false
   const base=scope==='all'?Array.from(history.items.keys()):scope==='missing'?report.missing:remaining
   const term=norm(query)
   const list=term?base.filter(i=>norm([ref(at(i)),at(i).id,at(i).title,at(i).topic].join(' ')).includes(term)):base
@@ -169,7 +171,11 @@ export function repairUI(root,bank,history,changed,exported){
     find('.repair-error').textContent=''
     if(key.trim())proposal=plan(history.items,current,key,linked)
     const n=proposal.length
-    find('#keyDelta').innerHTML=draftLines(history.items,indices,proposal)
+    const changeIDs=new Set(proposal.map(c=>c.i))
+    const display=[...changeIDs,...indices.filter(i=>!changeIDs.has(i))]
+    find('#keyDelta').innerHTML=draftLines(history.items,display,proposal)
+    find('#keyDelta').scrollTop=0
+    find('[data-excel]').disabled=!!n
     find('#idea').textContent=!key.trim()?(q.opts.length?'Chọn nội dung đúng sau khi đối chiếu đề gốc.':'Nhập đáp án đã kiểm tra.') : !n?'Không có gì thay đổi.':(n+' câu sẽ đổi khóa. '+(proposal.some(c=>at(c.i).why)?'Lời giải cũ vẫn được giữ, hãy đối chiếu lại.':'Chỉ cập nhật khi bạn xác nhận.'))
     find('#applyKey').disabled=!n
     find('#applyKey').textContent=n?'Áp dụng cho '+n+' câu':'Áp dụng'
@@ -179,6 +185,9 @@ export function repairUI(root,bank,history,changed,exported){
    key=b.dataset.choice
    for(const btn of work.querySelectorAll('[data-choice]'))btn.setAttribute('aria-pressed',String(btn===b))
    preview()
+   if(proposal.length && window.matchMedia('(max-width:690px)').matches){
+    find('#applyKey').scrollIntoView({block:'nearest'})
+   }
   }
   if(find('#keyShort'))find('#keyShort').oninput=ev=>{key=ev.target.value;preview()}
   if(find('#linkKeys'))find('#linkKeys').onchange=ev=>{linked=ev.target.checked;preview()}
@@ -189,7 +198,7 @@ export function repairUI(root,bank,history,changed,exported){
   try{
    history.apply(proposal)
    const first=proposal[0]
-   const msg=proposal.length===1?'Đã sửa '+ref(at(first.i))+' từ '+(first.from||'trống')+' thành '+first.to+'.':'Đã sửa '+proposal.length+' đáp án.'
+   const msg=proposal.length===1?'Đã sửa '+ref(at(first.i))+'.':'Đã sửa '+proposal.length+' đáp án.'
    query=''
    if(scope==='missing')scope='issues'
    finish(msg,true)

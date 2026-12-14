@@ -57,7 +57,11 @@
  .key-question{font-size:17px;margin-bottom:6px}
  .key-options button{font-size:15px;padding:8px}
  .key-delta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 10px}
- .decision{padding:12px}
+ .decision{padding:11px}
+ .decision .hint{margin:7px 0 0}
+ .repair-body .repair-actions:not([hidden]){margin-bottom:8px}
  .link-group{margin-block:12px 4px}
  .delta-list{max-height:25dvh}
 }
+.shuffle-intro{padding:16px;background:#f2f0ff;border-radius:14px;font-size:15px}
+.shuffle-intro p{margin:5px 0 8px;color:#3b355b}

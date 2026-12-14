@@ -12,8 +12,9 @@ export function profile(items,key){
  }
 }
 export async function example(key){
- const response=await fetch(new URL(key==='bank'?'demo/audit.csv':'sample.csv',import.meta.url))
+ const path=key==='shuffle'?'demo/24-ma-de.csv':key==='bank'?'demo/audit.csv':'sample.csv'
+ const response=await fetch(new URL(path,import.meta.url))
  if(!response.ok)throw Error('Không tải được mẫu')
  const data=parse(fromCSV(await response.text()))
- return key==='bank'?{...data,simulated:true}:profile(data.items,key)
+ return key==='bank'||key==='shuffle'?{...data,simulated:true}:profile(data.items,key)
 }

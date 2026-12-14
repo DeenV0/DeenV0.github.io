@@ -1,7 +1,7 @@
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from threading import Thread
 from learning_ui import check_learning,check_saved
-from repair_ui import check_repair
+from repair_ui import check_repair,check_bank_save,check_ca4
 import subprocess, sys, json
 subprocess.run([sys.executable,'exam-server/evaluate.py'], check=True)
 from pathlib import Path
@@ -27,6 +27,7 @@ with sync_playwright() as pw:
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
     check_learning(browser,f'http://127.0.0.1:{srv.server_port}/exam/')
     check_repair(browser,f'http://127.0.0.1:{srv.server_port}/exam/')
+    check_ca4(browser,f'http://127.0.0.1:{srv.server_port}/exam/')
     # Simulate the custom domain and OAuth return without contacting Google.
     import mimetypes
     account=None
@@ -65,4 +66,5 @@ with sync_playwright() as pw:
     p.set_default_timeout(6000)
     p.route('https://exam.kaivo.info.vn/**',serve)
     check_saved(p)
+    check_bank_save(p,records)
     browser.close()

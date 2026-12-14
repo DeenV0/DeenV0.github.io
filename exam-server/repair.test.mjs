@@ -83,3 +83,16 @@ test('refuses to silently truncate an Excel cell',async()=>{
  rows[0].ctx='x'.repeat(32768)
  await assert.rejects(encodeBank({items:rows}),/32.767/)
 })
+test('24 papers: one choice changes 18 keys, preserves 102 rows and restores the input',()=>{
+ const rows=parse(fromCSV(readFileSync('exam/demo/24-ma-de.csv','utf8'))).items
+ const h=editor(rows)
+ assert.equal(rows.length,120)
+ assert.equal(cleanPool(rows).items.length,4)
+ h.apply(plan(rows,0,'B',true))
+ assert.equal(h.diff.length,18)
+ assert.equal(h.items.filter((q,i)=>q===rows[i]).length,102)
+ assert.equal(cleanPool(h.items).items.length,5)
+ for(const q of h.items.filter(q=>q.no==='1'))assert.equal(q.opts['ABCD'.indexOf(q.key)],'6')
+ h.undo()
+ assert.deepEqual(h.items,rows)
+})

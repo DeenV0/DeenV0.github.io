@@ -60,7 +60,7 @@ export function editor(source){
    const q=current[i]
    if(!q||seen.has(i)||q.id!==id||q.key!==(reverse?to:from))throw Error('Dữ liệu đã thay đổi. Hãy xem lại.')
    seen.add(i)
-   if(!reverse)patch(q,i,to)
+   if(!reverse&&patch(q,i,to).to!==to)throw Error('Đáp án chưa chuẩn hóa.')
    next[i]={...q,key:reverse?from:to}
   }
   current=next

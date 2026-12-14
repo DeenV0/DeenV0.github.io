@@ -58,7 +58,10 @@ function render(a,bank){
  <h2>${t('Hai mã đề cùng khóa B. Có gì sai?','Two answer keys say B. What went wrong?')}</h2>
  <p>${t('Tìm trung vị của 2, 6 và 7. Đối chiếu theo nội dung cho thấy hai khóa B chỉ đến hai số khác nhau.','Find the median of 2, 6 and 7. Matching by answer text reveals that the two B keys point to different values.')}</p>
  <div id="keyCase" aria-live="polite"></div>
- <div class="actions"><button id="mapKey" class="primary"></button><a class="button" href="../?example=bank">${t('Sửa trên đề mẫu','Open editor (VI)')} →</a><a href="audit.csv" download>${t('Tải CSV mẫu','Download CSV')} ↓</a></div></section>
+ <div class="actions"><button id="mapKey" class="primary"></button><a class="button" href="../?example=bank">${t('Sửa trên đề mẫu','Open editor (VI)')} →</a><a href="audit.csv" download>${t('Tải CSV mẫu','Download CSV')} ↓</a></div>
+ <div class="challenge"><h3>${t('Thử với 24 mã đề','Try all 24 permutations')}</h3>
+ <p>${t('Chọn 6 cho câu 1 ở 24 mã đề. Xem trước 18 thay đổi, giữ nguyên 102 dòng còn lại rồi thử hoàn tác.','Select 6 for question 1 across 24 papers. Preview 18 changed keys and 102 untouched rows. Undo the batch or export the corrected workbook.')}</p>
+ <a href="../?example=shuffle">${t('Mở ngân hàng 120 câu','Open 120-row sample (VI)')} →</a></div></section>
  <div class="row evidence"><p>${t('Dữ liệu mô phỏng · Không cần đăng nhập','Synthetic data · No account required')}</p><a href="https://github.com/DeenV0/DeenV0.github.io/blob/main/exam/RESEARCH.md">${t('Thiết kế và kiểm thử','Design and evaluation')} ↗</a></div>`
  const copy=editor(bank.items)
  const sample=check.conflicts[0]

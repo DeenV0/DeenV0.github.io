@@ -24,7 +24,10 @@ let original=null,bank,name='',s=null,pos=0,interval,loading=false,filter='all'
 const running=()=>s&&!s.finished
 let edits=null,exported=null
 const unsaved=()=>edits&&edits.items!==exported&&edits.diff.length>0
-function leaveBank(){if(unsaved())confirmBox('Rời ngân hàng','Đáp án đã sửa trong phiên sẽ mất khi rời trang. Hãy tải Excel nếu cần giữ bản sửa.',home);else home()}
+function leaveBank(){
+ if(unsaved())confirmBox('Rời ngân hàng','Bạn có thay đổi trong phiên. Để tải Excel, hãy trở về màn hình tạo đề trước khi rời.',home)
+ else home()
+}
 window.addEventListener('beforeunload',ev=>{if(running()||unsaved()){ev.preventDefault();ev.returnValue=true}})
 $('#brand').onclick=()=>{if(!loading)running()?confirmBox('Rời bài làm','Bài chưa nộp có thể mất. Chỉ bài đã đồng bộ mới có thể mở lại.',home):leaveBank()}
 function top(){window.scrollTo(0,0)}
@@ -38,7 +41,7 @@ function home(){
  <div class="actions"><button class="primary" id="demo">Làm thử 12 câu →</button><a href="sample.csv" download>Tải mẫu CSV ↓</a></div></div><img src="cover.svg" alt=""></section>
  <h2>Bạn có tài liệu dạng nào?</h2><div class="cols">
  ${[['Ngân hàng câu hỏi','Sửa đáp án, lọc câu trùng và trộn đề từ bảng tính.','Excel, CSV'],['Đề giấy hoặc PDF','Giữ nguyên hình vẽ, làm trên phiếu trả lời.','PDF, JPG, PNG'],['Văn bản','Dán câu hỏi và các lựa chọn từ tài liệu.','Dán nội dung, TXT']].map(([a,b,c],i)=>`<button class="card" id="mode${i}"><svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[i]}"/></svg><strong>${a}</strong><span>${b}</span><b>${c} →</b></button>`).join('')}</div>
- <section class="showcase"><div><span class="tag">Bản thử · Không cần đăng nhập</span><h3>Cùng đúng 8/12 câu, nên ôn gì trước?</h3><p>So sánh hai cách ôn và thử sửa đáp án bị lệch giữa các mã đề.</p></div><a class="button" href="demo/">Xem tình huống →</a></section>
+ <section class="showcase"><div><span class="tag">Bản thử · Không cần đăng nhập</span><h3>Cùng đúng 8/12 câu, nên ôn gì trước?</h3><p>So sánh hai cách ôn hoặc <a href="?example=shuffle">thử sửa khóa trên 24 mã đề</a>.</p></div><a class="button" href="demo/">Xem tình huống →</a></section>
  <div class="note hint">Chế độ khách không lưu bài sau khi rời trang. Tệp của bạn được đọc trực tiếp trên trình duyệt.</div>${alertBox}
  <details><summary>Chuẩn bị tệp và đáp án</summary><p>Excel và CSV cần cột Câu hỏi, A, B, C, D và Khóa. Có thể thêm Đề, Câu, Chủ đề, Ngữ liệu, Giải thích. Để trống các phương án nếu là câu trả lời ngắn. Ghi đáp án ngắn vào Khóa. Mỗi câu chọn một phương án.</p>
  <p>Với ảnh hoặc PDF, chuẩn bị đáp án dạng 1A 2B 3C. Không có khóa vẫn có thể luyện, chưa tính điểm. Khi đề có công thức hoặc hình, ưu tiên giữ đề gốc.</p>
@@ -58,7 +61,7 @@ function input(mode){
  <label class="drop">Chọn tệp hoặc kéo thả vào đây<input id="file" type="file" ${paper?'multiple':''} accept="${['.xlsx,.csv','.pdf,.png,.jpg,.jpeg','.txt'][mode]}"><small>${['XLSX hoặc CSV UTF-8 · 5 MB · 2.000 câu · 20 trang tính · Chỉ dùng giá trị tĩnh','1 PDF tối đa 50 trang hoặc 10 ảnh · tổng 20 MB','TXT · 500.000 ký tự'][mode]}</small></label>
  <div id="extra"></div>${alertBox}</section></div>`
  $('#back').onclick=()=>{if(!loading)home()}
- if(mode===0)$('#extra').innerHTML='<p>Đặt tên cột trong 20 dòng đầu của Excel. Với CSV, dùng dòng đầu cho tên cột.</p><a href="sample.csv" download>Tải bảng mẫu ↓</a> · <a href="?example=bank">Thử sửa đáp án trên đề mẫu →</a>'
+ if(mode===0)$('#extra').innerHTML='<p>Đặt tên cột trong 20 dòng đầu của Excel. Với CSV, dùng dòng đầu cho tên cột.</p><a href="sample.csv" download>Tải bảng mẫu ↓</a> · <a href="?example=shuffle">Thử sửa đáp án trên đề mẫu →</a>'
  if(mode===2){
   $('#extra').innerHTML=`<label>Mỗi phương án một dòng<textarea rows="9" id="paste" placeholder="Câu 1. 2 + 3 bằng bao nhiêu?&#10;A. 4&#10;B. 5&#10;Đáp án: B&#10;&#10;Câu 2. …"></textarea></label><button id="convert" class="primary">Kiểm tra câu hỏi</button>`
   $('#convert').onclick=()=>{try{name='Văn bản';bank=pasted($('#paste').value);configure()}catch(x){error(x)}}
@@ -106,7 +109,8 @@ function bindKey(){
  $('#keyfile').onchange=async ev=>{
   const f=ev.target.files[0];if(!f)return
   if(f.size>100000)return error('Khóa quá dài.')
-  const dest=$('#answerkey');dest.value=await f.text()
+  const dest=$('#answerkey'),v=await f.text()
+  if(dest.isConnected&&ev.target.files[0]===f)dest.value=v
  }
 }
 function paperSetup(){
@@ -360,13 +364,22 @@ function results(){
 }
 const sample=new URL(location.href).searchParams.get('example')
 home()
-if(['A','B','bank'].includes(sample)){
+if(['A','B','bank','shuffle'].includes(sample)){
  const demoButton=$('#demo')
  loading=true
  app.inert=true
  example(sample).then(data=>{
   if(!demoButton.isConnected)return
-  if(sample==='bank'){bank=data;name='Mẫu kiểm tra ngân hàng';configure()}
+  if(sample==='bank'||sample==='shuffle'){
+   bank=data;name=sample==='shuffle'?'Mẫu 24 mã đề · Đáp án bị đảo':'Mẫu kiểm tra ngân hàng'
+   configure()
+   if(sample==='shuffle'){
+    const intro=document.createElement('div')
+    intro.className='shuffle-intro'
+    intro.innerHTML='<b>Cùng ghi B, nhưng B có luôn là 6?</b><p>Ở câu 1, cả 24 mã đề đều ghi B dù đã đảo các lựa chọn. Chọn <b>Kiểm tra và sửa đáp án</b> rồi chọn <b>6</b>. Kiểm tra 18 thay đổi trước khi áp dụng.</p><a href="demo/24-ma-de.csv" download>Tải CSV gốc để đối chiếu ↓</a>'
+    $('#audit').before(intro)
+   }
+  }
   else{s=data;name=s.name;results()}
  }).catch(()=>error('Không thể đọc tình huống mẫu. Hãy tải lại.')).finally(()=>{app.inert=false;loading=false})
 }
@@ -378,7 +391,7 @@ function canSignIn(){
  return !(bank||s||$('#paste')?.value||$('#answerkey')||$('#file')?.files.length) ||
   confirm('Đăng nhập sẽ rời trang và xóa bài khách chưa lưu. Hãy tải kết quả trước nếu cần. Tiếp tục?')
 }
-cloud.init({canSignIn,refresh:()=>{if(s)cloud.attach(s);else if(bank)cloud.bank(bank,edits?.diff.length?'Bản sửa · '+name:name)},popup,close:()=>dlg.close(),busy:running,home,restore:(kind,data,title)=>{
+cloud.init({canSignIn,refresh:()=>{if(s)cloud.attach(s);else if(bank)cloud.bank(bank,edits?.diff.length?'Bản sửa · '+name:name)},popup,close:()=>dlg.close(),busy:running,mayLeave:()=>!unsaved()||confirm('Mở bản khác hoặc đăng xuất sẽ đóng ngân hàng đang sửa. Bạn đã giữ bản cần dùng chưa?'),home,restore:(kind,data,title)=>{
  home();name=title
  if(kind==='bank'){bank=data;configure()}
  else{s=data;if(s.finished){filter='all';results()}else run()}

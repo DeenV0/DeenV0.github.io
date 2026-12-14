@@ -52,3 +52,5 @@ em{font-style:normal;color:var(--v)}
  .detail .duo{gap:8px}
  .intro p,.learner p{font-size:14px}
 }
+.challenge{border-top:1px solid var(--line);margin-top:20px;padding-top:20px}
+.challenge h3{margin-bottom:8px}

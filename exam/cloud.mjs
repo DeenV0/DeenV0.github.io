@@ -57,6 +57,7 @@ async function library(){
  $('#who').textContent=user.email
  $('#logout').onclick=async()=>{
   if(ui.busy()){status('Hãy nộp hoặc rời bài trước.');return}
+  if(!ui.mayLeave())return
   try{await queue;await api('logout','POST',{});user=null;ui.close();account();ui.home()}catch(x){status(x.message)}
  }
  $('#erase').onclick=eraseAccount
@@ -72,6 +73,7 @@ async function library(){
    open.textContent='Mở';remove.textContent='Xóa'
    open.onclick=async()=>{
     if(ui.busy())return status('Hãy nộp hoặc rời bài trước.')
+    if(!ui.mayLeave())return
     try{const x=await api('records?id='+encodeURIComponent(r.id));ui.close();ui.restore(x.kind,x.data,x.name)}catch(x){status(x.message)}
    }
    remove.onclick=async()=>{

@@ -24,7 +24,8 @@ def check_repair(browser,url):
         p.click('[data-choice="B"]')
         expect(p.locator('#keyDelta .changed')).to_contain_text('C · 6')
         fits()
-        p.screenshot(path=f'preview/fix{width}.png',full_page=True)
+        p.screenshot(path=f'preview/fix{width}.png')
+        expect(p.locator('#applyKey')).to_be_in_viewport()
         p.uncheck('#linkKeys')
         expect(p.locator('#applyKey')).to_be_disabled()
         p.check('#linkKeys')
@@ -76,6 +77,19 @@ def check_repair(browser,url):
         p.close()
     p=browser.new_page()
     p.set_default_timeout(6000)
+    p.goto(url+'?example=shuffle')
+    expect(p.locator('.shuffle-intro')).to_be_visible()
+    p.click('#editKeys')
+    p.click('[data-choice="B"]')
+    expect(p.locator('#keyDelta .changed')).to_have_count(18)
+    p.click('#applyKey')
+    expect(p.locator('.repair-done')).to_be_visible()
+    with p.expect_download() as batch:p.click('dialog [data-excel]')
+    with ZipFile(batch.value.path()) as z:
+        assert len(xml.fromstring(z.read('xl/worksheets/sheet2.xml')).findall('.//{*}row'))==19
+    p.click('dialog [data-undo]')
+    expect(p.locator('#keyDelta .key-delta')).to_have_count(24)
+    p.click('#repairDone')
     p.goto(url+'?example=bank')
     p.fill('#answerkey','1B 2A 3C')
     p.click('#fillBank')
@@ -102,3 +116,44 @@ def check_repair(browser,url):
         assert all(v in values for v in ['003','005','=1+2','<em>&, text','3'])
     p.close()
     print('Linked correction, short answer, bulk fill, filtered mix, undo, Excel export, re-import and scoring passed')
+
+
+def check_bank_save(p,records):
+    p.goto("https://exam.kaivo.info.vn/")
+    p.click("#mode0")
+    p.set_input_files("#file","exam/demo/audit.csv")
+    p.click("#saveBank button")
+    expect(p.locator("#sync")).to_have_text("Đã đồng bộ")
+    p.click("#editKeys")
+    p.click('[data-choice="B"]')
+    p.click("#applyKey")
+    p.click("#repairDone")
+    p.click("#saveBank button")
+    expect(p.locator("#sync")).to_have_text("Đã đồng bộ")
+    before,after=records[-2:]
+    assert before["id"]!=after["id"] and after["name"].startswith("Bản sửa")
+    assert before["data"]["items"][3]["key"]=="B" and after["data"]["items"][3]["key"]=="C"
+    assert "history" not in after["data"]
+    print("Explicit account save keeps original and revised banks separate")
+
+
+def check_ca4(browser,url):
+    """A generated CA4-style workbook, no real exam or student data."""
+    p=browser.new_page()
+    p.set_default_timeout(7000)
+    p.goto(url)
+    result=p.evaluate("""async () => {
+      const {checkedWorkbook}=await import('./export-bank.mjs')
+      const items=Array.from({length:60},(_,i)=>({
+        id:'CA4-01-'+(i+1),paper:'01',no:String(i+1),title:'Q '+i,topic:'Mẫu',
+        level:i<12?'Biết':i<30?'Hiểu':'Vận dụng',ctx:i<3?'I':i<6?'II':'',
+        opts:i<54?['0','1']:[],key:i<54?'B':String(i),why:''
+      }))
+      const rubric=Array.from({length:5},(_,i)=>['Mục '+i,'6','Tiêu chí'])
+      const writing={'01':{prompt:'Đoạn văn\\\\n\\\\nBài viết',guide:'Gợi ý',rubric}}
+      const file=await checkedWorkbook({items,ca:true,writing},[])
+      return file.size
+    }""")
+    assert result>0
+    p.close()
+    print('Synthetic CA4 worksheet, quick keys, essay and rubric passed a full round trip')
