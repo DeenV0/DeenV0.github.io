@@ -37,7 +37,7 @@ def test_release(browser,base,live):
     rows=[json.loads(x) for x in body.splitlines()]
     assert len(rows)==24 and len({r['id'] for r in rows})==24
     assert rows[0]['rationale']=='Lý do <b> & dữ liệu'
-    assert all(r['preference']==(r['display_order']+['tie','neither'])[i%4] for i,r in enumerate(rows))
+    assert all(r['preference']==(list(r['display_order'])+['tie','neither'])[i%4] for i,r in enumerate(rows))
     assert all('key' not in r for r in rows)
     page.set_input_files('#peer',dict(name='peer.jsonl',mimeType='application/json',buffer=body))
     expect(page.locator('#peerResult')).to_contain_text('24/24')
