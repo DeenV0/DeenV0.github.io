@@ -40,7 +40,16 @@ const LocalData=(()=>{
   check(ids.has(state.current))
   for(const [id,r] of Object.entries(state.reviews)){
    check(ids.has(id))
-   shape(r,['scores','critical','errors','rationale','correction','updated','done','preference'])
+   shape(r,['scores','critical','errors','rationale','correction','updated','done','preference','blind','evidence','language'])
+   check(r.blind===undefined||['AB','BA'].includes(r.blind))
+   check(r.language===undefined||['vi','en','mixed','other'].includes(r.language))
+   if(r.evidence){
+    shape(r.evidence,['A','B'])
+    for(const e of Object.values(r.evidence)){
+     shape(e,['claim','source','finding'])
+     check(text(e.claim,800)&&text(e.source,800)&&['unchecked','supported','unsupported','contradicted','fabricated'].includes(e.finding))
+    }
+   }
    check(text(r.rationale,4000)&&text(r.correction,4000))
    check(r.done===undefined||typeof r.done==='boolean')
    check(r.preference===undefined||['A','B','tie','neither'].includes(r.preference))

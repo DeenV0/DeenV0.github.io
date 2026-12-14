@@ -42,6 +42,7 @@ function message(code){
  return t(...(error[code]||['Choose a valid UTF-8 CSV, TSV, JSON or XLSX file.','Chọn tệp CSV, TSV, JSON UTF-8 hoặc XLSX hợp lệ.']))
 }
 function reset(d,n){
+ rules=[]
  lastRows=null;source=data=d;fileName=n;report=profile(d);tab=page=0;filter=search=''
  col=Math.max(0,report.columns.findIndex(c=>c.type==='number'))
  opts={trim:true,dedup:true,mode:'keep',value:''}
@@ -167,6 +168,64 @@ function save(ext,text,base='datacheck-clean'){
  link.href=URL.createObjectURL(new Blob([text],{type:ext==='json'?'application/json':'text/csv;charset=utf-8'}))
  link.download=base+'.'+ext;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
 }
+let rules=[]
+function checkRows(d,checks){
+ const bad=[]
+ for(const {column,kind,arg} of checks){
+  const j=d.headers.indexOf(column),seen=new Set()
+  if(j<0)throw Error('column')
+  d.rows.forEach((row,i)=>{
+   const x=row[j].trim()
+   let fail=false
+   if(!x)fail=kind==='required'
+   else if(kind==='unique'){fail=seen.has(x);seen.add(x)}
+   else if(kind==='min'||kind==='max')fail=!numeric(x)||(kind==='min'?+x<+arg:+x>+arg)
+   else if(kind==='date')fail=!/^\d{4}-\d\d-\d\d$/.test(x)||!Number.isFinite(Date.parse(x))||new Date(x).toISOString().slice(0,10)!==x
+   if(fail)bad.push([String(i+1),column,kind,arg,row[j]])
+  })
+ }
+ return bad
+}
+function validateRules(){
+ const names={required:t('Required','Bắt buộc'),unique:t('Unique','Duy nhất'),min:t('Minimum','Tối thiểu'),max:t('Maximum','Tối đa'),date:t('ISO date','Ngày YYYY-MM-DD')}
+ const bad=checkRows(data,rules),count=new Set(bad.map(x=>x[0])).size
+ const head=[t('Record','Dòng'),t('Column','Cột'),t('Rule','Quy tắc'),t('Limit','Ngưỡng'),t('Value','Giá trị')]
+ $('#content').innerHTML=`<section class="box"><h2>${t('Validation rules','Quy tắc kiểm tra')}</h2>
+ <p>${t('Rules check the working copy. Blank values only fail Required. Unique flags repeats after the first. Opening another dataset clears the rules.','Kiểm tra bản hiện tại. Ô trống chỉ vi phạm quy tắc Bắt buộc. Duy nhất đánh dấu từ lần trùng thứ hai. Mở tệp mới sẽ xóa quy tắc.')}</p>
+ <form class="actions space" id="addRule"><select id="ruleCol" aria-label="${head[1]}">${data.headers.map(x=>'<option>'+esc(x)+'</option>').join('')}</select>
+ <select id="ruleKind" aria-label="${head[2]}">${Object.entries(names).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}</select>
+ <input hidden id="bound" type="number" step="any" aria-label="${head[3]}" placeholder="${head[3]}">
+ <button class="primary">${t('Add rule','Thêm quy tắc')}</button></form>
+ <div class="actions">${rules.map(({column,kind,arg},i)=>`<button style="overflow-wrap:anywhere;white-space:normal" data-rm="${i}">${esc(column)} · ${names[kind]} ${esc(arg)} ×</button>`).join('')}</div>
+ <p role="alert" id="ruleError"></p>
+ <div class="actions space"><button id="saveRules" ${rules.length?'':'disabled'}>${t('Save rules','Lưu quy tắc')} JSON</button><label style="display:block;min-width:0;max-width:100%">${t('Load rules','Nạp quy tắc')} <input style="display:block;box-sizing:border-box;width:100%;min-width:0" id="loadRules" type="file" accept=".json"></label></div></section>
+ <section class="box"><h2>${rules.length?count+' / '+data.rows.length+' '+t('rows flagged','dòng vi phạm'):t('Add a rule to begin','Thêm quy tắc để bắt đầu')}</h2>
+ <p>${bad.length} ${t('issues · preview up to 50','lỗi · hiện tối đa 50')}</p>
+ <button id="violations" ${bad.length?'':'disabled'}>${t('All violations','Tất cả vi phạm')} CSV</button>
+ ${bad.length?table(head,bad.slice(0,50).map(r=>r.map((x,i)=>i===2?names[x]:esc(x)))):''}</section>`
+ const err=()=>$('#ruleError').textContent=t('Check columns, numeric limits and duplicate rules. Maximum 20 rules.','Kiểm tra tên cột, ngưỡng số và quy tắc trùng. Tối đa 20 quy tắc.')
+ function apply(list){
+  if(!Array.isArray(list)||!list.length||list.length>20)return err()
+  const seen=new Set()
+  for(const item of list){
+   if(!item)return err()
+   const {column,kind,arg}=item,key=JSON.stringify([column,kind])
+   if(!data.headers.includes(column)||typeof kind!=='string'||!Object.hasOwn(names,kind)||typeof arg!=='string'||(['min','max'].includes(kind)?!numeric(arg):arg!=='')||seen.has(key))return err()
+   seen.add(key)
+  }
+  rules=list.map(({column,kind,arg})=>({column,kind,arg}));validateRules()
+ }
+ $('#ruleKind').onchange=e=>{$('#bound').hidden=!['min','max'].includes(e.target.value);$('#bound').required=!$('#bound').hidden}
+ $('#addRule').onsubmit=e=>{e.preventDefault();apply([...rules,{column:$('#ruleCol').value,kind:$('#ruleKind').value,arg:$('#bound').hidden?'':$('#bound').value}])}
+ document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{rules.splice(+b.dataset.rm,1);validateRules()})
+ $('#saveRules').onclick=()=>save('json',JSON.stringify(rules,null,2),'datacheck-rules')
+ $('#loadRules').onchange=async e=>{
+  const el=e.target,f=el.files[0];if(!f)return
+  try{if(f.size>100000)throw Error();const a=JSON.parse(await f.text());if(el.isConnected)apply(a)}catch{if(el.isConnected)err()}
+ }
+ $('#violations').onclick=()=>save('csv',exportCSV({headers:['record','column','rule','limit','value'],rows:bad}),'datacheck-violations')
+}
+
 function render(){
  document.documentElement.lang=vi?'vi':'en';$('#lang').textContent=vi?'EN':'VI'
  $('#intro').innerHTML=`<div class="row"><div><div class="label">${t('DATA QUALITY','CHẤT LƯỢNG DỮ LIỆU')}</div><h1>${t('Dataset overview','Tổng quan dữ liệu')}</h1>
@@ -174,7 +233,7 @@ function render(){
  <div class="actions"><button id="demo">${t('Load sample','Mở mẫu')}</button><button id="choose" class="primary">${t('Open file','Mở tệp')}</button></div></div>
  <div class="row drop"><div><b>${esc(name())}</b><p>${report.total} ${t('rows','dòng')} · ${report.columns.length} ${t('columns','cột')} ${data!==source?t('· Modified','· Đã sửa'):''}</p></div><p>${t('Drop a file here','Thả tệp vào đây')} · CSV / TSV / XLSX / JSON · 5 MB</p></div>`
  $('#app').innerHTML=metrics(report)+`<p>${formula()}</p>
- <div class="row"><div class="tabs">${(vi?['Phân tích','Xem dòng','Làm sạch']:['Overview','Rows','Clean']).map((s,i)=>`<button data-tab="${i}" class="${i===tab?'active':''}">${s}</button>`).join('')}</div>
+ <div class="row"><div class="tabs">${(vi?['Phân tích','Xem dòng','Làm sạch','Quy tắc']:['Overview','Rows','Clean','Rules']).map((s,i)=>`<button data-tab="${i}" class="${i===tab?'active':''}">${s}</button>`).join('')}</div>
  <div class="actions"><button id="csv">CSV</button><button id="json">JSON</button><button id="issues" title="${t('Current data, records numbered from 1 without headers','Bản hiện tại, đánh số từ 1 bỏ qua tiêu đề')}">${t('Issues CSV','CSV lỗi')}</button><button id="pdf">${t('Print / PDF','In / PDF')}</button></div></div>
  <div id="content"></div>
  <footer><details><summary>${t('Methods and limits','Phương pháp và giới hạn')}</summary><p class="space">${t('First worksheet only. Flat JSON arrays. Values are exported as text. CSV protects formula-like strings with an apostrophe. Duplicates ignore surrounding spaces. Numeric outliers use 1.5 × IQR for at least four observations. The score is a heuristic, not proof of correctness. To export PDF select Save as PDF in the print dialog.', 'Chỉ đọc trang Excel đầu tiên và JSON dạng mảng đối tượng phẳng. Xuất giá trị dạng văn bản. CSV thêm dấu nháy đơn trước chuỗi giống công thức. So trùng sau khi bỏ khoảng trắng hai đầu. Ngoại lệ số theo 1,5 × IQR với ít nhất 4 giá trị. Điểm chỉ mang tính tham khảo. Chọn Lưu dưới dạng PDF trong hộp thoại in.')}</p></details></footer>
@@ -191,7 +250,7 @@ function render(){
  $('#issues').disabled=!(report.missing+report.duplicates+report.outliers)
  $('#issues').onclick=()=>save('csv',issueReport(),'datacheck-issues')
  $('#pdf').onclick=()=>window.print()
- ;[overview,records,clean][tab]()
+ ;[overview,records,clean,validateRules][tab]()
 }
 $('#lang').onclick=()=>{vi=!vi;render()}
 $('#upload').onchange=e=>{loadFile(e.target.files[0]);e.target.value=''}

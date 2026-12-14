@@ -76,6 +76,31 @@ function ledger(){
  }
  $('#empty').hidden=!!summary.items.length
 }
+function annualView(){
+ const year=month.slice(0,4)
+ const y=ShiftPay.annual(current(),year,defaults())
+ $('#yearLabel').textContent=t('Annual review','Đối soát năm')+' · '+year
+ $('#yearInfo').textContent=t('Months with payment data','Tháng có số tiền thực nhận')+' · '+y.recorded+' / '+y.months.length
+ const stats=[[t('Worked','Thực làm'),duration(y.minutes)],[t('Overtime','Tăng ca'),duration(y.extra)],[t('Estimated','Dự kiến'),money(y.expected)],[t('Received','Đã nhận'),money(y.paid)],[t('Gap on recorded months','Chênh lệch tháng có thực nhận'),money(y.gap)]]
+ $('#yearTotals').replaceChildren(...stats.map(([k,v])=>{const line=el('div','');line.className='line';line.append(el('span',k),el('b',v));return line}))
+ const max=Math.max(1,...y.months.map(m=>m.minutes))
+ $('#yearRows').replaceChildren(...y.months.map(m=>{
+  const b=el('button','');b.type='button';b.className='monthCard'
+  b.append(el('strong',m.key+' · '+duration(m.minutes)))
+  const bar=el('progress','');bar.max=max;bar.value=m.minutes;bar.setAttribute('aria-label',duration(m.minutes));b.append(bar)
+  b.append(el('span',t('Estimate','Dự kiến')+' · '+money(m.expected)))
+  b.append(el('span',m.paid==null?t('Payment not entered','Chưa nhập thực nhận'):t('Gap','Chênh lệch')+' · '+money(m.gap)))
+  b.onclick=()=>{month=m.key;draw();$('#period').scrollIntoView({block:'center'})}
+  return b
+ }))
+ $('#yearExport').disabled=!y.months.length
+ $('#yearExport').onclick=()=>{
+  const headers=t(['Month','Days','Net minutes','OT minutes','Estimate VND','Paid VND','Gap VND','Credited hours','Minutes short'],['Tháng','Ngày làm','Phút làm','Phút tăng ca','Dự kiến','Đã nhận','Chênh lệch','Giờ ghi nhận','Phút thiếu'])
+  const blob=workbook({[t('Year','Năm')]:[['ShiftPay',year,sample?t('Sample','Mẫu'):''],[t('Total minutes','Tổng phút'),y.minutes],[t('OT minutes','Phút tăng ca'),y.extra],[t('Estimated VND','Dự kiến'),y.expected],[t('Payments entered','Số tháng có thực nhận'),y.recorded],[t('Paid VND','Thực nhận'),y.paid],[t('Gap on recorded months','Chênh lệch tháng có thực nhận'),y.gap]],
+   [t('Months','Các tháng')]:[headers,...y.months.map(m=>[m.key,m.days,m.minutes,m.extra,m.expected,m.paid,m.gap,m.credited,m.timeGap])]})
+  const a=el('a','');a.href=URL.createObjectURL(blob);a.download='ShiftPay-'+year+(sample?'-sample':'')+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ }
+}
 function draw(){
  config=current().months[month]||defaults()
  summary=ShiftPay.report(current().rows,month,config)
@@ -108,7 +133,7 @@ function draw(){
  if(s.payGap!==null)gap.append(el('b',s.payGap===0?t('Pay matches','Khớp tiền công'):(s.payGap>0?t('Below estimate','Thấp hơn dự kiến'):t('Above estimate','Cao hơn dự kiến'))+' · '+money(Math.abs(s.payGap))))
  if(s.timeGap!==null)gap.append(el('div',s.timeGap===0?t('Hours match','Khớp giờ công'):(s.timeGap>0?t('Hours missing','Giờ ghi thiếu'):t('Extra hours credited','Giờ ghi dư'))+' · '+duration(s.timeGap)))
  if(!gap.childNodes.length)gap.textContent=t('Enter pay or credited hours to compare.','Nhập lương hoặc giờ đã ghi nhận để đối soát.')
- calendar();ledger()
+ calendar();ledger();annualView()
 }
 function openShift(date,item){
  editing=item?.id??null

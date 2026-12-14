@@ -17,3 +17,15 @@ assert.equal(report([morning],'2026-12',{...settings,paid:null}).payGap,null)
 assert.equal(report([morning],'2026-12',{...settings,paid:0}).payGap,100000)
 assert.equal(report([shift('06:00','22:00')],'2026-12',{...settings,factor:1,paid:300000,credited:12}).payGap,100000)
 console.log('12 ShiftPay checks passed')
+
+const annual=require('./engine').annual
+const ledger={rows:[night,shift('08:00','09:00',0,'2026-05-02'),shift('01:00','03:00',0,'2027-02-02')],months:{'2026-05':{...settings,paid:0}}}
+const year=annual(ledger,'2026',{...settings,paid:null,credited:null})
+assert.equal(year.months.length,2)
+assert.equal(year.minutes,510)
+assert.equal(year.recorded,1)
+assert.equal(year.gap,25000)
+assert.equal(year.paid,0)
+assert.equal(year.expected,212500)
+assert.equal(annual(ledger,'2027',{...settings,paid:null}).gap,null)
+console.log('Annual reconciliation checks passed')

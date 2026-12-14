@@ -84,6 +84,15 @@ with sync_playwright() as api:
             with page.expect_download() as event:
                 page.click('#csv')
             assert len(event.value.path().read_text('utf-8-sig').splitlines())==4
+            page.select_option('#numericField','Stock')
+            page.fill('#epsilon','2')
+            assert page.locator('tbody tr').count()==2
+            page.fill('#query','Price')
+            assert page.locator('tbody tr').count()==1
+            page.fill('#query','')
+            page.select_option('#second','Item')
+            assert page.locator('tbody tr').count()==2
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             if width==1440:
                 from zipfile import ZipFile
                 from io import BytesIO
@@ -109,6 +118,10 @@ with sync_playwright() as api:
                     page.click('#issues')
                 report=event.value.path().read_text('utf-8-sig')
                 assert all(k in report for k in ('duplicate','missing','outlier'))
+                page.click('[data-tab="3"]')
+                page.select_option('#ruleKind','unique')
+                page.click('#addRule button')
+                assert page.locator('#content tbody tr').count()==2
                 page.goto(url+'ticketlens/index.html')
                 assert 0<page.locator('#deadlines tbody tr').count()<=10
                 page.click('#openRisk')
@@ -116,6 +129,10 @@ with sync_playwright() as api:
                 page.select_option('#pool','same')
                 assert page.locator('#queue .estimate').count()==10
                 page.goto(url+'lab/index.html')
+                page.click('#blind')
+                assert page.locator('#peek').count()==0
+                page.click('details:has(#reviewLang) summary')
+                page.fill('[data-check="A"][data-field="source"]','Case text')
                 page.evaluate("""document.querySelectorAll('[data-side]').forEach(b=>{if(b.textContent==='5')b.click()})""")
                 page.fill('#reason','Both responses agree.')
                 page.fill('#rewrite','Example correction')
@@ -139,8 +156,15 @@ with sync_playwright() as api:
         assert '425000'==''.join(c for c in page.inner_text('#total') if c.isdigit())
         page.click('#lang')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        page.click('#yearLabel')
+        assert page.locator('.monthCard').count()==1
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         if width==1440:
             from zipfile import ZipFile
+            with page.expect_download() as yearly:
+                page.click('#yearExport')
+            with ZipFile(yearly.value.path()) as archive:
+                assert b'<v>125000</v>' in archive.read('xl/worksheets/sheet2.xml')
             with page.expect_download() as event:
                 page.click('#xlsx')
             with ZipFile(event.value.path()) as archive:

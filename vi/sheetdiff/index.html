@@ -2,7 +2,7 @@
 <html lang="vi" data-release="seo-1" data-seo-page="sheetdiff"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- SEO -->
 <title>SheetDiff | So sánh hai tệp Excel hoặc CSV theo mã – Kai Vo</title>
-<meta name="description" content="Đối chiếu hai bảng Excel hoặc CSV theo mã duy nhất, kể cả khi đổi thứ tự cột. Xem dòng thêm, dòng bị xóa, từng ô thay đổi và tải báo cáo CSV.">
+<meta name="description" content="Đối chiếu Excel và CSV theo một hoặc hai cột khóa. Đặt ngưỡng sai số, tìm thay đổi và xuất kết quả đã lọc.">
 <link rel="canonical" href="https://kaivo.info.vn/vi/sheetdiff/">
 <link rel="alternate" hreflang="en" href="https://kaivo.info.vn/sheetdiff/">
 <link rel="alternate" hreflang="vi" href="https://kaivo.info.vn/vi/sheetdiff/">
@@ -14,7 +14,7 @@
 <meta property="og:locale" content="vi_VN">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="SheetDiff | So sánh hai tệp Excel hoặc CSV theo mã – Kai Vo">
-<meta property="og:description" content="Đối chiếu hai bảng Excel hoặc CSV theo mã duy nhất, kể cả khi đổi thứ tự cột. Xem dòng thêm, dòng bị xóa, từng ô thay đổi và tải báo cáo CSV.">
+<meta property="og:description" content="Đối chiếu Excel và CSV theo một hoặc hai cột khóa. Đặt ngưỡng sai số, tìm thay đổi và xuất kết quả đã lọc.">
 <meta property="og:url" content="https://kaivo.info.vn/vi/sheetdiff/">
 <meta property="og:image" content="https://kaivo.info.vn/social/sheetdiff.png">
 <meta property="og:image:width" content="1200">
@@ -23,10 +23,10 @@
 <meta property="og:image:alt" content="SheetDiff | So sánh hai tệp Excel hoặc CSV theo mã – Kai Vo">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SheetDiff | So sánh hai tệp Excel hoặc CSV theo mã – Kai Vo">
-<meta name="twitter:description" content="Đối chiếu hai bảng Excel hoặc CSV theo mã duy nhất, kể cả khi đổi thứ tự cột. Xem dòng thêm, dòng bị xóa, từng ô thay đổi và tải báo cáo CSV.">
+<meta name="twitter:description" content="Đối chiếu Excel và CSV theo một hoặc hai cột khóa. Đặt ngưỡng sai số, tìm thay đổi và xuất kết quả đã lọc.">
 <meta name="twitter:image" content="https://kaivo.info.vn/social/sheetdiff.png">
 <meta name="twitter:image:alt" content="SheetDiff | So sánh hai tệp Excel hoặc CSV theo mã – Kai Vo">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://kaivo.info.vn/#site","name":"Kai Vo","url":"https://kaivo.info.vn/","inLanguage":["en","vi"],"author":{"@id":"https://kaivo.info.vn/#kai"}},{"@type":"Person","@id":"https://kaivo.info.vn/#kai","name":"Võ Quốc Điền","alternateName":"Kai Vo","url":"https://kaivo.info.vn/","sameAs":["https://github.com/DeenV0","https://www.linkedin.com/in/kai-vo-1603uyd/"],"knowsAbout":["Python","IT support","Vietnamese AI evaluation","Data quality"]},{"@type":"WebPage","@id":"https://kaivo.info.vn/vi/sheetdiff/#page","name":"SheetDiff | So sánh hai tệp Excel hoặc CSV theo mã – Kai Vo","url":"https://kaivo.info.vn/vi/sheetdiff/","inLanguage":"vi","description":"Đối chiếu hai bảng Excel hoặc CSV theo mã duy nhất, kể cả khi đổi thứ tự cột. Xem dòng thêm, dòng bị xóa, từng ô thay đổi và tải báo cáo CSV.","image":"https://kaivo.info.vn/social/sheetdiff.png","isPartOf":{"@id":"https://kaivo.info.vn/#site"},"mainEntity":{"@type":"WebApplication","name":"SheetDiff","inLanguage":"vi","url":"https://kaivo.info.vn/vi/sheetdiff/","description":"Đối chiếu hai bảng Excel hoặc CSV theo mã duy nhất, kể cả khi đổi thứ tự cột. Xem dòng thêm, dòng bị xóa, từng ô thay đổi và tải báo cáo CSV.","image":"https://kaivo.info.vn/social/sheetdiff.png","operatingSystem":"Web browser","applicationCategory":"BusinessApplication","author":{"@id":"https://kaivo.info.vn/#kai"},"offers":{"@type":"Offer","price":0,"priceCurrency":"VND"}}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://kaivo.info.vn/#site","name":"Kai Vo","url":"https://kaivo.info.vn/","inLanguage":["en","vi"],"author":{"@id":"https://kaivo.info.vn/#kai"}},{"@type":"Person","@id":"https://kaivo.info.vn/#kai","name":"Võ Quốc Điền","alternateName":"Kai Vo","url":"https://kaivo.info.vn/","sameAs":["https://github.com/DeenV0","https://www.linkedin.com/in/kai-vo-1603uyd/"],"knowsAbout":["Python","IT support","Vietnamese AI evaluation","Data quality"]},{"@type":"WebPage","@id":"https://kaivo.info.vn/vi/sheetdiff/#page","name":"SheetDiff | So sánh hai tệp Excel hoặc CSV theo mã – Kai Vo","url":"https://kaivo.info.vn/vi/sheetdiff/","inLanguage":"vi","description":"Đối chiếu Excel và CSV theo một hoặc hai cột khóa. Đặt ngưỡng sai số, tìm thay đổi và xuất kết quả đã lọc.","image":"https://kaivo.info.vn/social/sheetdiff.png","isPartOf":{"@id":"https://kaivo.info.vn/#site"},"mainEntity":{"@type":"WebApplication","name":"SheetDiff","inLanguage":"vi","url":"https://kaivo.info.vn/vi/sheetdiff/","description":"Đối chiếu Excel và CSV theo một hoặc hai cột khóa. Đặt ngưỡng sai số, tìm thay đổi và xuất kết quả đã lọc.","image":"https://kaivo.info.vn/social/sheetdiff.png","operatingSystem":"Web browser","applicationCategory":"BusinessApplication","author":{"@id":"https://kaivo.info.vn/#kai"},"offers":{"@type":"Offer","price":0,"priceCurrency":"VND"}}}]}</script>
 <!-- END SEO -->
 
 
@@ -59,11 +59,15 @@
 <label><b data-vi="01  /  Bản cũ" data-en="01  /  Before">01  /  Bản cũ</b><input type="file" accept=".csv,.tsv,.xlsx"><small></small></label>
 <label><b data-vi="02  /  Bản mới" data-en="02  /  After">02  /  Bản mới</b><input type="file" accept=".csv,.tsv,.xlsx"><small></small></label>
 </div>
-<div class="row"><label><b data-vi="Cột mã" data-en="Match by">Cột mã</b> <select id="key"></select></label><label><input id="trim" type="checkbox" checked> <span data-vi="Bỏ khoảng trắng hai đầu" data-en="Trim outer spaces">Bỏ khoảng trắng hai đầu</span></label></div>
+<div class="row"><label><b data-vi="Cột mã" data-en="Match by">Cột mã</b> <select id="key"></select></label>
+<label><span data-vi="Khóa thứ hai" data-en="Second key">Khóa thứ hai</span> <select id="second"></select></label><label><input id="trim" type="checkbox" checked> <span data-vi="Bỏ khoảng trắng hai đầu" data-en="Trim outer spaces">Bỏ khoảng trắng hai đầu</span></label></div><div class="row" style="margin-top:14px"><label><span data-vi="Cột số có sai số" data-en="Numeric field">Cột số có sai số</span> <select id="numericField"></select></label>
+<label><span data-vi="Sai số tuyệt đối tối đa" data-en="Absolute tolerance">Sai số tuyệt đối tối đa</span> <input id="epsilon" type="number" min="0" step="any" value="0" style="width:125px"></label></div>
+<small data-vi="Chỉ bỏ qua chênh lệch số trong cột đã chọn nếu không vượt ngưỡng. Các cột còn lại so theo văn bản." data-en="Only differences within tolerance in the selected numeric field are ignored. Other fields use text comparison.">Chỉ bỏ qua chênh lệch số trong cột đã chọn nếu không vượt ngưỡng. Các cột còn lại so theo văn bản.</small>
 <p role="alert" id="error"></p>
 <section id="result" hidden>
 <div id="stats" aria-live="polite"></div>
 <div class="panel">
+<div class="row"><label><span data-vi="Tìm trong thay đổi" data-en="Search changes">Tìm trong thay đổi</span> <input type="search" id="query"></label><small id="ignored"></small></div>
 <div class="row"><h2 data-vi="Chi tiết thay đổi" data-en="Change log">Chi tiết thay đổi</h2><select id="filter" aria-label="Filter / Lọc"><option value="" data-vi="Tất cả thay đổi" data-en="All changes">Tất cả thay đổi</option><option value="1" data-vi="Thêm" data-en="Added">Thêm</option><option value="2" data-vi="Xóa" data-en="Removed">Xóa</option><option value="3" data-vi="Sửa" data-en="Edited">Sửa</option></select><button id="csv" data-vi="Tải CSV đã lọc" data-en="Export filtered CSV">Tải CSV đã lọc</button></div>
 <p data-vi="Thống kê theo dòng. Nhật ký liệt kê từng ô thay đổi, dòng thêm hoặc xóa hiển thị theo mã." data-en="Totals count records. The log lists each edited cell and the keys of added or removed records.">Thống kê theo dòng. Nhật ký liệt kê từng ô thay đổi, dòng thêm hoặc xóa hiển thị theo mã.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Scrollable table / Bảng có thể cuộn"><table><thead></thead><tbody></tbody></table></div>
@@ -73,5 +77,5 @@
 </main>
 <script src="/datacheck/engine.js"></script><script src="/datacheck/excel.js"></script>
 <script src="/sheetdiff/app.js"></script><!-- RELATED --><div class="privacy-link" style="margin:22px auto;padding:16px 4%;max-width:820px;text-align:center;font:15px/1.55 system-ui">
-<p id="purpose" style="margin:0 auto 12px;color:inherit">Đối chiếu hai bảng Excel hoặc CSV theo mã duy nhất, kể cả khi đổi thứ tự cột. Xem dòng thêm, dòng bị xóa, từng ô thay đổi và tải báo cáo CSV.</p>
+<p id="purpose" style="margin:0 auto 12px;color:inherit">Đối chiếu Excel và CSV theo một hoặc hai cột khóa. Đặt ngưỡng sai số, tìm thay đổi và xuất kết quả đã lọc.</p>
 <div style="display:flex;justify-content:center;gap:0 20px;flex-wrap:wrap"><a data-tool="datacheck" href="/vi/datacheck/">DataCheck</a><a data-tool="shiftpay" href="/shiftpay/">ShiftPay</a><a data-tool="privacy" href="/privacy/?app=prefs">Privacy · Sao lưu</a></div></div><!-- END RELATED --></body></html>

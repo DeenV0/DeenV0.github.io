@@ -48,28 +48,34 @@ const panel=(title,body)=>`<section class="panel"><h2>${title}</h2>${body}</sect
 function review(){
  const c=record(),r=state.reviews[c.id]??=empty(),idx=all().indexOf(c)
  const update=()=>{r.updated=new Date().toISOString();store()}
- const form=labels().slice(0,7).map((l,i)=>`<div class="line"><span>${l} <em>${weights[i]}%</em></span>${sides.map(s=>`<div class="${s.toLowerCase()}">${[1,2,3,4,5].map(x=>`<button aria-label="${s} ${l} ${x}" aria-pressed="${r.scores[s][i]===x}" data-side="${s}" data-index="${i}">${x}</button>`).join('')}</div>`).join('')}</div>`).join('')
+ const blind=r.blind&&!r.done
+ const order=blind?[...r.blind]:sides
+ const name=s=>blind?['X','Y'][order.indexOf(s)]:s
+ const color=s=>order.indexOf(s)?'b':'a'
+ const form=labels().slice(0,7).map((l,i)=>`<div class="line"><span>${l} <em>${weights[i]}%</em></span>${order.map(s=>`<div class="${color(s)}">${[1,2,3,4,5].map(x=>`<button aria-label="${name(s)} ${l} ${x}" aria-pressed="${r.scores[s][i]===x}" data-side="${s}" data-index="${i}">${x}</button>`).join('')}</div>`).join('')}</div>`).join('')
  const progress=()=>[...r.scores.A,...r.scores.B].filter(Boolean).length+' / 14'
  const reference=()=>c.key?`<p>${t('Practice key','Tham chiếu mô phỏng')} · <b>${result(c.key)}</b></p>${escapeHTML(vi?c.vi:c.en)}`:''
  const markup=`<div class="row"><div><div class="tag">ITBENCH-VI · ${count()} / ${bank.length}</div><h1>${t('Compare responses','So sánh phản hồi')}</h1></div>
  <div class="tabs"><select id="case" aria-label="${t('Exercise','Bài tập')}">${all().map(x=>`<option value="${x.id}" ${x===c?'selected':''}>${x.id} · ${x.category}</option>`).join('')}</select>
  <button id="next">${t('Next','Tiếp theo')}</button></div></div>
  <section class="panel"><div class="row"><b class="tag">${t('PROMPT','YÊU CẦU')} · ${c.id}</b><span class="muted">${c.key?t('Synthetic practice','Bài mô phỏng'):t('Your input','Dữ liệu cá nhân')}</span></div><div class="prompt">${escapeHTML(c.prompt)}</div></section>
- <div class="dual">${sides.map(s=>`<section class="card ${s.toLowerCase()}"><b>${t('Response','Phản hồi')} ${s}</b><div>${escapeHTML(c[s])}</div></section>`).join('')}</div>`
+ <div class="tabs space">${r.done?(r.blind?'X → '+r.blind[0]+' · Y → '+r.blind[1]:''):blind?t('Blind review · mapping revealed on save','Chấm ẩn · mở nhãn sau khi lưu'):'<button id="blind">'+t('Shuffle and hide labels','Trộn và ẩn nhãn')+'</button>'}</div>
+ <div class="dual">${order.map(s=>`<section class="card ${color(s)}"><b>${t('Response','Phản hồi')} ${name(s)}</b><div>${escapeHTML(c[s])}</div></section>`).join('')}</div>`
  $('#view').innerHTML=markup+(r.done?`
  <section class="panel result"><div class="row"><strong>${t('Verdict','Kết luận')} · ${result(r.preference)}</strong><b>A · ${evaluate(r).A}/100 &nbsp; B · ${evaluate(r).B}/100</b></div>
  <p>${t('Your reasoning','Nhận xét của bạn')}</p><pre>${escapeHTML(r.rationale)}</pre>
  ${r.correction?'<p>'+t('Rewrite','Bản sửa')+'</p><pre>'+escapeHTML(r.correction)+'</pre>':''}
- ${reference()}<div class="tabs space"><button id="edit">${t('Edit review','Sửa bài')}</button><button id="textReport">${t('Review TXT','Báo cáo TXT')}</button><button id="export">JSON</button><button class="primary" id="another">${t('Next unfinished','Bài chưa chấm')}</button></div></section>`:`
+ ${checks(r,order,name)}${reference()}<div class="tabs space"><button id="edit">${t('Edit review','Sửa bài')}</button><button id="textReport">${t('Review TXT','Báo cáo TXT')}</button><button id="export">JSON</button><button class="primary" id="another">${t('Next unfinished','Bài chưa chấm')}</button></div></section>`:`
  <section class="panel"><div class="row"><h2>${t('Scorecard','Bảng chấm')}</h2><span id="progress" class="badge">${progress()}</span></div>
  <details class="space"><summary>${t('Scoring guide','Hướng dẫn chấm')}</summary><p>${t('1 incorrect · 2 major issues · 3 partial · 4 minor issues · 5 meets the criterion. Multiply each rating by its weight and divide the sum by 5. A gap below 3 is a tie. A critical flag disqualifies the response. Flag both for neither.', '1 sai · 2 lỗi lớn · 3 đạt một phần · 4 lỗi nhỏ · 5 đáp ứng đầy đủ. Nhân điểm từng mục với trọng số rồi chia tổng cho 5. Chênh dưới 3 điểm là hòa. Loại phản hồi có lỗi nghiêm trọng. Đánh dấu cả hai nếu cả hai đều sai nghiêm trọng.')}</p></details>
- <div class="line heading"><span></span><div class="a"><b>A</b></div><div class="b"><b>B</b></div></div>${form}
- <div class="dual">${sides.map(s=>`<div class="space"><b>${t('Issues','Lỗi')} · ${s}</b><div class="checks">${tags.map((k,i)=>`<label><input type="checkbox" data-err="${k}" data-s="${s}" ${r.errors[s].includes(k)?'checked':''}>${labels()[i]}</label>`).join('')}</div><label class="error"><input type="checkbox" data-flag="${s}" ${r.critical[s]?'checked':''}>${t('Critical error','Lỗi nghiêm trọng')}</label></div>`).join('')}</div>
+ <div class="line heading"><span></span><div class="a"><b>${name(order[0])}</b></div><div class="b"><b>${name(order[1])}</b></div></div>${form}
+ <div class="dual">${order.map(s=>`<div class="space"><b>${t('Issues','Lỗi')} · ${name(s)}</b><div class="checks">${tags.map((k,i)=>`<label><input type="checkbox" data-err="${k}" data-s="${s}" ${r.errors[s].includes(k)?'checked':''}>${labels()[i]}</label>`).join('')}</div><label class="error"><input type="checkbox" data-flag="${s}" ${r.critical[s]?'checked':''}>${t('Critical error','Lỗi nghiêm trọng')}</label></div>`).join('')}</div>
+ ${checks(r,order,name)}
  <label>${t('Explain your decision','Giải thích lựa chọn')} *<textarea id="reason" maxlength="4000">${escapeHTML(r.rationale)}</textarea></label>
  <label>${t('Improved response (optional)','Phản hồi đã sửa (tùy chọn)')}<textarea id="rewrite" maxlength="4000">${escapeHTML(r.correction)}</textarea></label>
  <p role="alert" class="error" id="error"></p>
- <div class="tabs"><button class="primary" id="submit">${t('Save review','Lưu đánh giá')}</button>${c.key?'<button id="peek">'+t('Show practice key','Xem tham chiếu')+'</button>':''}</div>
- <div id="answer">${preview?reference():''}</div></section>`)+
+ <div class="tabs"><button class="primary" id="submit">${t('Save review','Lưu đánh giá')}</button>${c.key&&!blind?'<button id="peek">'+t('Show practice key','Xem tham chiếu')+'</button>':''}</div>
+ <div id="answer">${preview&&!blind?reference():''}</div></section>`)+
  `<div class="row space"><button id="reset">${t('Clear review','Xóa lượt chấm')}</button>${!c.key?'<button id="remove">'+t('Delete pair','Xóa cặp')+'</button>':''}</div>`
  $('#case').onchange=e=>go(0,e.target.value)
  $('#next').onclick=()=>go(0,all()[(idx+1)%all().length].id)
@@ -94,7 +100,15 @@ function review(){
  })
  $('#reason').oninput=e=>{r.rationale=e.target.value;update()}
  $('#rewrite').oninput=e=>{r.correction=e.target.value;update()}
- if(c.key)$('#peek').onclick=()=>{preview=true;$('#answer').innerHTML=reference();$('#answer').scrollIntoView({block:'nearest'})}
+ if($('#blind'))$('#blind').onclick=()=>{r.blind=Math.random()<.5?'AB':'BA';preview=false;update();draw()}
+ $('#reviewLang').onchange=e=>{r.language=e.target.value;update()}
+ for(const el of document.querySelectorAll('[data-check]'))el.oninput=()=>{
+  r.evidence??={}
+  const side=el.dataset.check
+  r.evidence[side]??={claim:'',source:'',finding:'unchecked'}
+  r.evidence[side][el.dataset.field]=el.value;update()
+ }
+ if($('#peek'))$('#peek').onclick=()=>{preview=true;$('#answer').innerHTML=reference();$('#answer').scrollIntoView({block:'nearest'})}
  $('#submit').onclick=()=>{
   const fail=msg=>$('#error').textContent=msg
   if(sides.some(s=>r.scores[s].includes(0)))return fail(t('Rate all 14 fields.','Chấm đủ 14 ô.'))
@@ -149,6 +163,34 @@ function pack(c){
  const {A:answerA,B:answerB,...meta}=c
  return {...meta,answers:{A:answerA,B:answerB},review,...evaluate(review),updated:review.updated,rubric_version:'1.0'}
 }
+function checks(r,order,name){
+ const options=[['unchecked',t('Unchecked','Chưa kiểm tra')],['supported',t('Supported','Có căn cứ')],['unsupported',t('Unsupported','Thiếu căn cứ')],['contradicted',t('Contradicted','Mâu thuẫn')],['fabricated',t('Fabricated source','Nguồn bịa đặt')]]
+ const select=(opts,val)=>opts.map(([k,v])=>`<option value="${k}" ${k===val?'selected':''}>${v}</option>`).join('')
+ const disabled=r.done?'disabled':''
+ return `<details class="space"><summary>${t('Fact check & language','Kiểm chứng và ngôn ngữ')}</summary>
+ <label>${t('Response language','Ngôn ngữ phản hồi')} <select id="reviewLang" ${disabled}>${select([['vi','Tiếng Việt'],['en','English'],['mixed',t('Mixed','Đa ngôn ngữ')],['other',t('Other','Khác')]],r.language||'vi')}</select></label>
+ <div class="dual">${order.map(side=>{
+  const e=r.evidence?.[side]||{}
+  return `<div><b>${name(side)}</b>${['claim','source'].map((field,i)=>`<label>${i?t('Source or excerpt','Nguồn hoặc trích đoạn'):t('Claim','Nhận định')}<textarea ${disabled} maxlength="800" data-check="${side}" data-field="${field}">${escapeHTML(e[field]||'')}</textarea></label>`).join('')}
+  <label>${t('Your finding','Kết quả kiểm tra')} <select ${disabled} data-check="${side}" data-field="finding">${select(options,e.finding)}</select></label></div>`
+ }).join('')}</div></details>`
+}
+function agreement(rows,other){
+ const pairs=[],map=new Map()
+ for(const x of other){
+  if(!x||typeof x.id!=='string'||map.has(x.id)||!['A','B','tie','neither'].includes(x.preference))throw Error()
+  map.set(x.id,x)
+ }
+ for(const x of rows){
+  const y=map.get(x.id)
+  if(y&&x.prompt===y.prompt&&x.answers.A===y.answers?.A&&x.answers.B===y.answers?.B&&x.rubric_version===y.rubric_version)pairs.push([x.preference,y.preference])
+ }
+ const n=pairs.length
+ if(!n)return '— (0)'
+ const same=pairs.filter(([a,b])=>a===b).length
+ const chance=['A','B','tie','neither'].reduce((v,k)=>v+pairs.filter(x=>x[0]===k).length*pairs.filter(x=>x[1]===k).length,0)/(n*n)
+ return same+'/'+n+' · '+(100*same/n).toFixed(1)+'% · Cohen κ '+(chance===1?'—':((same/n-chance)/(1-chance)).toFixed(3))
+}
 function analytics(){
  const cases=finished().sort((a,b)=>state.reviews[b.id].updated.localeCompare(state.reviews[a.id].updated))
  const rows=cases.map(pack),practice=rows.filter(x=>x.key),matched=practice.filter(x=>x.key===x.preference).length
@@ -161,6 +203,19 @@ function analytics(){
  }).join(''))}
  <div class="row space"><h2>${t('Review history','Lịch sử')}</h2><div class="tabs"><button id="json">Export JSON</button><button id="csv">CSV</button></div></div>
  ${rows.length?'':'<p>'+t('Complete a review to enable export.','Hoàn tất một lượt chấm để xuất dữ liệu.')+'</p>'}<div class="list"></div>`
+ const findings=rows.flatMap(x=>Object.values(x.review.evidence||{})).map(e=>e.finding)
+ $('.list').insertAdjacentHTML('beforebegin',panel(t('Evidence & agreement','Kiểm chứng và đồng thuận'),`
+ <p>${t('Checked claims','Nhận định đã kiểm tra')} · ${findings.filter(k=>k!=='unchecked').length} · ${t('Unsupported, contradicted or fabricated','Thiếu căn cứ, mâu thuẫn hoặc nguồn bịa')} · ${findings.filter(k=>['unsupported','contradicted','fabricated'].includes(k)).length}</p>
+ <button id="jsonl" ${rows.length?'':'disabled'}>JSONL</button>
+ <label>${t('Compare another reviewer’s JSONL on identical pairs','So sánh tệp JSONL của người chấm khác trên cùng cặp')}<input type="file" id="compare" accept=".jsonl"></label><p role="status" id="agreement"></p>`))
+ $('#jsonl').onclick=()=>download('evallab.jsonl',rows.map(x=>JSON.stringify(x)).join('\n')+'\n')
+ $('#compare').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return
+  try{
+   if(f.size>10000000)throw Error()
+   $('#agreement').textContent=agreement(rows,(await f.text()).trim().split(/\r?\n/).map(line=>JSON.parse(line)))
+  }catch{$('#agreement').textContent=t('Check JSONL format, duplicate IDs and 10 MB limit.','Kiểm tra JSONL, mã trùng và giới hạn 10 MB.')}
+ }
  list(cases)
  $('#csv').disabled=$('#json').disabled=!rows.length
  $('#json').onclick=()=>download('evallab.json',JSON.stringify(rows,null,2))

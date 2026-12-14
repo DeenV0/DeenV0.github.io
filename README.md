@@ -78,3 +78,10 @@ Homepage styles live in index.html to avoid a separate blocking request. The sma
 Edit the original seven pages and the bilingual metadata in `seo.py`. Edit `locale-source.js` for language switching. Run `python seo.py` to regenerate alternate routes, `locale.js` and [sitemap.xml](https://kaivo.info.vn/sitemap.xml). Run `python seo_check.py` before committing. The integration suite checks all 15 URLs in Chromium, including language switches and social image responses.
 
 The English home and four English tools have Vietnamese versions under `/vi/`. ShiftPay and Privacy use Vietnamese by default and have English versions under `/en/`. Existing language query links remain supported. Each translation has a self-referencing canonical and reciprocal language links.
+
+## Portfolio tools · version 3
+
+- EvalLab supports blinded labels, human evidence notes, JSONL and unweighted Cohen’s kappa. Use matching ordered pairs and independent reviews.
+- DataCheck saves required, unique, date and numeric checks as reusable JSON. Export violations separately from general profiling issues.
+- SheetDiff accepts a second matching key. For repeated SKUs, combine SKU with location. Each pair must be nonblank and unique. An optional absolute tolerance applies only to the selected numeric field. Search narrows both the log and its CSV export.
+- ShiftPay aggregates recorded months for the selected year using each month’s own rate and overtime settings. Missing payments stay blank. Only months with payment data contribute to the signed gap. Overnight shifts use the start date. The annual workbook includes a summary and monthly breakdown.

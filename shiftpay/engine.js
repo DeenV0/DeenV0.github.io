@@ -32,6 +32,19 @@ const ShiftPay = (()=>{
    payGap:paid==null?null:expected-paid,
    timeGap:credited==null?null:minutes-Math.round(credited*60)}
  }
- return {validate,report}
+ function annual(book,year,defaults){
+  const months=[]
+  for(let i=1;i<=12;i++){
+   const key=year+'-'+String(i).padStart(2,'0')
+   const config=book.months[key]||defaults
+   const s=report(book.rows,key,config)
+   if(s.items.length||config.paid!=null||config.credited!=null)
+    months.push({key,minutes:s.minutes,extra:s.extra,days:s.days.size,expected:s.expected,paid:config.paid,credited:config.credited,gap:s.payGap,timeGap:s.timeGap})
+  }
+  const sum=k=>months.reduce((n,m)=>n+(m[k]??0),0)
+  const recorded=months.filter(m=>m.paid!=null).length
+  return {months,recorded,minutes:sum('minutes'),extra:sum('extra'),expected:sum('expected'),paid:recorded?sum('paid'):null,gap:recorded?sum('gap'):null}
+ }
+ return {validate,report,annual}
 })()
 if(typeof module!=='undefined')module.exports=ShiftPay
