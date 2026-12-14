@@ -6,6 +6,7 @@ A bilingual portfolio for IT support, Python and Vietnamese AI evaluation. It in
 
 | Try it | What to explore | Source |
 | --- | --- | --- |
+| [ExamLab](https://kaivo.info.vn/exam/) | Practice with a question bank or an original document and a separate answer key | [Source](exam/) |
 | [EvalLab](https://kaivo.info.vn/lab/) | Compare Vietnamese responses using a weighted rubric | [DeenV0/evallab](https://github.com/DeenV0/evallab) |
 | [DataCheck](https://kaivo.info.vn/datacheck/) | Inspect missing values and duplicates before cleaning a file | [DeenV0/datacheck](https://github.com/DeenV0/datacheck) |
 | [TicketLens](https://kaivo.info.vn/ticketlens/) | Inspect service-level targets and try a simulated triage model | [DeenV0/ticketlens](https://github.com/DeenV0/ticketlens) |

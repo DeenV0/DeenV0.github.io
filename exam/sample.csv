@@ -1,0 +1,13 @@
+ID,Chủ đề,Câu hỏi,A,B,C,D,Khóa,Giải thích
+1,Dữ liệu,Trung vị của dãy 2 – 5 – 8 – 10 – 12 là bao nhiêu?,5,8,10,12,B,Giá trị đứng giữa dãy đã sắp xếp là 8.
+2,Suy luận,Trang có 12 lượt xem. Có thể khẳng định có 12 người xem khác nhau không?,Có,Không,,,B,Một người có thể xem nhiều lần.
+3,Tiếng Anh,Từ nào có nghĩa là tùy chọn?,Required,Hidden,Optional,Missing,C,Optional diễn đạt một lựa chọn không bắt buộc.
+4,Dữ liệu,Có 36 mẫu và loại 4 mẫu hỏng. Còn bao nhiêu mẫu?,,,,,32,36 − 4 = 32.
+5,Suy luận,Cứ sau 15 phút ghi một giá trị. Từ 8 giờ tới 9 giờ có mấy lần ghi nếu tính cả hai mốc?,3,4,5,6,C,Có 4 khoảng và 5 mốc thời gian.
+6,Tiếng Anh,Chọn bản dịch sát nhất của Save as draft.,Lưu bản nháp,Xóa bản nháp,Nộp bài,In tài liệu,A,Draft là bản nháp.
+7,Dữ liệu,Đâu là số nhỏ nhất?,0.8,0.08,0.18,0.88,B,So các số ở cùng độ chính xác hai chữ số thập phân.
+8,Suy luận,Tất cả bản đã duyệt đều có mã. Bản X có mã. X chắc chắn đã duyệt?,Có,Chưa đủ dữ kiện,,,B,Mệnh đề ban đầu chỉ nêu một chiều.
+9,Tiếng Anh,Choose the opposite of increase.,Improve,Include,Decrease,Repeat,C,Decrease nghĩa là giảm.
+10,Dữ liệu,25% của 240 là bao nhiêu?,40,50,60,70,C,Chia 240 cho 4.
+11,Suy luận,Hôm qua là thứ Hai. Ngày mai là thứ mấy?,Thứ Ba,Thứ Năm,Thứ Sáu,Thứ Tư,D,Hôm nay là thứ Ba.
+12,Tiếng Anh,Which word means a copy kept for recovery?,Backup,Folder,Filter,Preview,A,Backup là bản sao dự phòng.

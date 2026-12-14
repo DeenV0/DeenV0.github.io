@@ -22,7 +22,7 @@ def static_check():
  titles=set()
  for p,expected in generate():assert p.read_text()==expected,p
  locs=[el.text for el in ET.parse('sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
- assert sorted(locs)==sorted([url(k,l) for k in DATA for l in ('en','vi')]+[BASE+'/case-studies/',BASE+'/data/',BASE+'/data/v2/',BASE+'/data/review/'])
+ assert sorted(locs)==sorted([url(k,l) for k in DATA for l in ('en','vi')]+[BASE+'/case-studies/',BASE+'/data/',BASE+'/data/v2/',BASE+'/data/review/',BASE+'/exam/'])
  assert BASE+'/sitemap.xml' in Path('robots.txt').read_text()
  for k in DATA:
   raw=Path('social/'+k+'.png').read_bytes()

@@ -1,0 +1,279 @@
+import {norm,parse,header,pasted,keys,assemble,grade} from './core.mjs'
+import {workbook,fromCSV} from './files.mjs'
+import * as pages from './viewer.mjs'
+import * as cloud from './cloud.mjs'
+const $=s=>document.querySelector(s), app=$('#app'), dlg=$('#dialog')
+const e=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+const unique=a=>[...new Set(a)]
+const opts=a=>a.map(x=>`<option value="${e(x)}">${e(x)}</option>`).join('')
+const error=x=>{const t=dlg.open?$('#modal .error'):$('#error');if(t){t.textContent=x.message||x;t.scrollIntoView({block:'nearest'})}}
+const alertBox='<p class="error" role="alert" id="error"></p>'
+function popup(html){$('#modal').innerHTML=html+'<div class="error" role="alert"></div>';if(!dlg.open)dlg.showModal()}
+$('#close').onclick=()=>dlg.close()
+function confirmBox(title,msg,cb){
+ popup(`<h2>${title}</h2><p>${msg}</p><div class="actions"><button id="cancel">Quay lại</button><button class="primary" id="yes">${title}</button></div>`)
+ $('#cancel').onclick=()=>dlg.close()
+ $('#yes').onclick=()=>{dlg.close();cb()}
+}
+let bank,name='',s=null,pos=0,interval,loading=false,filter='all'
+const running=()=>s&&!s.finished
+window.addEventListener('beforeunload',ev=>{if(running()){ev.preventDefault();ev.returnValue=true}})
+$('#brand').onclick=()=>{if(!loading)running()?confirmBox('Rời bài làm','Bài chưa nộp có thể mất. Chỉ bài đã đồng bộ mới có thể mở lại.',home):home()}
+$('#privacy').onclick=()=>popup('<h2>Dữ liệu của bạn</h2><p>Ở chế độ khách, tệp và bài làm được xử lý trong bộ nhớ của trang. Không tải lại hoặc đóng tab khi đang làm. Bạn có thể tải kết quả sau khi nộp.</p><p>Khi bật đồng bộ, đề chữ đã chọn, đáp án và bài làm được lưu trong tài khoản. Ảnh và PDF chỉ dùng trong phiên. Điểm phục vụ tự luyện. Không tải lên tài liệu bạn không có quyền sử dụng.</p>')
+function top(){window.scrollTo(0,0)}
+function home(){
+ clearInterval(interval);s=null;pos=0;bank=null;pages.reset();cloud.detach()
+ const paths=['M4 3h16v18H4zM4 9h16M4 15h16M10 9v12','M5 3h10l4 4v14H5zM14 3v5h5M8 13h8M8 17h5','M4 5h16M12 5v15M8 20h8']
+ app.innerHTML=`<section class="hero"><div><span class="tag">Ôn thi trực tuyến</span><h1>Đề của bạn.<br>Nhịp học của bạn.</h1>
+ <p>Tạo bài luyện từ tài liệu có sẵn. Đặt giờ, làm bài và xem ngay kết quả theo đáp án của bạn.</p>
+ <div class="actions"><button class="primary" id="demo">Làm thử 12 câu →</button><a href="sample.csv" download>Tải mẫu CSV ↓</a></div></div><img src="cover.svg" alt=""></section>
+ <h2>Bạn có tài liệu dạng nào?</h2><div class="cols">
+ ${[['Ngân hàng câu hỏi','Chọn đề có sẵn hoặc trộn câu từ bảng tính.','Excel, CSV'],['Đề giấy hoặc PDF','Giữ nguyên hình vẽ, làm trên phiếu trả lời.','PDF, JPG, PNG'],['Văn bản','Dán câu hỏi và các lựa chọn từ tài liệu.','Dán nội dung, TXT']].map(([a,b,c],i)=>`<button class="card" id="mode${i}"><svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[i]}"/></svg><strong>${a}</strong><span>${b}</span><b>${c} →</b></button>`).join('')}</div>
+ <div class="note hint">Chế độ khách không lưu bài sau khi rời trang. Tệp của bạn được đọc trực tiếp trên trình duyệt.</div>${alertBox}
+ <details><summary>Chuẩn bị tệp và đáp án</summary><p>Excel và CSV cần cột Câu hỏi, A, B, C, D và Khóa. Có thể thêm Đề, Câu, Chủ đề, Ngữ liệu, Giải thích. Để trống các phương án nếu là câu trả lời ngắn. Ghi đáp án ngắn vào Khóa. Mỗi câu chọn một phương án.</p>
+ <p>Với ảnh hoặc PDF, chuẩn bị đáp án dạng 1A 2B 3C. Không có khóa vẫn có thể luyện, chưa tính điểm. Khi đề có công thức hoặc hình, ưu tiên giữ đề gốc.</p>
+ <a href="prompt.txt" download>Tải hướng dẫn chuyển đổi bằng AI (tùy chọn)</a><p class="hint">Chỉ dùng với nội dung được phép chia sẻ và đã loại bỏ thông tin riêng tư. Cần kiểm tra kết quả và chuyển sang mẫu CSV trước khi nhập.</p></details>`
+ $('#demo').onclick=async()=>{try{
+  const r=await fetch('sample.csv');if(!r.ok)throw Error('Chưa tải được đề mẫu.')
+  name='Đề mẫu · Kiến thức tổng hợp';bank=parse(fromCSV(await r.text()));start(bank.items,0)
+ }catch(x){error(x)}}
+ for(let i=0;i<3;i++)$('#mode'+i).onclick=()=>input(i)
+ top()
+}
+const back='<button class="link" id="back">← Chọn lại tài liệu</button>'
+function input(mode){
+ const paper=mode===1
+ app.innerHTML=`<div class="narrow">${back}<section class="panel stack"><h2>${['Nhập ngân hàng câu hỏi','Làm bài theo đề gốc','Dán câu hỏi'][mode]}</h2>
+ <label class="drop">Chọn tệp hoặc kéo thả vào đây<input id="file" type="file" ${paper?'multiple':''} accept="${['.xlsx,.csv','.pdf,.png,.jpg,.jpeg','.txt'][mode]}"><small>${['XLSX hoặc CSV UTF-8 · 5 MB · 2.000 câu · 20 trang tính · Chỉ dùng giá trị tĩnh','1 PDF tối đa 50 trang hoặc 10 ảnh · tổng 20 MB','TXT · 500.000 ký tự'][mode]}</small></label>
+ <div id="extra"></div>${alertBox}</section></div>`
+ $('#back').onclick=()=>{if(!loading)home()}
+ if(mode===0)$('#extra').innerHTML='<p>Đặt tên cột trong 20 dòng đầu của Excel. Với CSV, dùng dòng đầu cho tên cột.</p><a href="sample.csv" download>Tải bảng mẫu ↓</a>'
+ if(mode===2){
+  $('#extra').innerHTML=`<label>Mỗi phương án một dòng<textarea rows="9" id="paste" placeholder="Câu 1. 2 + 3 bằng bao nhiêu?&#10;A. 4&#10;B. 5&#10;Đáp án: B&#10;&#10;Câu 2. …"></textarea></label><button id="convert" class="primary">Kiểm tra câu hỏi</button>`
+  $('#convert').onclick=()=>{try{name='Văn bản';bank=pasted($('#paste').value);configure()}catch(x){error(x)}}
+ }
+ const file=$('#file'),drop=$('.drop')
+ drop.ondragover=ev=>{ev.preventDefault();drop.classList.add('drag')}
+ drop.ondragleave=()=>drop.classList.remove('drag')
+ drop.ondrop=ev=>{ev.preventDefault();drop.classList.remove('drag');load([...ev.dataTransfer.files])}
+ file.onchange=()=>load([...file.files])
+ async function load(list){
+  if(loading||!list.length)return
+  loading=true;file.disabled=true;$('#error').textContent='Đang đọc…'
+  if($('#convert'))$('#convert').disabled=true
+  try{
+   const f=list[0];name=f.name
+   if(paper){await pages.openPages(list);paperSetup();return}
+   if(f.size>5000000||list.length!==1)throw Error('Chọn một tệp tối đa 5 MB.')
+   if(mode===2){$('#paste').value=await f.text();$('#error').textContent='';return}
+   if(/\.csv$/i.test(name)){bank=parse(fromCSV(await f.text()));configure();return}
+   if(!/\.xlsx$/i.test(name))throw Error('Cần tệp .xlsx hoặc .csv.')
+   const sheets=await workbook(await f.arrayBuffer())
+   const choices=sheets.filter(t=>header(t.rows))
+   if(!choices.length)throw Error('Không thấy trang có cột Câu hỏi và các phương án. Xem mẫu CSV.')
+   const use=i=>{bank=parse(choices[i].rows,sheets);configure()}
+   if(choices.length===1){use(0);return}
+   $('#error').textContent=''
+   $('#extra').innerHTML=`<label>Trang tính<select id="sheet">${opts(choices.map(t=>t.name))}</select></label><button class="primary" id="use">Dùng trang này</button>`
+   $('#use').onclick=()=>{try{use($('#sheet').selectedIndex)}catch(x){error(x)}}
+  }catch(x){
+   pages.reset()
+   error(({limit:'Tệp vượt giới hạn hoặc có macro.',formula:'Hãy sao chép và dán dưới dạng giá trị trước khi nhập.',shape:'Kiểm tra số cột và dấu phân cách CSV.',xlsx:'Tệp Excel không hợp lệ hoặc đã mã hóa.'})[x.message]||x.message||'Không đọc được tệp.')
+  }finally{loading=false;file.disabled=false;if($('#convert'))$('#convert').disabled=false}
+ }
+ top()
+}
+const timer=m=>`<label>Thời gian (phút, 0 để không giới hạn)<input type="number" min="0" max="600" id="minutes" value="${m}"></label>`
+function readTime(){
+ const t=Number($('#minutes').value)
+ if(!Number.isInteger(t)||t<0||t>600)throw Error('Chọn 0–600 phút.')
+ return t
+}
+const keyBox=`<label>Khóa đáp án (tùy chọn)<textarea id="answerkey" placeholder="1A 2C 3B 4D"></textarea></label><label>Hoặc đọc khóa từ TXT<input type="file" id="keyfile" accept=".txt"></label><p class="hint">Đánh số liên tục từ 1 theo thứ tự câu. Kiểm tra đúng mã đề. Để trống nếu chỉ luyện.</p>`
+function bindKey(){
+ $('#keyfile').onchange=async ev=>{
+  const f=ev.target.files[0];if(!f)return
+  if(f.size>100000)return error('Khóa quá dài.')
+  const dest=$('#answerkey');dest.value=await f.text()
+ }
+}
+function paperSetup(){
+ app.innerHTML=`${back}<div class="split stack"><div class="panel"><h3>${e(name)}</h3><div id="viewer"></div></div><aside class="panel"><h2>Phiếu trả lời</h2>
+ <label>Số câu<input id="size" type="number" min="1" max="500" value="40"></label><label>Phương án<select id="letters">${opts(['ABCD','AB','ABC','ABCDE','ABCDEF'])}</select></label>
+ ${keyBox}${timer(0)}${alertBox}<button class="primary" id="go">Kiểm tra phiếu</button></aside></div>`
+ $('#back').onclick=home;pages.show($('#viewer'));bindKey()
+ $('#go').onclick=()=>{try{
+  const n=Number($('#size').value)
+  if(!Number.isInteger(n)||n<1||n>500)throw Error('Nhập 1–500 câu.')
+  const a=keys($('#answerkey').value,n),letters=$('#letters').value
+  if(a.some(x=>!letters.includes(x)))throw Error('Khóa có lựa chọn ngoài phạm vi.')
+  const m=readTime()
+  const items=Array.from({length:n},(_,i)=>({id:String(i+1),no:String(i+1),title:'Câu '+(i+1),opts:[...letters].map(()=>''),key:a[i]||''}))
+  confirmBox('Bắt đầu làm bài',a.length?`${n} câu · Kiểm tra lại khóa<br>${a.map((x,i)=>(i+1)+x).join(' · ')}`:n+' câu chưa có khóa. Bạn có thể thêm đáp án sau khi nộp.',()=>start(items,m,null,true))
+ }catch(x){error(x)}}
+ top()
+}
+function configure(){
+ const papers=unique(bank.items.map(q=>q.paper)),topics=unique(bank.items.map(q=>q.topic).filter(Boolean))
+ app.innerHTML=`<div class="narrow">${back}<section class="panel stack"><span class="tag">${bank.items.length} câu · ${papers.length} đề · ${topics.length} chủ đề</span><h2>${e(name)}</h2>
+ <label>Cách tạo đề<select id="mode"><option value="original">Giữ nguyên đề</option><option value="mix">Trộn câu từ ngân hàng</option></select></label>
+ <label id="paperLabel">Mã đề<select id="paper">${opts(papers)}</select></label>
+ <div id="mix" hidden><label>Chủ đề<select id="topic"><option value="">Tất cả chủ đề</option>${opts(topics)}</select></label><label>Số câu<input type="number" id="size" value="${Math.min(bank.items.length,20)}"></label><p class="hint">Giữ nguyên nhóm ngữ liệu. Khi lọc chủ đề, loại các nhóm chứa nhiều chủ đề. Đề trộn chấm trên thang 10.</p></div>
+ <div class="note" id="preview"></div><div id="missing" hidden>${keyBox}</div>${timer(bank.ca?150:0)}
+ <div id="saveBank"></div>${alertBox}<button class="primary" id="go">Bắt đầu làm bài →</button></section></div>`
+ $('#back').onclick=home;bindKey()
+ let pool,mix,essay
+ function change(){
+  mix=$('#mode').value==='mix'
+  $('#mix').hidden=!mix;$('#paperLabel').hidden=mix
+  const p=$('#paper').value,t=$('#topic').value
+  const skip=new Set(bank.items.filter(q=>q.ctx&&q.topic!==t).map(q=>JSON.stringify([q.paper,q.ctx])))
+  pool=bank.items.filter(q=>mix?!t||q.topic===t&&!skip.has(JSON.stringify([q.paper,q.ctx])):q.paper===p)
+  if(!mix&&pool.every(q=>/^\d+$/.test(q.no)))pool.sort((a,b)=>Number(a.no)-Number(b.no))
+  essay=!mix&&bank.ca?bank.writing[p]:null
+  const missing=pool.filter(q=>!q.key).length
+  $('#missing').hidden=mix||!missing||pool.some(q=>!q.opts.length)
+  $('#answerkey').value=''
+  $('#preview').innerHTML=`<b>${pool.length} câu · ${pool.filter(q=>!q.opts.length).length} trả lời ngắn${essay?' · 1 tự luận':''}</b><br>${missing?missing+' câu chưa có khóa. Chưa tính điểm các câu này.':'Đã có khóa cho từng câu.'}${essay?'<br>Thang luyện tập CA4 · 70 điểm chuyên môn + 30 điểm tự chấm.':''}<details><summary>Xem trước câu đầu</summary>${e(pool[0]?.title)}</details>`
+  $('#go').disabled=!pool.length
+ }
+ for(const id of ['mode','paper','topic'])$('#'+id).onchange=change
+ change()
+ $('#go').onclick=()=>{try{
+  const items=mix?assemble(pool,Number($('#size').value)):pool.map(q=>({...q}))
+  if(!$('#missing').hidden){
+   const a=keys($('#answerkey').value,items.length)
+   a.forEach((k,i)=>{if(items[i].key&&items[i].key!==k||!items[i].opts['ABCDEF'.indexOf(k)])throw Error('Khóa xung đột ở vị trí '+(i+1));items[i].key=k})
+  }
+  start(items,readTime(),essay)
+ }catch(x){error(x)}}
+ cloud.bank(bank,name);top()
+}
+function start(items,minutes,essay=null,paper=false){
+ const now=Date.now()
+ s={id:crypto.randomUUID(),name,items,answers:items.map(()=>''),flags:[],manual:{},essay,body:'',mark:'',ca:!!essay,paper,started:now,deadline:minutes?now+minutes*60000:null}
+ pos=0;cloud.detach();run()
+}
+function tick(){
+ if(!running())return
+ const seconds=Math.max(0,s.deadline?Math.ceil((s.deadline-Date.now())/1000):Math.floor((Date.now()-s.started)/1000))
+ if($('#time'))$('#time').textContent=[Math.floor(seconds/60),seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
+ if(s.deadline&&!seconds)finish()
+}
+function run(){
+ clearInterval(interval)
+ app.innerHTML=`<div class="row strip"><strong>${e(s.name.slice(0,48))}</strong><div><small>${s.deadline?'Còn lại':'Đã làm'} </small><span class="clock" id="time"></span></div></div>
+ <div class="split"><section class="panel ${s.paper?'sheet':''}"><div id="viewer"></div><div id="question"></div>
+ <div class="row stack"><button id="prev">← Trước</button><button class="link" id="flag"></button><button id="next">Tiếp →</button></div></section>
+ <aside class="panel"><h3 id="count"></h3><div class="meter"><div id="bar"></div></div>
+ <div id="nav" class="nav"></div><p class="hint">Xanh lá · Đã làm<br>Gạch vàng · Đánh dấu xem lại</p>
+ <button id="submit" class="primary full">Nộp bài</button><div id="syncBtn"></div></aside></div>`
+ if(s.paper)pages.show($('#viewer'))
+ $('#prev').onclick=()=>go(pos-1)
+ $('#next').onclick=()=>pos===s.items.length-1+Number(!!s.essay)?submit():go(pos+1)
+ $('#flag').onclick=()=>{s.flags[pos]=!s.flags[pos];nav();cloud.changed(s)}
+ $('#submit').onclick=submit
+ cloud.attach(s)
+ go(pos);interval=setInterval(tick,500);tick()
+}
+function done(){return s.answers.filter(norm).length}
+function nav(){
+ const n=s.items.length
+ $('#count').textContent=done()+' / '+n+' câu đã làm'
+ $('#bar').style.width=100*done()/n+'%'
+ $('#flag').textContent=s.flags[pos]?'★ Bỏ dấu':'☆ Đánh dấu'
+ $('#nav').innerHTML=[...s.answers,...(s.essay?[s.body]:[])].map((a,i)=>`<button data-n="${i}" class="${i===pos?'current':norm(a)?'answered':''} ${s.flags[i]?'flag':''}">${i===n?'TL':i+1}</button>`).join('')
+ $('#nav').onclick=ev=>{if(ev.target.hasAttribute('data-n'))go(+ev.target.dataset.n)}
+}
+function go(i){
+ pos=i
+ const q=s.items[pos],view=$('#question'),n=s.items.length
+ $('#prev').disabled=!pos
+ $('#next').textContent=i===n-1+Number(!!s.essay)?'Nộp bài':'Tiếp →'
+ view.innerHTML=q?`<div class="tag">Câu ${pos+1} / ${n} ${e(q.topic||'')}</div>
+ ${q.ctx?`<div class="context">${e(q.ctx)}</div>`:''}
+ <div class="text">${e(q.title)}</div>
+ ${q.opts.length?q.opts.map((x,j)=>`<button class="option" data-answer="${'ABCDEF'[j]}" aria-pressed="${s.answers[pos]==='ABCDEF'[j]}"><b>${'ABCDEF'[j]}</b>${e(x)}</button>`).join(''):`<label>Trả lời ngắn<input maxlength="800" id="short" autocomplete="off" value="${e(s.answers[pos])}"></label>`}`:
+ `<span class="tag">Nghị luận · 30 điểm</span><div class="text">${e(s.essay.prompt)}</div><label>Bài viết<textarea id="body" rows="12" maxlength="30000">${e(s.body)}</textarea></label><small id="words"></small>`
+ view.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{
+  const v=b.dataset.answer;s.answers[pos]=s.answers[pos]===v?'':v
+  view.querySelectorAll('[data-answer]').forEach(btn=>btn.setAttribute('aria-pressed',s.answers[pos]===btn.dataset.answer))
+  nav();cloud.changed(s)
+ })
+ if($('#short'))$('#short').oninput=ev=>{s.answers[pos]=ev.target.value;nav();cloud.changed(s)}
+ if($('#body')){
+  const count=()=>$('#words').textContent=(s.body.match(/\S+/g)||[]).length+' từ · Mục tiêu 500 từ'
+  $('#body').oninput=ev=>{s.body=ev.target.value;count();nav();cloud.changed(s)}
+  count()
+ }
+ nav()
+ const current=$('#nav .current')
+ $('#nav').scrollTop=current.offsetTop-$('#nav').offsetTop-70
+ if(!s.paper||innerWidth<=800)top()
+}
+function submit(){
+ const empty=s.items.length-done()
+ confirmBox('Xác nhận nộp bài',`Đã trả lời ${done()}/${s.items.length} câu. ${empty?'Còn '+empty+' câu trống. ':''}${s.essay&&!norm(s.body)?'Bạn chưa viết tự luận. ':''}Sau khi nộp, bạn chỉ có thể xem lại và tự chấm.`,finish)
+}
+function finish(){
+ if(!running())return
+ clearInterval(interval);dlg.close();s.finished=Date.now();filter='all';pos=0;cloud.changed(s,true);results();top()
+}
+const titles={right:'Đúng',wrong:'Sai',blank:'Bỏ trống',unknown:'Thiếu khóa',check:'Cần tự chấm'}
+function results(){
+ const g=grade(s),n=s.items.length
+ const score=g.pending===n&&g.states.every(x=>x==='unknown')?'Chưa có khóa':`${g.min}${g.min!==g.max?' – '+Number(g.max.toFixed(2)):''} / ${s.ca?100:10}`
+ app.innerHTML=`<section class="panel"><span class="tag">Kết quả luyện tập · ${Math.max(0,Math.round((s.finished-s.started)/1000))} giây</span>
+ <h2>${e(s.name)}</h2><div class="score" id="score">${score}</div>
+ <p id="summary">${g.right} đúng · ${g.wrong} sai · ${g.blank} bỏ trống · ${g.pending} chờ xác nhận</p>
+ ${s.ca?'<p>Chuyên môn = số đúng × 70 / 60. Cộng bài viết tự chấm trên 30 điểm.</p>':''}
+ ${g.pending||s.ca&&s.mark===''?'<p class="hint">Khoảng điểm tạm tính bao gồm phần chưa xác nhận. Xem từng câu để tự chấm.</p>':''}
+ <div class="actions"><button id="download" class="primary">Tải kết quả ↓</button><button id="retry">Làm lại</button>${bank?'<button id="new">Tạo đề khác</button>':''}<button id="reset">Về trang đầu</button></div><div id="syncBtn"></div>
+ ${s.paper&&g.pending===n?`<details><summary>Bổ sung khóa đáp án</summary>${keyBox}<button id="apply">Chấm lại</button>${alertBox}</details>`:''}</section>
+ ${s.essay?`<section class="panel"><h3>Nghị luận xã hội</h3><details><summary>Xem bài viết, hướng dẫn và tiêu chí</summary><div class="context">${e(s.essay.prompt)}</div><div class="text">${e(s.body||'Chưa viết bài')}</div><div class="context">${e(s.essay.guide)}</div>${s.essay.rubric.map(r=>`<p><b>${e(r[0])} · ${e(r[1])} điểm</b> ${e(r[2])}</p>`).join('')}</details><label>Điểm tự chấm (0–30)<input id="mark" type="number" min="0" max="30" step=".01" value="${e(s.mark)}"></label><button id="markBtn">Cập nhật điểm</button></section>`:''}
+ <section class="panel"><div id="viewer"></div><div id="review"></div></section>`
+ if(s.paper)pages.show($('#viewer'))
+ $('#reset').onclick=home
+ $('#retry').onclick=()=>start(s.items,s.deadline?(s.deadline-s.started)/60000:0,s.essay,s.paper)
+ if($('#new'))$('#new').onclick=()=>{s=null;cloud.detach();configure()}
+ if($('#apply')){
+  bindKey()
+  $('#apply').onclick=()=>{try{
+   const a=keys($('#answerkey').value,n)
+   if(!a.length||a.some((k,i)=>'ABCDEF'.indexOf(k)>=s.items[i].opts.length))throw Error('Kiểm tra phạm vi đáp án.')
+   s.items.forEach((q,i)=>q.key=a[i]);filter='all';results()
+  }catch(x){error(x)}}
+ }
+ if($('#markBtn'))$('#markBtn').onclick=()=>{
+  const el=$('#mark');el.required=true;if(!el.reportValidity())return
+  s.mark=Number(el.value);cloud.changed(s,true);results();top()
+ }
+ $('#download').onclick=()=>{
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({exam:s.name,score,grade:g,items:s.items.map((q,i)=>({...q,response:s.answers[i],status:g.states[i],self:s.manual[i]})),essay:s.body,essayScore:s.mark},null,2)],{type:'application/json'}))
+  a.download='ExamLab-'+s.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ }
+ cloud.attach(s)
+ function review(){
+  const list=g.states.map((v,i)=>i).filter(i=>filter==='all'||g.states[i]===filter)
+  if(!list.includes(pos))pos=list[0]??0
+  const q=s.items[pos],st=g.states[pos],answer=s.answers[pos],at=list.indexOf(pos)
+  const desc=v=>v&&q.opts.length&&!s.paper?v+'. '+q.opts['ABCDEF'.indexOf(v)]:v||'—'
+  $('#review').innerHTML=`<label>Xem lại<select id="filter">${Object.entries({all:'Tất cả',...titles}).map(([k,v])=>`<option value="${k}" ${filter===k?'selected':''}>${v} (${k==='all'?n:g.states.filter(z=>z===k).length})</option>`).join('')}</select></label>
+  ${!list.length?'<p>Không có câu trong nhóm này.</p>':`<div class="row"><button id="rprev" ${at===0?'disabled':''}>← Trước</button><span class="pill ${st}">${pos+1} · ${titles[st]}</span><button id="rnext" ${at===list.length-1?'disabled':''}>Tiếp →</button></div>
+  ${q.ctx?`<div class="context">${e(q.ctx)}</div>`:''}<h3 class="stack">${e(q.title)}</h3><p>Bạn chọn · ${e(desc(answer))}</p><p><b>Đáp án · ${e(desc(q.key))}</b></p><div class="context">${e(q.why||'Không có giải thích kèm theo.')}</div>
+  ${!q.opts.length&&q.key&&norm(answer)&&norm(answer)!==norm(q.key)?'<p>Đánh giá cách diễn đạt khác đáp án mẫu</p><div class="actions"><button id="correct">Chấp nhận đúng</button><button id="incorrect">Đánh dấu sai</button></div>':''}`}`
+  $('#filter').onchange=ev=>{filter=ev.target.value;review()}
+  if(!list.length)return
+  $('#rprev').onclick=()=>{pos=list[at-1];review()}
+  $('#rnext').onclick=()=>{pos=list[at+1];review()}
+  if($('#correct'))for(const id of ['correct','incorrect'])$('#'+id).onclick=()=>{s.manual[pos]=id==='correct';cloud.changed(s,true);results()}
+ }
+ review()
+}
+home()
+cloud.init({refresh:()=>{if(s)cloud.attach(s);else if(bank)cloud.bank(bank,name)},popup,close:()=>dlg.close(),busy:running,home,restore:(kind,data,title)=>{
+ home();name=title
+ if(kind==='bank'){bank=data;configure()}
+ else{s=data;if(s.finished){filter='all';results()}else run()}
+}})
