@@ -25,7 +25,14 @@ export function changed(s,now=false){
 export function attach(s){
  const box=$('#syncBtn')
  if(!box||!user)return
- if(s.paper){box.textContent='Đề ảnh và PDF chỉ dùng tạm trong phiên này.';return}
+ if(s.paper){
+  box.textContent='Ảnh và PDF chỉ dùng trong phiên này.'
+  if(s.finished&&!s.receipt){
+   box.innerHTML='<button class="link">Lưu kết quả không kèm ảnh hoặc PDF</button>'
+   box.firstChild.onclick=()=>save('result',s.id,s.name,{...s,receipt:true})
+  }
+  return
+ }
  box.innerHTML='<button class="link">Lưu bài vào tài khoản</button>'
  const button=box.firstChild
  if(active===s)button.textContent='Đồng bộ lại'

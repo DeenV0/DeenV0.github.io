@@ -40,3 +40,8 @@ assert.equal((await call('records',headers,'POST',JSON.stringify({...record,owne
 await call('logout',headers,'POST')
 assert.equal((await call('records',headers)).status,401)
 console.log('ExamLab scoring, parser and simulated authentication passed')
+const {matrix}=await import('../exam/core.mjs')
+const rows=[...bank,...bank.map(q=>({...q,paper:'2',id:'B'+q.id}))]
+const drawn=matrix(rows,bank)
+assert.equal(new Set(drawn.map(x=>x.id)).size,12)
+assert.deepEqual(drawn.map(x=>x.topic),bank.map(x=>x.topic))

@@ -60,6 +60,16 @@ export function parse(rows,sheets=[]){
  const ca=!!(refs&&essays&&sheet('tu cham')&&items.every(q=>/^CA4-\d+-\d+$/.test(q.id)))
  const writing={}
  if(ca){
+  for(const code of new Set(items.map(q=>q.paper))){
+   const paper=items.filter(q=>q.paper===code)
+   const group=new Map()
+   for(const q of paper)if(q.ctx)group.set(q.ctx,(group.get(q.ctx)||0)+1)
+   if(paper.length!==60||group.size!==2||[...group.values()].some(v=>v!==3)||
+      paper.filter(q=>!q.opts.length).length!==6||paper.some(q=>!q.topic||!q.level)||
+      ['Biết','Hiểu','Vận dụng'].some((l,i)=>paper.filter(q=>q.level===l).length!==[12,18,30][i]))
+    throw Error('Đề CA4 '+code+' không đủ 60 câu theo cấu trúc chuẩn.')
+   if(!essays.slice(3).some(r=>String(r[0])===code))throw Error('Thiếu bài viết đề '+code)
+  }
   for(const q of items){
    const col=refs[2].findIndex(s=>slug(s)==='de '+q.paper.padStart(2,'0'))
    const val=refs.slice(3).find(r=>+r[0]===+q.no)?.[col]
@@ -123,4 +133,30 @@ export function grade(s){
  const right=count('right'),pending=count('unknown')+count('check')
  const points=k=>+(k*(s.ca?70:10)/states.length+(s.ca?Number(s.mark||0):0)).toFixed(2)
  return {states,right,pending,wrong:count('wrong'),blank:count('blank'),min:points(right),max:points(right+pending)+(s.ca&&s.mark===''?30:0)}
+}
+
+// Sample whole context blocks within identical topic, level and response-type strata.
+export function matrix(items,template){
+ const grouped=qs=>{
+  const m=new Map()
+  for(const q of qs){
+   const k=q.ctx?JSON.stringify([q.paper,q.ctx]):q.id
+   if(!m.has(k))m.set(k,[])
+   m.get(k).push(q)
+  }
+  return [...m.values()].map(g=>g.sort((a,b)=>Number(a.no)-Number(b.no)))
+ }
+ const signature=g=>JSON.stringify(g.map(q=>[q.topic,q.level,!!q.ctx,q.opts.length]))
+ const buckets=new Map()
+ for(const group of grouped(items)){
+  const key=signature(group)
+  if(!buckets.has(key))buckets.set(key,[])
+  buckets.get(key).push(group)
+ }
+ for(const bucket of buckets.values())mix(bucket)
+ return grouped(template).flatMap(group=>{
+  const pick=buckets.get(signature(group))?.pop()
+  if(!pick)throw Error('Không đủ nhóm phù hợp ma trận.')
+  return pick
+ })
 }

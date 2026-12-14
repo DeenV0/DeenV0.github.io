@@ -82,7 +82,7 @@ export async function onRequest({request:req,env}){
   const body=await req.text()
   if(new TextEncoder().encode(body).length>2000000)return fail(413)
   const x=JSON.parse(body)
-  if(!uuid.test(x.id)||x.owner!==owner||typeof x.name!=='string'||x.name.length>140||!['bank','draft','result'].includes(x.kind)||!Array.isArray(x.data?.items)||!x.data.items.length||x.data.items.length>2000||x.data.paper)return fail()
+  if(!uuid.test(x.id)||x.owner!==owner||typeof x.name!=='string'||x.name.length>140||!['bank','draft','result'].includes(x.kind)||!Array.isArray(x.data?.items)||!x.data.items.length||x.data.items.length>2000||(x.data.paper&&!(x.kind==='result'&&x.data.receipt)))return fail()
   api.search='?on_conflict=owner,id'
   headers.Prefer='resolution=merge-duplicates,return=minimal'
   const result=await fetch(api,{headers,method:'POST',body:JSON.stringify({id:x.id,owner,kind:x.kind,name:x.name,data:x.data,updated_at:new Date().toISOString()})})

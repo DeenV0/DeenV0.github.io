@@ -1,4 +1,4 @@
-import {norm,parse,header,pasted,keys,assemble,grade} from './core.mjs'
+import {norm,parse,header,pasted,keys,assemble,matrix,grade} from './core.mjs'
 import {workbook,fromCSV} from './files.mjs'
 import * as pages from './viewer.mjs'
 import * as cloud from './cloud.mjs'
@@ -24,7 +24,7 @@ function top(){window.scrollTo(0,0)}
 function home(){
  clearInterval(interval);s=null;pos=0;bank=null;pages.reset();cloud.detach()
  const paths=['M4 3h16v18H4zM4 9h16M4 15h16M10 9v12','M5 3h10l4 4v14H5zM14 3v5h5M8 13h8M8 17h5','M4 5h16M12 5v15M8 20h8']
- app.innerHTML=`<section class="hero"><div><span class="tag">Ôn thi trực tuyến</span><h1>Đề của bạn.<br>Nhịp học của bạn.</h1>
+ app.innerHTML=`<section class="hero"><div><span class="tag">Ôn thi trực tuyến</span><h1>Tự tạo đề.<br>Biết điểm ngay.</h1>
  <p>Tạo bài luyện từ tài liệu có sẵn. Đặt giờ, làm bài và xem ngay kết quả theo đáp án của bạn.</p>
  <div class="actions"><button class="primary" id="demo">Làm thử 12 câu →</button><a href="sample.csv" download>Tải mẫu CSV ↓</a></div></div><img src="cover.svg" alt=""></section>
  <h2>Bạn có tài liệu dạng nào?</h2><div class="cols">
@@ -34,9 +34,10 @@ function home(){
  <p>Với ảnh hoặc PDF, chuẩn bị đáp án dạng 1A 2B 3C. Không có khóa vẫn có thể luyện, chưa tính điểm. Khi đề có công thức hoặc hình, ưu tiên giữ đề gốc.</p>
  <a href="prompt.txt" download>Tải hướng dẫn chuyển đổi bằng AI (tùy chọn)</a><p class="hint">Chỉ dùng với nội dung được phép chia sẻ và đã loại bỏ thông tin riêng tư. Cần kiểm tra kết quả và chuyển sang mẫu CSV trước khi nhập.</p></details>`
  $('#demo').onclick=async()=>{try{
-  const r=await fetch('sample.csv');if(!r.ok)throw Error('Chưa tải được đề mẫu.')
+  const demo=$('#demo');demo.disabled=true
+  const r=await fetch('sample.csv');if(!demo.isConnected)return;if(!r.ok)throw Error('Chưa tải được đề mẫu.')
   name='Đề mẫu · Kiến thức tổng hợp';bank=parse(fromCSV(await r.text()));start(bank.items,0)
- }catch(x){error(x)}}
+ }catch(x){if($('#demo'))$('#demo').disabled=false;error(x)}}
  for(let i=0;i<3;i++)$('#mode'+i).onclick=()=>input(i)
  top()
 }
@@ -59,6 +60,7 @@ function input(mode){
  file.onchange=()=>load([...file.files])
  async function load(list){
   if(loading||!list.length)return
+  if(mode===0)$('#extra').replaceChildren()
   loading=true;file.disabled=true;$('#error').textContent='Đang đọc…'
   if($('#convert'))$('#convert').disabled=true
   try{
@@ -116,15 +118,15 @@ function paperSetup(){
 function configure(){
  const papers=unique(bank.items.map(q=>q.paper)),topics=unique(bank.items.map(q=>q.topic).filter(Boolean))
  app.innerHTML=`<div class="narrow">${back}<section class="panel stack"><span class="tag">${bank.items.length} câu · ${papers.length} đề · ${topics.length} chủ đề</span><h2>${e(name)}</h2>
- <label>Cách tạo đề<select id="mode"><option value="original">Giữ nguyên đề</option><option value="mix">Trộn câu từ ngân hàng</option></select></label>
+ <label>Cách tạo đề<select id="mode"><option value="original">Giữ nguyên đề</option>${bank.ca?'<option value="matrix">Tạo đề mới theo ma trận CA4</option>':''}<option value="mix">Trộn câu từ ngân hàng</option></select></label>
  <label id="paperLabel">Mã đề<select id="paper">${opts(papers)}</select></label>
  <div id="mix" hidden><label>Chủ đề<select id="topic"><option value="">Tất cả chủ đề</option>${opts(topics)}</select></label><label>Số câu<input type="number" id="size" value="${Math.min(bank.items.length,20)}"></label><p class="hint">Giữ nguyên nhóm ngữ liệu. Khi lọc chủ đề, loại các nhóm chứa nhiều chủ đề. Đề trộn chấm trên thang 10.</p></div>
  <div class="note" id="preview"></div><div id="missing" hidden>${keyBox}</div>${timer(bank.ca?150:0)}
  <div id="saveBank"></div>${alertBox}<button class="primary" id="go">Bắt đầu làm bài →</button></section></div>`
  $('#back').onclick=home;bindKey()
- let pool,mix,essay
+ let pool,mix,essay,byMatrix
  function change(){
-  mix=$('#mode').value==='mix'
+  mix=$('#mode').value==='mix';byMatrix=$('#mode').value==='matrix'
   $('#mix').hidden=!mix;$('#paperLabel').hidden=mix
   const p=$('#paper').value,t=$('#topic').value
   const skip=new Set(bank.items.filter(q=>q.ctx&&q.topic!==t).map(q=>JSON.stringify([q.paper,q.ctx])))
@@ -134,13 +136,13 @@ function configure(){
   const missing=pool.filter(q=>!q.key).length
   $('#missing').hidden=mix||!missing||pool.some(q=>!q.opts.length)
   $('#answerkey').value=''
-  $('#preview').innerHTML=`<b>${pool.length} câu · ${pool.filter(q=>!q.opts.length).length} trả lời ngắn${essay?' · 1 tự luận':''}</b><br>${missing?missing+' câu chưa có khóa. Chưa tính điểm các câu này.':'Đã có khóa cho từng câu.'}${essay?'<br>Thang luyện tập CA4 · 70 điểm chuyên môn + 30 điểm tự chấm.':''}<details><summary>Xem trước câu đầu</summary>${e(pool[0]?.title)}</details>`
+  $('#preview').innerHTML=`${byMatrix?'Chọn mã đề làm mẫu. Giữ chủ đề, mức độ, nhóm câu và bài viết của đề mẫu.<br>':''}<b>${pool.length} câu · ${pool.filter(q=>!q.opts.length).length} trả lời ngắn${essay?' · 1 tự luận':''}</b><br>${missing?missing+' câu chưa có khóa. Chưa tính điểm các câu này.':'Đã có khóa cho từng câu.'}${essay?'<br>Thang luyện tập CA4 · 70 điểm chuyên môn + 30 điểm tự chấm.':''}<details><summary>Xem trước câu đầu</summary>${e(pool[0]?.title)}</details>`
   $('#go').disabled=!pool.length
  }
  for(const id of ['mode','paper','topic'])$('#'+id).onchange=change
  change()
  $('#go').onclick=()=>{try{
-  const items=mix?assemble(pool,Number($('#size').value)):pool.map(q=>({...q}))
+  const items=byMatrix?matrix(bank.items,pool):mix?assemble(pool,Number($('#size').value)):pool.map(q=>({...q}))
   if(!$('#missing').hidden){
    const a=keys($('#answerkey').value,items.length)
    a.forEach((k,i)=>{if(items[i].key&&items[i].key!==k||!items[i].opts['ABCDEF'.indexOf(k)])throw Error('Khóa xung đột ở vị trí '+(i+1));items[i].key=k})
@@ -151,7 +153,8 @@ function configure(){
 }
 function start(items,minutes,essay=null,paper=false){
  const now=Date.now()
- s={id:crypto.randomUUID(),name,items,answers:items.map(()=>''),flags:[],manual:{},essay,body:'',mark:'',ca:!!essay,paper,started:now,deadline:minutes?now+minutes*60000:null}
+ const title=paper||!bank||bank.items===items?name:name+($("#paper")?$("#mode").value==="mix"?" · Trộn câu":($("#mode").value==="matrix"?" · Ma trận ":" · Đề ")+$("#paper").value:"")
+ s={id:crypto.randomUUID(),name:title,items,answers:items.map(()=>''),flags:[],manual:{},essay,body:'',mark:'',ca:!!essay,paper,started:now,deadline:minutes?now+minutes*60000:null}
  pos=0;cloud.detach();run()
 }
 function tick(){
@@ -162,13 +165,13 @@ function tick(){
 }
 function run(){
  clearInterval(interval)
- app.innerHTML=`<div class="row strip"><strong>${e(s.name.slice(0,48))}</strong><div><small>${s.deadline?'Còn lại':'Đã làm'} </small><span class="clock" id="time"></span></div></div>
+ app.innerHTML=`<div class="row strip"><strong>${e(s.name.slice(-54))}</strong><div><small>${s.deadline?'Còn lại':'Đã làm'} </small><span class="clock" id="time"></span></div></div>
  <div class="split"><section class="panel ${s.paper?'sheet':''}"><div id="viewer"></div><div id="question"></div>
  <div class="row stack"><button id="prev">← Trước</button><button class="link" id="flag"></button><button id="next">Tiếp →</button></div></section>
  <aside class="panel"><h3 id="count"></h3><div class="meter"><div id="bar"></div></div>
  <div id="nav" class="nav"></div><p class="hint">Xanh lá · Đã làm<br>Gạch vàng · Đánh dấu xem lại</p>
  <button id="submit" class="primary full">Nộp bài</button><div id="syncBtn"></div></aside></div>`
- if(s.paper)pages.show($('#viewer'))
+ if(s.paper&&!s.receipt)pages.show($('#viewer'))
  $('#prev').onclick=()=>go(pos-1)
  $('#next').onclick=()=>pos===s.items.length-1+Number(!!s.essay)?submit():go(pos+1)
  $('#flag').onclick=()=>{s.flags[pos]=!s.flags[pos];nav();cloud.changed(s)}
@@ -209,7 +212,7 @@ function go(i){
  nav()
  const current=$('#nav .current')
  $('#nav').scrollTop=current.offsetTop-$('#nav').offsetTop-70
- if(!s.paper||innerWidth<=800)top()
+ if(!s.paper)top()
 }
 function submit(){
  const empty=s.items.length-done()
@@ -222,19 +225,28 @@ function finish(){
 const titles={right:'Đúng',wrong:'Sai',blank:'Bỏ trống',unknown:'Thiếu khóa',check:'Cần tự chấm'}
 function results(){
  const g=grade(s),n=s.items.length
+ const topics=new Map()
+ for(const [i,q] of s.items.entries()){
+  if(!q.topic)continue
+  const x=topics.get(q.topic)||{right:0,n:0,pending:0}
+  x.n++;if(g.states[i]==='right')x.right++
+  if(['unknown','check'].includes(g.states[i]))x.pending++
+  topics.set(q.topic,x)
+ }
  const score=g.pending===n&&g.states.every(x=>x==='unknown')?'Chưa có khóa':`${g.min}${g.min!==g.max?' – '+Number(g.max.toFixed(2)):''} / ${s.ca?100:10}`
  app.innerHTML=`<section class="panel"><span class="tag">Kết quả luyện tập · ${Math.max(0,Math.round((s.finished-s.started)/1000))} giây</span>
  <h2>${e(s.name)}</h2><div class="score" id="score">${score}</div>
  <p id="summary">${g.right} đúng · ${g.wrong} sai · ${g.blank} bỏ trống · ${g.pending} chờ xác nhận</p>
  ${s.ca?'<p>Chuyên môn = số đúng × 70 / 60. Cộng bài viết tự chấm trên 30 điểm.</p>':''}
  ${g.pending||s.ca&&s.mark===''?'<p class="hint">Khoảng điểm tạm tính bao gồm phần chưa xác nhận. Xem từng câu để tự chấm.</p>':''}
- <div class="actions"><button id="download" class="primary">Tải kết quả ↓</button><button id="retry">Làm lại</button>${bank?'<button id="new">Tạo đề khác</button>':''}<button id="reset">Về trang đầu</button></div><div id="syncBtn"></div>
- ${s.paper&&g.pending===n?`<details><summary>Bổ sung khóa đáp án</summary>${keyBox}<button id="apply">Chấm lại</button>${alertBox}</details>`:''}</section>
+ ${topics.size?`<details><summary>Thống kê theo chủ đề</summary>${[...topics].map(([k,x])=>`<p>${e(k)} · ${x.right}/${x.n} đúng${x.pending?' · '+x.pending+' chờ chấm':''}</p>`).join('')}</details>`:''}
+ <div class="actions"><button id="download" class="primary">Tải kết quả ↓</button>${s.receipt?'':'<button id="retry">Làm lại</button>'}${bank?'<button id="new">Tạo đề khác</button>':''}<button id="reset">Về trang đầu</button></div><div id="syncBtn"></div>
+ ${s.paper&&!s.receipt&&g.pending===n?`<details><summary>Bổ sung khóa đáp án</summary>${keyBox}<button id="apply">Chấm lại</button>${alertBox}</details>`:''}</section>
  ${s.essay?`<section class="panel"><h3>Nghị luận xã hội</h3><details><summary>Xem bài viết, hướng dẫn và tiêu chí</summary><div class="context">${e(s.essay.prompt)}</div><div class="text">${e(s.body||'Chưa viết bài')}</div><div class="context">${e(s.essay.guide)}</div>${s.essay.rubric.map(r=>`<p><b>${e(r[0])} · ${e(r[1])} điểm</b> ${e(r[2])}</p>`).join('')}</details><label>Điểm tự chấm (0–30)<input id="mark" type="number" min="0" max="30" step=".01" value="${e(s.mark)}"></label><button id="markBtn">Cập nhật điểm</button></section>`:''}
  <section class="panel"><div id="viewer"></div><div id="review"></div></section>`
- if(s.paper)pages.show($('#viewer'))
+ if(s.paper&&!s.receipt)pages.show($('#viewer'))
  $('#reset').onclick=home
- $('#retry').onclick=()=>start(s.items,s.deadline?(s.deadline-s.started)/60000:0,s.essay,s.paper)
+ if($('#retry'))$('#retry').onclick=()=>start(s.items,s.deadline?(s.deadline-s.started)/60000:0,s.essay,s.paper)
  if($('#new'))$('#new').onclick=()=>{s=null;cloud.detach();configure()}
  if($('#apply')){
   bindKey()
