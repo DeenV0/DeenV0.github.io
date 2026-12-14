@@ -264,7 +264,7 @@ function loadVietnameseChallenge(cases){
   $('#view').innerHTML=`<div class="row"><h1>${t('Vietnamese challenge','Thử thách tiếng Việt')}</h1><span class="badge" id="tally">${done} / ${total} · ${t('reviewed','đã chấm')}</span></div>
    <p class="muted">${t('Judge correctness, evidence and explicit constraints. Positions are randomized. This session is not saved.','Xét tính đúng, căn cứ và yêu cầu cụ thể. Thứ tự câu trả lời được trộn. Phiên này không tự lưu.')}</p>
    <section class="panel"><div class="tag">${pos+1} / ${total} · ${escapeHTML(c.category)}</div><div class="prompt">${escapeHTML(c.prompt)}</div></section>
-   <div class="dual">${order.map((s,i)=>`<section class="card ${i?'b':'a'}"><b>${i?'Y':'X'}</b><div>${escapeHTML(c[s])}</div></section>`).join('')}</div>
+   <div class="dual">${order.map((s,i)=>`<section class="card ${i?'b':'a'}"><b>${i?'Y':'X'}${revealed?' = '+s:''}</b><div>${escapeHTML(c[s])}</div></section>`).join('')}</div>
    <section class="panel"><h2>${t('Which answer is correct?','Câu nào đúng?')}</h2>
    <div class="tabs">${opts.map(([v,txt],i)=>`<button data-vote="${i}" aria-pressed="${vote===v}" class="${vote===v?'primary':''}" ${revealed?'disabled':''}>${txt}</button>`).join('')}</div>
    <label>${t('Optional rationale','Lý do (tùy chọn)')}<textarea maxlength="1500" id="rationale" ${revealed?'disabled':''}>${escapeHTML(note)}</textarea></label>
