@@ -1,0 +1,24 @@
+name: Rebuild open incident data
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/data-hub-v2]
+    paths:
+      - 'data/v2/uci498.py'
+      - '.github/workflows/uci498.yml'
+permissions:
+  contents: read
+jobs:
+  derive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 data/v2/uci498.py --fetch --out derived
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uci498-derived
+          path: derived/
+          retention-days: 3
