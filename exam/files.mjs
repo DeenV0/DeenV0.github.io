@@ -34,7 +34,7 @@ export async function workbook(buffer){
     return root
   }
   const nodes=(root,name)=>Array.from(root.getElementsByTagNameNS('*',name))
-  const txt=node=>nodes(node,'t').map(x=>x.textContent).join('')
+  const txt=node=>nodes(node,'t').map(x=>x.textContent).join('').replace(/_x005F_(?=x[0-9a-f]{4}_)/gi,'_')
   const book=await xml('xl/workbook.xml')
   const tabs=nodes(book,'sheet')
   const relations=nodes(await xml('xl/_rels/workbook.xml.rels'),'Relationship')

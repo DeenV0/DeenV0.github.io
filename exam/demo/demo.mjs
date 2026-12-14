@@ -1,6 +1,7 @@
 import {example,profile} from '../examples.mjs'
 import {grade} from '../core.mjs'
 import {analyze,selectRound} from '../focus.mjs'
+import {editor,plan,cleanPool} from '../repair.mjs'
 import {audit} from '../audit.mjs'
 import {escapeText as e} from '../insights.mjs'
 const en=new URLSearchParams(location.search).get('lang')==='en'
@@ -56,10 +57,27 @@ function render(a,bank){
  <section class="panel quality"><span class="tag">${t('Một bước trước khi chấm','Before grading')}</span>
  <h2>${t('Hai mã đề cùng khóa B. Có gì sai?','Two answer keys say B. What went wrong?')}</h2>
  <p>${t('Tìm trung vị của 2, 6 và 7. Đối chiếu theo nội dung cho thấy hai khóa B chỉ đến hai số khác nhau.','Find the median of 2, 6 and 7. Matching by answer text reveals that the two B keys point to different values.')}</p>
- ${check.conflicts[0].map(i=>bank.items[i]).map(q=>`<div class="keyrow"><b>${t('Đề','Set')} ${e(q.paper)}</b>${q.opts.map((o,i)=>`<span class="${'ABC'[i]===q.key?'chosen':''}">${'ABC'[i]} · ${e(o)}</span>`).join('')}</div>`).join('')}
- <p>${check.conflicts.length} ${t('nhóm mâu thuẫn','conflicting group')} · ${check.duplicates.length} ${t('nhóm trùng','duplicate group')} · ${check.missing.length} ${t('câu thiếu khóa','missing key')}</p>
- <div class="actions"><a class="button primary" href="../?example=bank">${t('Kiểm tra mẫu','Inspect report (VI)')} →</a><a href="audit.csv" download>${t('Tải CSV mẫu','Download CSV')} ↓</a></div></section>
+ <div id="keyCase" aria-live="polite"></div>
+ <div class="actions"><button id="mapKey" class="primary"></button><a class="button" href="../?example=bank">${t('Sửa trên đề mẫu','Open editor (VI)')} →</a><a href="audit.csv" download>${t('Tải CSV mẫu','Download CSV')} ↓</a></div></section>
  <div class="row evidence"><p>${t('Dữ liệu mô phỏng · Không cần đăng nhập','Synthetic data · No account required')}</p><a href="https://github.com/DeenV0/DeenV0.github.io/blob/main/exam/RESEARCH.md">${t('Thiết kế và kiểm thử','Design and evaluation')} ↗</a></div>`
+ const copy=editor(bank.items)
+ const sample=check.conflicts[0]
+ const choice=bank.items[sample[0]].key
+ function showBank(){
+  const status=audit(copy.items)
+  const available=cleanPool(copy.items).items.length
+  const fixed=copy.undoable
+  $('#keyCase').innerHTML=sample.map(i=>copy.items[i]).map(q=>`<div class="keyrow"><b>${t('Đề','Set')} ${e(q.paper)}</b>${q.opts.map((o,i)=>`<span class="${'ABC'[i]===q.key?'chosen':''}">${'ABC'[i]} · ${e(o)}</span>`).join('')}</div>`).join('')+
+   `<p>${status.conflicts.length} ${t('nhóm mâu thuẫn',status.conflicts.length===1?'conflicting group':'conflicting groups')} · ${status.duplicates.length} ${t('nhóm trùng',status.duplicates.length===1?'duplicate group':'duplicate groups')} · ${status.missing.length} ${t('câu thiếu khóa','missing key')}</p>
+   <p class="note">${fixed?t('Đề 01 giữ B, đề 02 đổi từ B sang C. Cả hai đều chỉ đến 6. ','Set 01 keeps B. Set 02 changes from B to C. Both now point to 6. '):''}<strong>${available}/${copy.items.length} ${t('câu dùng được khi lọc trùng, thiếu và mâu thuẫn.','eligible after filtering conflicts, missing keys and repeats.')}</strong></p>`
+  $('#mapKey').textContent=fixed?t('↶ Hoàn tác','↶ Undo'):t('Chọn 6 cho cả hai đề','Use 6 in both sets')
+ }
+ $('#mapKey').onclick=()=>{
+  if(copy.undoable)copy.undo()
+  else copy.apply(plan(copy.items,sample[0],choice,true))
+  showBank()
+ }
+ showBank()
  function highlight(i){
   for(const btn of main.querySelectorAll('[data-q]'))btn.setAttribute('aria-pressed',String(+btn.dataset.q===i))
   const q=a.items[i]

@@ -1,6 +1,7 @@
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from threading import Thread
 from learning_ui import check_learning,check_saved
+from repair_ui import check_repair
 import subprocess, sys, json
 subprocess.run([sys.executable,'exam-server/evaluate.py'], check=True)
 from pathlib import Path
@@ -25,6 +26,7 @@ with sync_playwright() as pw:
             assert p.locator("h1").inner_text() and p.locator("main a").count()
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
     check_learning(browser,f'http://127.0.0.1:{srv.server_port}/exam/')
+    check_repair(browser,f'http://127.0.0.1:{srv.server_port}/exam/')
     # Simulate the custom domain and OAuth return without contacting Google.
     import mimetypes
     account=None

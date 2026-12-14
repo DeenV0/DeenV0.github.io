@@ -5,7 +5,7 @@ import {norm} from './core.mjs'
 export const escapeText=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 
 // No item is mutated or automatically removed, even for a contradictory key.
-export function renderAudit(root,items){
+export function renderAudit(root,items,open){
  const {conflicts,duplicates,missing}=audit(items)
  const suspect=new Set(conflicts.flat().map(i=>items[i].id))
  const issues=conflicts.length+duplicates.length+missing.length
@@ -32,6 +32,12 @@ export function renderAudit(root,items){
    report.push(label+'\n'+record)
    const entry=document.createElement('p')
    entry.textContent=record
+   if(open){
+    const edit=document.createElement('button')
+    edit.textContent='Đối chiếu và sửa'
+    edit.onclick=()=>open(indices[0])
+    entry.append(edit)
+   }
    list.append(entry)
   }
   detail.append(list)

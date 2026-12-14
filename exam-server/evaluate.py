@@ -11,9 +11,18 @@ ROOT = Path(__file__).resolve().parents[1]
 NODE = """
 import {readFileSync} from 'node:fs'
 import {analyze} from './exam/focus.mjs'
+import {plan,editor} from './exam/repair.mjs'
 import {audit} from './exam/audit.mjs'
 const cases = JSON.parse(readFileSync(0, 'utf8'))
 console.log(JSON.stringify(cases.map(([task, input]) => {
+  if (task === 'repair') {
+    const edit = editor(input.rows)
+    const patch = plan(edit.items, 0, input.key, true)
+    edit.apply(patch)
+    const keys = edit.items.map(q=>q.key)
+    edit.undo()
+    return {keys, restored: JSON.stringify(edit.items)===JSON.stringify(input.rows)}
+  }
   if (task === 'audit') {
     const {conflicts, duplicates, missing} = audit(input)
     return {conflicts, duplicates, missing}
@@ -104,6 +113,12 @@ def cases():
             expected = dict(duplicates=[[0, 2]], conflicts=[], missing=[6])
             expected["duplicates" if j == 0 else "conflicts"].append([1, 3])
             yield "audit", f"permutation {i} / {choice}", bank, expected
+            # Two papers need the same content, a different passage must stay untouched.
+            rows = [item(0, "Màu nào?", colors, "", "I"),
+                    item(1, "Màu nào?", perm, "B", "I"),
+                    item(2, "Màu nào?", perm, "B", "II")]
+            yield "repair", f"remap {i} / {choice}", dict(rows=rows, key=letters[j]), dict(
+                keys=[letters[j], letters[perm.index(choice)], "B"], restored=True)
     yield "audit", "unique", [item(0, "Số?", ["1", "2"], "A")], dict(
         duplicates=[], conflicts=[], missing=[])
     # Canonically equivalent Vietnamese text is still the same question.
@@ -135,7 +150,7 @@ def main():
     if len(results) != len(fixtures):
         raise SystemExit("Unexpected number of results")
     failed = 0
-    for kind in ("focus", "audit"):
+    for kind in ("focus", "audit", "repair"):
         total = passed = 0
         for (task, label, _, expected), actual in zip(fixtures, results):
             if task != kind:

@@ -4,6 +4,9 @@ import * as pages from './viewer.mjs'
 import * as cloud from './cloud.mjs'
 import {analyze,compare,confidenceAt,levels,setAnswer} from './focus.mjs'
 import {renderAudit,confidenceControls,renderInsights,escapeText as e} from './insights.mjs'
+import {editor,cleanPool,fillMissing} from './repair.mjs'
+import {repairUI} from './repair-ui.mjs'
+import {audit} from './audit.mjs'
 import {example} from './examples.mjs'
 const $=s=>document.querySelector(s), app=$('#app'), dlg=$('#dialog')
 const unique=a=>[...new Set(a)]
@@ -19,11 +22,14 @@ function confirmBox(title,msg,cb){
 }
 let original=null,bank,name='',s=null,pos=0,interval,loading=false,filter='all'
 const running=()=>s&&!s.finished
-window.addEventListener('beforeunload',ev=>{if(running()){ev.preventDefault();ev.returnValue=true}})
-$('#brand').onclick=()=>{if(!loading)running()?confirmBox('Rời bài làm','Bài chưa nộp có thể mất. Chỉ bài đã đồng bộ mới có thể mở lại.',home):home()}
+let edits=null,exported=null
+const unsaved=()=>edits&&edits.items!==exported&&edits.diff.length>0
+function leaveBank(){if(unsaved())confirmBox('Rời ngân hàng','Đáp án đã sửa trong phiên sẽ mất khi rời trang. Hãy tải Excel nếu cần giữ bản sửa.',home);else home()}
+window.addEventListener('beforeunload',ev=>{if(running()||unsaved()){ev.preventDefault();ev.returnValue=true}})
+$('#brand').onclick=()=>{if(!loading)running()?confirmBox('Rời bài làm','Bài chưa nộp có thể mất. Chỉ bài đã đồng bộ mới có thể mở lại.',home):leaveBank()}
 function top(){window.scrollTo(0,0)}
 function home(){
- original=null
+ original=null;edits=null;exported=null
  if(new URL(location.href).searchParams.has('example'))history.replaceState(null,'',location.pathname)
  clearInterval(interval);s=null;pos=0;bank=null;pages.reset();cloud.detach()
  const paths=['M4 3h16v18H4zM4 9h16M4 15h16M10 9v12','M5 3h10l4 4v14H5zM14 3v5h5M8 13h8M8 17h5','M4 5h16M12 5v15M8 20h8']
@@ -31,8 +37,8 @@ function home(){
  <p>Tạo bài luyện từ tài liệu có sẵn. Đặt giờ, làm bài và xem ngay kết quả theo đáp án của bạn.</p>
  <div class="actions"><button class="primary" id="demo">Làm thử 12 câu →</button><a href="sample.csv" download>Tải mẫu CSV ↓</a></div></div><img src="cover.svg" alt=""></section>
  <h2>Bạn có tài liệu dạng nào?</h2><div class="cols">
- ${[['Ngân hàng câu hỏi','Chọn đề có sẵn hoặc trộn câu từ bảng tính.','Excel, CSV'],['Đề giấy hoặc PDF','Giữ nguyên hình vẽ, làm trên phiếu trả lời.','PDF, JPG, PNG'],['Văn bản','Dán câu hỏi và các lựa chọn từ tài liệu.','Dán nội dung, TXT']].map(([a,b,c],i)=>`<button class="card" id="mode${i}"><svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[i]}"/></svg><strong>${a}</strong><span>${b}</span><b>${c} →</b></button>`).join('')}</div>
- <section class="showcase"><div><span class="tag">Bản thử · Không cần đăng nhập</span><h3>Cùng đúng 8/12 câu, nên ôn gì trước?</h3><p>So sánh hai cách trả lời và thử phát hiện đề có đáp án mâu thuẫn.</p></div><a class="button" href="demo/">Xem tình huống →</a></section>
+ ${[['Ngân hàng câu hỏi','Sửa đáp án, lọc câu trùng và trộn đề từ bảng tính.','Excel, CSV'],['Đề giấy hoặc PDF','Giữ nguyên hình vẽ, làm trên phiếu trả lời.','PDF, JPG, PNG'],['Văn bản','Dán câu hỏi và các lựa chọn từ tài liệu.','Dán nội dung, TXT']].map(([a,b,c],i)=>`<button class="card" id="mode${i}"><svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[i]}"/></svg><strong>${a}</strong><span>${b}</span><b>${c} →</b></button>`).join('')}</div>
+ <section class="showcase"><div><span class="tag">Bản thử · Không cần đăng nhập</span><h3>Cùng đúng 8/12 câu, nên ôn gì trước?</h3><p>So sánh hai cách ôn và thử sửa đáp án bị lệch giữa các mã đề.</p></div><a class="button" href="demo/">Xem tình huống →</a></section>
  <div class="note hint">Chế độ khách không lưu bài sau khi rời trang. Tệp của bạn được đọc trực tiếp trên trình duyệt.</div>${alertBox}
  <details><summary>Chuẩn bị tệp và đáp án</summary><p>Excel và CSV cần cột Câu hỏi, A, B, C, D và Khóa. Có thể thêm Đề, Câu, Chủ đề, Ngữ liệu, Giải thích. Để trống các phương án nếu là câu trả lời ngắn. Ghi đáp án ngắn vào Khóa. Mỗi câu chọn một phương án.</p>
  <p>Với ảnh hoặc PDF, chuẩn bị đáp án dạng 1A 2B 3C. Không có khóa vẫn có thể luyện, chưa tính điểm. Khi đề có công thức hoặc hình, ưu tiên giữ đề gốc.</p>
@@ -52,7 +58,7 @@ function input(mode){
  <label class="drop">Chọn tệp hoặc kéo thả vào đây<input id="file" type="file" ${paper?'multiple':''} accept="${['.xlsx,.csv','.pdf,.png,.jpg,.jpeg','.txt'][mode]}"><small>${['XLSX hoặc CSV UTF-8 · 5 MB · 2.000 câu · 20 trang tính · Chỉ dùng giá trị tĩnh','1 PDF tối đa 50 trang hoặc 10 ảnh · tổng 20 MB','TXT · 500.000 ký tự'][mode]}</small></label>
  <div id="extra"></div>${alertBox}</section></div>`
  $('#back').onclick=()=>{if(!loading)home()}
- if(mode===0)$('#extra').innerHTML='<p>Đặt tên cột trong 20 dòng đầu của Excel. Với CSV, dùng dòng đầu cho tên cột.</p><a href="sample.csv" download>Tải bảng mẫu ↓</a>'
+ if(mode===0)$('#extra').innerHTML='<p>Đặt tên cột trong 20 dòng đầu của Excel. Với CSV, dùng dòng đầu cho tên cột.</p><a href="sample.csv" download>Tải bảng mẫu ↓</a> · <a href="?example=bank">Thử sửa đáp án trên đề mẫu →</a>'
  if(mode===2){
   $('#extra').innerHTML=`<label>Mỗi phương án một dòng<textarea rows="9" id="paste" placeholder="Câu 1. 2 + 3 bằng bao nhiêu?&#10;A. 4&#10;B. 5&#10;Đáp án: B&#10;&#10;Câu 2. …"></textarea></label><button id="convert" class="primary">Kiểm tra câu hỏi</button>`
   $('#convert').onclick=()=>{try{name='Văn bản';bank=pasted($('#paste').value);configure()}catch(x){error(x)}}
@@ -122,30 +128,62 @@ function paperSetup(){
 function configure(){
  const papers=unique(bank.items.map(q=>q.paper)),topics=unique(bank.items.map(q=>q.topic).filter(Boolean))
  app.innerHTML=`<div class="narrow">${back}<section class="panel stack"><span class="tag">${bank.items.length} câu · ${papers.length} đề · ${topics.length} chủ đề</span><h2>${e(name)}</h2>
- <div id="audit"></div>
+ <div id="audit"></div><div id="repair"></div>
  <label>Cách tạo đề<select id="mode"><option value="original">Giữ nguyên đề</option>${bank.ca?'<option value="matrix">Tạo đề mới theo ma trận CA4</option>':''}<option value="mix">Trộn câu từ ngân hàng</option></select></label>
  <label id="paperLabel">Mã đề<select id="paper">${opts(papers)}</select></label>
- <div id="mix" hidden><label>Chủ đề<select id="topic"><option value="">Tất cả chủ đề</option>${opts(topics)}</select></label><label>Số câu<input type="number" id="size" value="${Math.min(bank.items.length,20)}"></label><p class="hint">Giữ nguyên nhóm ngữ liệu. Khi lọc chủ đề, loại các nhóm chứa nhiều chủ đề. Đề trộn chấm trên thang 10.</p></div>
- <div class="note" id="preview"></div><div id="missing" hidden>${keyBox}</div>${timer(bank.ca?150:0)}
+ <div id="mix" hidden><label>Chủ đề<select id="topic"><option value="">Tất cả chủ đề</option>${opts(topics)}</select></label><label>Số câu<input type="number" id="size" min="1" value="${Math.min(bank.items.length,20)}"></label><label class="clean-group"><input type="checkbox" id="clean">Chỉ lấy câu có khóa, không trùng và không mâu thuẫn</label><p id="cleanNote" role="status"></p><p class="hint">Giữ nguyên nhóm ngữ liệu. Khi lọc chủ đề, loại các nhóm chứa nhiều chủ đề. Đề trộn chấm trên thang 10.</p></div>
+ <div class="note" id="preview"></div><div id="missing" hidden>${keyBox}<button id="fillBank">Xem trước và điền khóa vào ngân hàng</button><p class="hint">Nếu chỉ bấm bắt đầu làm bài, khóa nhập ở đây chỉ dùng trong lượt này.</p></div>${timer(bank.ca?150:0)}
  <div id="saveBank"></div>${alertBox}<button class="primary" id="go">Bắt đầu làm bài →</button></section></div>`
- $('#back').onclick=home;bindKey()
- const suspect=renderAudit($('#audit'),bank.items)
- let pool,mix,essay,byMatrix
- function change(){
+ $('#back').onclick=leaveBank;bindKey()
+ if(!edits||edits.items!==bank.items){edits=editor(bank.items);exported=null}
+ let pool,mix,essay,byMatrix,suspect
+ const refreshAudit=()=>{suspect=renderAudit($('#audit'),bank.items,repair.open)}
+ const repair=repairUI($('#repair'),bank,edits,items=>{
+  bank={...bank,items}
+  refreshAudit()
+  change(true)
+  cloud.bank(bank,edits.diff.length?'Bản sửa · '+name:name)
+ },snapshot=>{exported=snapshot})
+ refreshAudit()
+ $('#fillBank').onclick=()=>{
+  try{
+   const changes=fillMissing(bank.items,pool,keys($('#answerkey').value,pool.length))
+   if(!changes.length)throw Error('Không có câu trống để điền.')
+   repair.confirmFill(changes)
+  }catch(x){error(x)}
+ }
+ function change(edited=false){
+  $('#error').textContent=''
   mix=$('#mode').value==='mix';byMatrix=$('#mode').value==='matrix'
   $('#mix').hidden=!mix;$('#paperLabel').hidden=mix
   const p=$('#paper').value,t=$('#topic').value
   const skip=new Set(bank.items.filter(q=>q.ctx&&q.topic!==t).map(q=>JSON.stringify([q.paper,q.ctx])))
   pool=bank.items.filter(q=>mix?!t||q.topic===t&&!skip.has(JSON.stringify([q.paper,q.ctx])):q.paper===p)
+  const clean=mix&&$('#clean').checked
+  $('#cleanNote').textContent=''
+  if(clean){
+   const total=pool.length,cut=cleanPool(bank.items,pool)
+   pool=cut.items
+   $('#cleanNote').textContent='Dùng được '+pool.length+'/'+total+' câu. Loại '+cut.unsafe+' câu do thiếu hoặc mâu thuẫn khóa và '+cut.repeat+' câu do trùng, tính cả nhóm ngữ liệu đi kèm.'
+  }
+  if(mix){
+   const size=$('#size')
+   if(+size.value>pool.length||+size.value<1||size.value===size.max)size.value=Math.min(pool.length,20)
+   size.max=pool.length
+  }
   if(!mix&&pool.every(q=>/^\d+$/.test(q.no)))pool.sort((a,b)=>Number(a.no)-Number(b.no))
   essay=!mix&&bank.ca?bank.writing[p]:null
   const missing=pool.filter(q=>!q.key).length
   $('#missing').hidden=mix||!missing||pool.some(q=>!q.opts.length)
-  $('#answerkey').value=''
+  if(!edited||$('#missing').hidden){
+   $('#answerkey').value=''
+   $('#keyfile').value=''
+  }
   $('#preview').innerHTML=`${byMatrix?'Chọn mã đề làm mẫu. Giữ chủ đề, mức độ, nhóm câu và bài viết của đề mẫu.<br>':''}<b>${pool.length} câu · ${pool.filter(q=>!q.opts.length).length} trả lời ngắn${essay?' · 1 tự luận':''}</b><br>${missing?missing+' câu chưa có khóa. Chưa tính điểm các câu này.':'Đã có khóa cho từng câu.'}${essay?'<br>Thang luyện tập CA4 · 70 điểm chuyên môn + 30 điểm tự chấm.':''}<details><summary>Xem trước câu đầu</summary>${e(pool[0]?.title)}</details>`
+  if(!pool.length)$('#preview').textContent='Không có câu phù hợp. Thử đổi chủ đề, bỏ bộ lọc hoặc sửa các đáp án trước.'
   $('#go').disabled=!pool.length
  }
- for(const id of ['mode','paper','topic'])$('#'+id).onchange=change
+ for(const id of ['mode','paper','topic','clean'])$('#'+id).onchange=()=>change()
  change()
  $('#go').onclick=()=>{try{
   const items=byMatrix?matrix(bank.items,pool):mix?assemble(pool,Number($('#size').value)):pool.map(q=>({...q}))
@@ -154,12 +192,18 @@ function configure(){
    a.forEach((k,i)=>{if(items[i].key&&items[i].key!==k||!items[i].opts['ABCDEF'.indexOf(k)])throw Error('Khóa xung đột ở vị trí '+(i+1));items[i].key=k})
   }
   const minutes=readTime()
-  const affected=items.filter(q=>suspect.has(q.id)).length
+  let check=suspect
+  if(!$('#missing').hidden&&$('#answerkey').value.trim()){
+   const entered=new Map(items.map(q=>[q.id,q]))
+   const all=bank.items.map(q=>entered.get(q.id)??q)
+   check=new Set(audit(all).conflicts.flat().map(i=>all[i].id))
+  }
+  const affected=items.filter(q=>check.has(q.id)).length
   if(affected){
    confirmBox('Dùng khóa hiện tại',`Có ${affected} câu trùng nội dung nhưng khác đáp án trong ngân hàng. Hãy kiểm tra tệp gốc. Nếu tiếp tục, điểm sẽ theo khóa của từng câu.`,()=>start(items,minutes,essay))
   }else start(items,minutes,essay)
  }catch(x){error(x)}}
- cloud.bank(bank,name);top()
+ cloud.bank(bank,edits.diff.length?'Bản sửa · '+name:name);top()
 }
 function start(items,minutes,essay=null,paper=false,baseline=null,roundName=''){
  if(!baseline)original=null
@@ -272,7 +316,7 @@ function results(){
  <section class="panel" id="insights"></section>
  <section class="panel"><div id="viewer"></div><div id="review"></div></section>`
  if(s.paper&&!s.receipt)pages.show($('#viewer'))
- $('#reset').onclick=home
+ $('#reset').onclick=leaveBank
  if($('#retry'))$('#retry').onclick=()=>start(s.items,s.deadline?(s.deadline-s.started)/60000:0,s.essay,s.paper,s.baseline||null,s.name)
  if($('#new'))$('#new').onclick=()=>{original=null;s=null;cloud.detach();configure()}
  if($('#apply')){
@@ -334,7 +378,7 @@ function canSignIn(){
  return !(bank||s||$('#paste')?.value||$('#answerkey')||$('#file')?.files.length) ||
   confirm('Đăng nhập sẽ rời trang và xóa bài khách chưa lưu. Hãy tải kết quả trước nếu cần. Tiếp tục?')
 }
-cloud.init({canSignIn,refresh:()=>{if(s)cloud.attach(s);else if(bank)cloud.bank(bank,name)},popup,close:()=>dlg.close(),busy:running,home,restore:(kind,data,title)=>{
+cloud.init({canSignIn,refresh:()=>{if(s)cloud.attach(s);else if(bank)cloud.bank(bank,edits?.diff.length?'Bản sửa · '+name:name)},popup,close:()=>dlg.close(),busy:running,home,restore:(kind,data,title)=>{
  home();name=title
  if(kind==='bank'){bank=data;configure()}
  else{s=data;if(s.finished){filter='all';results()}else run()}
