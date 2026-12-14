@@ -1,8 +1,17 @@
-# ExamLab 1.0 · Vietnamese self-study
+# ExamLab 1.1 · Vietnamese self-study
 
-[Try as a guest](https://kaivo.info.vn/exam/) · [CSV template](https://kaivo.info.vn/exam/sample.csv) · [Deployment](../exam-server/README.md)
+[Interactive demo (EN)](https://exam.kaivo.info.vn/demo/?lang=en) · [Product research and evaluation](RESEARCH.md) · [Try as a guest](https://exam.kaivo.info.vn/) · [CSV template](https://kaivo.info.vn/exam/sample.csv) · [Deployment](../exam-server/README.md)
 
 Practice from a structured question bank or use the original page next to a numbered answer sheet. A numeric score is shown only when there is an answer key. This is a practice tool, not a proctored exam. Browser code has access to the answer key.
+
+## Điểm mới trong 1.1
+
+[Quyết định sản phẩm và kế hoạch thử nghiệm](KE-HOACH.md)
+
+- [So sánh hai bài cùng đúng 8/12 câu](https://exam.kaivo.info.vn/demo/) và [xem ví dụ ngân hàng có khóa khác nhau](https://exam.kaivo.info.vn/?example=bank). Dữ liệu đều là giả lập.
+- Sau khi nhập bảng hoặc văn bản, mở báo cáo để đối chiếu nhóm trùng, mã đề, đáp án và câu thiếu khóa. Hãy kiểm tra tệp gốc trước khi tiếp tục nếu có mâu thuẫn.
+- Sau khi trả lời, bạn có thể chọn Đoán, Phân vân hoặc Chắc chắn. Đổi câu trả lời sẽ xóa mức đã chọn. Điểm vẫn tính theo khóa.
+- Nộp bài, chọn nhóm và giới hạn số câu muốn ôn. Khi hoàn thành vòng mới, so sánh trên cùng tập câu đã chấm. Muốn giữ cả hai lượt trên tài khoản, hãy lưu từng lượt riêng.
 
 ## Hướng dẫn nhanh
 

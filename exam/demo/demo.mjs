@@ -10,7 +10,7 @@ const main=$('#case')
 if(en){
  document.documentElement.lang='en'
  document.title='ExamLab · Same score, different review'
- $('#open').textContent='Open ExamLab (VI) →'
+ $('#open').textContent='Try app (VI) →'
  $('#lang').textContent='VI'
  $('#lang').href='?lang=vi'
 }
@@ -19,6 +19,11 @@ const label={
  trap:t('Chắc nhưng sai','Confident error'),wrong:t('Sai khác','Other error'),
  fragile:t('Đoán đúng','Correct guess'),solid:t('Chắc và đúng','Confident and correct')
 }
+const englishAnswers=[
+ ['8','8'],['Yes','No'],['Optional','Optional'],['32','32'],['4','5'],
+ ['Lưu bản nháp','Lưu bản nháp'],['0.08','0.08'],['Yes','Insufficient evidence'],
+ ['Decrease','Decrease'],['70','60'],['Thursday','Thursday'],['Backup','Backup']
+]
 const prompts=[
  'Find the median of 2, 5, 8, 10 and 12.', 'Do 12 page views guarantee 12 distinct visitors?',
  'Which English word means “tùy chọn”?', '36 samples, 4 damaged. How many remain?',
@@ -37,15 +42,15 @@ function render(a,bank){
  const check=audit(bank.items)
  main.innerHTML=`
  <div class="intro"><span class="tag">${t('Tình huống mô phỏng · 2 người học','Interactive demo · 2 simulated learners')}</span>
- <h1>${t('Cùng đúng 8/12 câu.','Both scored 8/12.')} <em>${t('Ôn gì trước?','What comes first?')}</em></h1>
+ <h1>${t('Cùng đúng 8/12 câu.','Both scored 8/12.')} <em>${t('Ôn gì trước?','What to review?')}</em></h1>
  <p>${t('An và Minh chọn giống nhau ở cả 12 câu. Trước khi nộp, mỗi người cho biết mình chắc đến đâu. Chọn một số để so sánh.','An and Minh gave the same 12 answers. They rated their confidence before seeing the key. Pick a question to compare their priorities.')}</p></div>
  <div class="legend">${Object.entries(label).map(([k,v])=>`<span class="${k}">${v}</span>`).join('')}</div>
  <div class="duo">${profiles.map(({s,groups,queue,types,name,key})=>`<section class="panel learner">
  <div class="row"><h2>${name}</h2><strong>${grade(s).right}/12</strong></div>
  <div class="cells">${types.map((k,i)=>`<button class="${k}" data-q="${i}" aria-label="${name} · ${i+1} · ${label[k]}">${i+1}</button>`).join('')}</div>
- <p>${groups.trap.length} ${t('câu chắc nhưng sai','confident errors')} · ${groups.fragile.length} ${t('câu đoán đúng','correct guesses')}</p>
+ <p>${groups.trap.length} ${t('câu chắc nhưng sai','confident errors')} · ${groups.fragile.length} ${t('câu đoán đúng',groups.fragile.length===1?'correct guess':'correct guesses')}</p>
  <div class="order"><b>${t('Ôn trước','First up')}</b>${queue.map(r=>`<span>${r.index+1}</span>`).join('')}</div>
- <a class="button" href="../?example=${key}">${t('Xem bài của '+name,'Try '+name+'’s report (VI)')} →</a></section>`).join('')}</div>
+ <a class="button" href="../?example=${key}">${t('Xem bài của '+name,'View '+name+'’s report (VI)')} →</a></section>`).join('')}</div>
  <section class="panel detail" aria-live="polite"></section>
  <p class="hint">${t('Thứ tự ưu tiên thay đổi theo độ tự tin. Điểm chỉ phụ thuộc vào đáp án. Luyện lại đúng ngay chưa chứng minh bạn ghi nhớ lâu dài.','Confidence changes the review order. Only the answers determine the score. Immediate retests cannot establish long-term retention.')}</p>
  <section class="panel quality"><span class="tag">${t('Một bước trước khi chấm','Before grading')}</span>
@@ -57,13 +62,23 @@ function render(a,bank){
  <div class="row evidence"><p>${t('Dữ liệu mô phỏng · Không cần đăng nhập','Synthetic data · No account required')}</p><a href="https://github.com/DeenV0/DeenV0.github.io/blob/main/exam/RESEARCH.md">${t('Thiết kế và kiểm thử','Design and evaluation')} ↗</a></div>`
  function highlight(i){
   for(const btn of main.querySelectorAll('[data-q]'))btn.setAttribute('aria-pressed',String(+btn.dataset.q===i))
+  const q=a.items[i]
+  const answer=value=>q.opts.length?q.opts['ABCDEF'.indexOf(value)]:value
+  const [given,correct]=en?englishAnswers[i]:[answer(a.answers[i]),answer(q.key)]
   $('.detail').innerHTML=`<span class="tag">${t('Câu','Question')} ${i+1}</span><h3>${e(en?prompts[i]:a.items[i].title)}</h3>
+  <p>${t('Cả hai chọn','Both answered')} <strong>${e(given)}</strong> · ${t('Đáp án','Key')} <strong>${e(correct)}</strong></p>
   <div class="duo">${profiles.map(({name,queue,types})=>{
    const rank=queue.findIndex(r=>r.index===i)
    return `<div><strong>${name}</strong> · ${label[types[i]]}<br><b>${rank<0?t('Không xếp ôn','Outside the queue'):t('Ôn thứ ','Review #')+(rank+1)}</b></div>`
   }).join('')}</div>`
  }
- main.onclick=ev=>{const cell=ev.target.closest('[data-q]');if(cell)highlight(+cell.dataset.q)}
+ main.onclick=ev=>{
+  const cell=ev.target.closest('[data-q]')
+  if(!cell)return
+  highlight(+cell.dataset.q)
+  const detail=$('.detail')
+  if(ev.detail>0 && detail.getBoundingClientRect().bottom>innerHeight)detail.scrollIntoView({block:'nearest'})
+ }
  highlight(1)
 }
 Promise.all([example('A'),example('bank')]).then(data=>render(...data)).catch(()=>{

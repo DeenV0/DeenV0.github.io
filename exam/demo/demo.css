@@ -42,3 +42,13 @@ em{font-style:normal;color:var(--v)}
  .keyrow{font-size:13px}
  .keyrow span{padding:6px 2px}
 }
+
+.detail p{color:#e2ddff}
+.detail{scroll-margin-block:12px}
+.intro h1{font-size:clamp(31px,4.1vw,45px);text-wrap:balance}
+@media(max-width:430px){
+ header .button{font-size:13px;padding:7px 9px}
+ header .brand{gap:5px}
+ .detail .duo{gap:8px}
+ .intro p,.learner p{font-size:14px}
+}

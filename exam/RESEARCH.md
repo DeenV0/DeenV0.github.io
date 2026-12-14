@@ -1,0 +1,83 @@
+# ExamLab 1.1 · Same score, different review
+
+[Try the interactive case in English](https://exam.kaivo.info.vn/demo/?lang=en) · [Bản tiếng Việt](https://exam.kaivo.info.vn/demo/) · [Kế hoạch thử nghiệm](KE-HOACH.md) · [Open the app](https://exam.kaivo.info.vn/) · [Evaluation code](../exam-server/evaluate.py)
+
+**Product question** — How can a learner tell which answers deserve attention when a score can hide both a misconception and a lucky guess? What if the imported key itself is inconsistent?
+
+This is a self-study app for people bringing their own question banks. A guest can run the entire example without Google login. The scoring and recommendation logic runs in JavaScript in the browser. Python checks the decisions against independently labelled examples. No model, training data, analytics tracker or paid API is required.
+
+## A 60-second walkthrough
+
+1. [Compare two simulated attempts](https://exam.kaivo.info.vn/demo/?lang=en). An and Minh both answer 8 of 12 correctly, with identical responses. Select question 2. An was certain 12 page views implied 12 different people. Minh made the same error but expressed doubt. The item moves from first to third in the queue.
+2. Select question 3. An guessed correctly and gets another chance to practise. Minh was confident and correct. Open An's report, keep only **Chắc nhưng sai** (confident errors) and click **Luyện lại 2 câu**. The report and practice screens are in Vietnamese.
+3. Choose B on both original questions 2 and 8, then submit. The paired result changes from 0/2 to 2/2 on those two items. Return to the first attempt to see that its original score is intact. This is a worked example with known keys.
+4. [Inspect a five-row bank](https://exam.kaivo.info.vn/?example=bank). Look for one conflicting group, one duplicate group and one missing key. [Download the CSV](demo/audit.csv), change question 1 on paper 02 from B to C, reimport, and observe the conflict become a duplicate.
+
+## Product research · 15 December 2026
+
+A desk review of public product documentation informed the decisions below. Features may differ by plan or release. This comparison does not establish exclusivity or product superiority.
+
+| Product and primary source | Documented behaviour | Decision for ExamLab |
+|---|---|---|
+| [Azota](https://docs.azota.vn/docs/huong-dan-su-dung/de-thi/) | Import exam documents and build a test matrix | Put a quality report in front of the existing paper and matrix selectors, where people can still fix the file. |
+| [Wayground](https://help.wayground.com/support/solutions/articles/158000404930-navigate-session-settings) and [its flashcards](https://help.wayground.com/support/solutions/articles/158000405018-revisit-a-completed-session-with-flashcards) | Configurable retries and post-session flashcard review | Capture optional confidence while the answer is still hidden. Explain the next selection one item at a time. |
+| [Moodle](https://docs.moodle.org/502/en/Using_certainty-based_marking) | Certainty can affect the mark and the cost of a mistake | Keep the existing grading rules stable. Use confidence only for review. |
+| [Quizlet Learn](https://help.quizlet.com/hc/en-us/articles/360030986971-Studying-with-Learn) | Personalised paths and a retyping option for missed items | Offer a small queue the learner can inspect and change without historical data. |
+| [Anki](https://docs.ankiweb.net/manual/studying) | Recall ratings inform future scheduling | Separate an immediate retest from delayed retention. No estimate of mastery appears after one retest. |
+
+[Butler et al. (2008)](https://pubmed.ncbi.nlm.nih.gov/18605878/) report that feedback can benefit initially correct, low-confidence answers. [Butler, Fazio and Marsh (2011)](https://pubmed.ncbi.nlm.nih.gov/21989771/) studied confidence, correction and later recurrence of errors. These findings motivate a hypothesis. They do not validate the priority order below for ExamLab learners.
+
+## Decisions an engineer can inspect
+
+### 1. Compare the meaning of an answer key across papers
+
+[Audit implementation](audit.mjs) · [Fixtures](../exam-server/audit.test.mjs)
+
+- The parser rejects malformed options first. Group by the tuple of prompt, shared passage and sorted options. Preserve case, symbols and internal spacing. Normalize NFC, line endings and surrounding whitespace.
+- Resolve each letter against its **original** options before sorting. Two distinct known answer texts in a group trigger a review. Missing keys are an independent signal. No answers are overwritten.
+- A group with the same letter can conflict, and a group with different letters can agree. Show paper and question numbers, and allow private text export. Confirm explicitly before practising with a flagged item.
+- With n rows and at most k = 6 choices, the grouping step uses a map and O(n k log k) option comparisons, plus string processing. There is no all-pairs question scan.
+- This check cannot find paraphrases, judge subject-matter truth or validate a wrong key repeated consistently. Option references such as “both A and B” and equivalent short answers require judgement. Paper scans with no parsed text bypass this check.
+
+### 2. Keep confidence out of the score
+
+[Grading](core.mjs) · [Selection and paired comparison](focus.mjs) · [UI](insights.mjs)
+
+Confidence is optional and resets when an answer changes. A review flag never implies a confidence level. Only answered, graded items enter the confidence bands. An unlabeled correct answer stays outside the queue. Existing saved attempts work without confidence fields.
+
+| Priority | Condition | Default |
+|---|---|---|
+| 1 | Incorrect and sure | Include |
+| 2 | Other incorrect, including unrated | Include |
+| 3 | Correct and unsure or guessed | Include |
+| 4 | Blank with a known key | Optional, selected when the other groups are empty |
+| Deferred | Missing key, unresolved short response or essay | Exclude |
+
+Within a group, preserve source order. The default cap is five. Learners can change the groups or the cap. The next round has a new ID, its own ten-point scale, and the passage on each selected item. A CA4 writing task stays in the original paper. The new test does not represent a full CA4 exam.
+
+Only the preceding per-item state and source positions accompany a retry. No recursive copy of a learner's attempt is stored. A paired comparison uses the same resolved positions on both sides. An unanswered item with a key counts as zero. The report separates corrections, successful answers to blanks and previously correct items lost. The original result is available in memory during practice. Persisting a round is an explicit action. A saved image/PDF receipt cannot reproduce a file the server never received.
+
+## Reproducible evaluation
+
+From the repository root with Node 22+ and Python 3.10+ installed, run
+
+```sh
+node exam-server/test.mjs
+python exam-server/evaluate.py
+```
+
+| Synthetic suite | Expected results matched | Coverage |
+|---|---:|---|
+| Confidence assignment | 54 / 54 | Missing confidence, manual review, mixed states, 2,000 items |
+| Question bank audit | 100 / 100 | 24 permutations × 4 keys and four additional bank fixtures |
+| Combined | 154 / 154 | Deterministic contract checks |
+
+The Python harness sends synthetic fixtures to the actual JavaScript functions over standard input. Its expected labels are authored separately. A single mismatch fails the run. The permutation cases are correlated. A perfect fixture score cannot estimate performance on unseen files. [Browser regression tests](../exam-server/learning_ui.py) exercise the guest flow and simulated account storage. [CI](https://github.com/DeenV0/DeenV0.github.io/actions/workflows/examlab.yml) also checks the schema in a disposable PostgreSQL instance. No real student data or production credentials are used.
+
+## What would change the decision?
+
+- **File review.** Ask consenting contributors for de-identified examples from different subjects. Use independent labels from two reviewers, resolve disagreements and split by source bank. Report conflict precision and recall by layout, including time spent on false alerts.
+- **Study value.** Compare wrong-only practice with the proposed queue. Randomize at learner level, keep feedback and practice budgets equal, and test a predefined common item set seven days later. Track follow-up completion alongside accuracy and confidence coverage. An immediate score increase alone is insufficient.
+- **Next experiment.** Test a repair preview for ambiguous imports before building an OCR pipeline. Measure corrected questions per minute and key alignment on held-out pages. Uncertain rows should remain ungraded pending confirmation.
+
+No production user study has been conducted. The public comparison contains synthetic attempts only.

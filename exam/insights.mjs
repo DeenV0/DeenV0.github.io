@@ -76,7 +76,7 @@ export function renderInsights(root,s,g,begin,inspect,back){
  const uncertain=groups.fragile.length
  const selected=new Set(available.filter(k=>k!=='blank'))
  if(!selected.size&&groups.blank.length)selected.add('blank')
- const heading=groups.trap.length?'Ôn trước những câu bạn tưởng đã chắc':uncertain?'Kiểm tra lại những câu đúng khi còn phân vân':available.length?'Chọn câu cần luyện lại':pending?'Hoàn tất chấm điểm để xem gợi ý':'Bạn đã trả lời đúng tất cả các câu có khóa'
+ const heading=s.receipt?'Độ chắc chắn khi trả lời':groups.trap.length?'Ôn trước những câu bạn tưởng đã chắc':uncertain?'Kiểm tra lại những câu đúng khi còn phân vân':available.length?'Chọn câu cần luyện lại':pending?'Hoàn tất chấm điểm để xem gợi ý':'Bạn đã trả lời đúng tất cả các câu có khóa'
  const stats=Object.entries(bands).filter(([,b])=>b.total).map(([k,b])=>`<div class="band"><span>${levels[k]}</span><span class="track"><span style="width:${100*b.right/b.total}%"></span></span><b>${b.right}/${b.total} đúng</b></div>`).join('')
  root.innerHTML=`${delta?`<div class="comparison"><span class="tag">So với lượt trước · Cùng ${delta.count} câu đã chấm</span>
  ${delta.count?`<h2>${delta.before}/${delta.count} → ${delta.after}/${delta.count} câu đúng</h2>
