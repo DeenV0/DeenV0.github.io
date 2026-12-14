@@ -79,7 +79,9 @@ def browser_check(browser,base,live):
  if live:
   with browser.new_page() as p:
    r=p.request.get(base+'sitemap.xml')
-   assert r.ok and len(ET.fromstring(r.body()))==17
+   def locations(root):
+    return sorted(el.text for el in root.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc'))
+   assert r.ok and locations(ET.fromstring(r.body()))==locations(ET.parse('sitemap.xml').getroot())
  print('SEO routes passed',base)
 
 if __name__=='__main__':static_check()
