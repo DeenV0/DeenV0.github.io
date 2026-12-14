@@ -150,7 +150,7 @@ def check_ca4(browser,url):
         opts:i<54?['0','1']:[],key:i<54?'B':String(i),why:''
       }))
       const rubric=Array.from({length:5},(_,i)=>['Mục '+i,'6','Tiêu chí'])
-      const writing={'01':{prompt:'Đoạn văn\\\\n\\\\nBài viết',guide:'Gợi ý',rubric}}
+      const writing={'01':{prompt:'Đoạn văn\\n\\nBài viết',guide:'Gợi ý',rubric}}
       const file=await checkedWorkbook({items,ca:true,writing},[])
       return file.size
     }""")

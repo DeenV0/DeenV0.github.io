@@ -1,8 +1,19 @@
-# ExamLab 1.1 · Vietnamese self-study
+# ExamLab 1.2 · Vietnamese self-study
 
 [Interactive demo (EN)](https://exam.kaivo.info.vn/demo/?lang=en) · [Product research and evaluation](RESEARCH.md) · [Try as a guest](https://exam.kaivo.info.vn/) · [CSV template](https://kaivo.info.vn/exam/sample.csv) · [Deployment](../exam-server/README.md)
 
 Practice from a structured question bank or use the original page next to a numbered answer sheet. A numeric score is shown only when there is an answer key. This is a practice tool, not a proctored exam. Browser code has access to the answer key.
+
+## Sửa khóa và trộn đề trong 1.2
+
+[Thử sửa 24 mã đề](https://exam.kaivo.info.vn/?example=shuffle) · [Tệp gốc để đối chiếu](demo/24-ma-de.csv)
+
+1. Nhập ngân hàng Excel, CSV hoặc dán văn bản. Bấm **Kiểm tra và sửa đáp án**. Với bộ mẫu, chọn **6** cho câu trung vị. Xem 18 dòng đổi khóa trước khi xác nhận. Nếu chỉ muốn sửa mã đề hiện tại, bỏ chọn ghép theo nội dung.
+2. Có thể sửa từng câu, tìm theo ID, chọn câu thiếu khóa hoặc dán toàn bộ khóa theo thứ tự trong một đề trắc nghiệm. Khi dán, chỉ những câu còn trống mới được điền. Nếu một đáp án đã biết không khớp, hãy kiểm tra mã đề trước.
+3. **Hoàn tác** và **Làm lại** hoạt động theo lượt trong phiên. **Tải Excel** xuất bản mới có đáp án và bảng thay đổi so với bản nhập. Tệp gốc giữ nguyên. Tệp mới chỉ gồm các trường đã đọc, không sao chép bố cục, ảnh hay trang tính tùy chỉnh. Giữ bản mới riêng tư.
+4. Khi trộn đề, bật **Chỉ lấy câu có khóa, không trùng và không mâu thuẫn**. Nếu một câu trong cùng ngữ liệu không đủ điều kiện, cả nhóm được bỏ qua. Bạn vẫn có thể dùng đề gốc.
+
+Việc sửa yêu cầu ngân hàng đã đọc được. Hình và PDF vẫn dùng phiếu trả lời riêng. Hãy đối chiếu kiến thức và lời giải trước khi chấp nhận. Việc đối chiếu tự động chỉ kiểm tra tính nhất quán của khóa.
 
 ## Điểm mới trong 1.1
 
