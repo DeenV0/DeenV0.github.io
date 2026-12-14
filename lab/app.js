@@ -286,13 +286,13 @@ function loadVietnameseChallenge(cases){
   $('#backCase').onclick=()=>jump(pos-1)
   $('#nextCase').onclick=()=>jump(pos+1)
   $('#jump').onchange=e=>jump(+e.target.value)
-  $('#downloadVotes').onclick=()=>download('vi-challenge.jsonl',records().map(x=>JSON.stringify(x)).join('\\n')+'\\n')
+  $('#downloadVotes').onclick=()=>download('vi-challenge.jsonl',records().map(x=>JSON.stringify(x)).join('\n')+'\n')
   if(!revealed)$('#reveal').onclick=()=>{revealed=true;jump(0)}
   $('#peer').onchange=async e=>{
    const input=e.target,f=input.files[0];if(!f)return
    try{
     if(f.size>2000000)throw Error()
-    const other=(await f.text()).trim().split(/\\r?\\n/).map(x=>JSON.parse(x))
+    const other=(await f.text()).trim().split(/\r?\n/).map(x=>JSON.parse(x))
     if(!input.isConnected)return
     const match=agreement(records(),other)
     if(other.length!==total||!match.includes('/'+total+' ·'))throw Error()
