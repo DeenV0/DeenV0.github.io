@@ -283,7 +283,15 @@ function results(){
  review()
 }
 home()
-cloud.init({refresh:()=>{if(s)cloud.attach(s);else if(bank)cloud.bank(bank,name)},popup,close:()=>dlg.close(),busy:running,home,restore:(kind,data,title)=>{
+function canSignIn(){
+ if(loading||running()){
+  popup('<h2>Giữ bài hiện tại</h2><p>Hãy đợi tệp đọc xong hoặc nộp bài trước khi đăng nhập. Đăng nhập sẽ chuyển trang trong tab này.</p>')
+  return false
+ }
+ return !(bank||s||$('#paste')?.value||$('#answerkey')||$('#file')?.files.length) ||
+  confirm('Đăng nhập sẽ rời trang và xóa bài khách chưa lưu. Hãy tải kết quả trước nếu cần. Tiếp tục?')
+}
+cloud.init({canSignIn,refresh:()=>{if(s)cloud.attach(s);else if(bank)cloud.bank(bank,name)},popup,close:()=>dlg.close(),busy:running,home,restore:(kind,data,title)=>{
  home();name=title
  if(kind==='bank'){bank=data;configure()}
  else{s=data;if(s.finished){filter='all';results()}else run()}

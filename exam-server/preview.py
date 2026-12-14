@@ -21,4 +21,28 @@ with sync_playwright() as pw:
             p.goto(f"http://127.0.0.1:{srv.server_port}/exam/{slug}/")
             assert p.locator("h1").inner_text() and p.locator("main a").count()
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    # Simulate the custom domain and OAuth return without contacting Google.
+    import mimetypes
+    def serve(route):
+        path=route.request.url.split('exam.kaivo.info.vn/')[-1].split('?')[0]
+        if path=='api/session':
+            route.fulfill(json={'ready':True,'user':None})
+        elif path=='api/login':
+            route.fulfill(content_type='text/html',body='<script>location.replace("/?login=cancel")</script>')
+        else:
+            target=Path('exam')/(path+'index.html' if not path or path.endswith('/') else path)
+            route.fulfill(path=target,content_type=mimetypes.guess_type(str(target))[0] or 'application/octet-stream')
+    p=browser.new_page()
+    p.route('https://exam.kaivo.info.vn/**',serve)
+    p.set_default_timeout(6000)
+    p.goto(f'http://127.0.0.1:{srv.server_port}/vi/')
+    p.locator('a[href="https://exam.kaivo.info.vn/"]').first.click()
+    p.click('#signin')
+    p.get_by_text('Đã hủy đăng nhập.',exact=True).wait_for()
+    assert p.url=='https://exam.kaivo.info.vn/' and len(p.context.pages)==1
+    p.click('#demo')
+    p.wait_for_selector('#nav')
+    p.click('#signin')
+    p.wait_for_selector('dialog[open]')
+    assert len(p.context.pages)==1 and p.locator('#nav').count()
     browser.close()

@@ -111,21 +111,30 @@ function eraseAccount(){
  }
 }
 function login(){
- const popup=window.open('/api/login','examlogin','width=520,height=720')
- if(!popup){status('Cho phép cửa sổ đăng nhập để giữ bài.');return}
- const watcher=setInterval(async()=>{
-  if(!popup.closed)return
-  clearInterval(watcher)
-  try{
-   const info=await api('session')
-   if(!info.user)throw Error('Chưa đăng nhập.')
-   user=info.user;account();status('Đã đăng nhập. Chọn lưu để đồng bộ.')
-   ui.refresh()
-  }catch(x){status(x.message)}
- },800)
+ if(ui.canSignIn())location.assign('/api/login')
 }
 export async function init(callbacks){
  ui=callbacks;$('#account').textContent='Chế độ khách'
  if(!enabled)return
- try{const info=await api('session');if(info.ready){user=info.user;account();ui.refresh()}}catch{status('Đang dùng chế độ khách')}
+ const url=new URL(location.href)
+ const result=url.searchParams.get('login')
+ if(result){
+  url.searchParams.delete('login')
+  history.replaceState(null,'',url.pathname+url.search+url.hash)
+ }
+ try{
+  let info=await api('session')
+  // A new KV session can take a moment to reach the next request.
+  if(result==='done'&&!info.user){
+   for(const delay of [400,1000,2000]){
+    await new Promise(resolve=>setTimeout(resolve,delay))
+    info=await api('session')
+    if(info.user)break
+   }
+  }
+  if(info.ready){
+   user=info.user;account();ui.refresh()
+   if(result&&!user)status(result==='cancel'?'Đã hủy đăng nhập.':'Chưa nhận được phiên. Hãy tải lại trang hoặc đăng nhập lại.')
+  }
+ }catch{status('Đang dùng chế độ khách')}
 }

@@ -21,6 +21,12 @@ export async function onRequest({request:req,env}){
   if(!row.user?.id||!row.access_token||!row.refresh_token)return null
   return {user:{id:row.user.id,email:row.user.email},access:row.access_token,refresh:row.refresh_token,expires:Date.now()+row.expires_in*1000}
  }
+ function finishLogin(result,id){
+  const headers=new Headers({location:origin+'/?login='+result,'cache-control':'private, no-store','referrer-policy':'no-referrer'})
+  if(id)headers.append('set-cookie',cookie('sid',id))
+  headers.append('set-cookie',cookie('pkce','','; Max-Age=0'))
+  return new Response(null,{status:303,headers})
+ }
  try{
   if(path==='/api/login'&&req.method==='GET'){
    const verifier=secret()
@@ -30,16 +36,13 @@ export async function onRequest({request:req,env}){
   }
   if(path==='/api/callback'&&req.method==='GET'){
    const verifier=value('pkce'),code=url.searchParams.get('code')
-   if(!code||!verifier)return fail(401)
+   if(!code||!verifier)return finishLogin(url.searchParams.get('error')==='access_denied'?'cancel':'failed')
    const session=await exchange({auth_code:code,code_verifier:verifier})
-   if(!session)return fail(401)
+   if(!session)return finishLogin('failed')
    session.loginAt=Date.now()
-   const id=secret(),nonce=secret()
+   const id=secret()
    await sessions.put(id,JSON.stringify(session),{expirationTtl:86400})
-   const headers=new Headers({'content-type':'text/html; charset=utf-8','cache-control':'private, no-store','referrer-policy':'no-referrer','content-security-policy':"default-src 'none'; script-src 'nonce-"+nonce+"'"})
-   headers.append('set-cookie',cookie('sid',id))
-   headers.append('set-cookie',cookie('pkce','','; Max-Age=0'))
-   return new Response('<p>Đăng nhập thành công. Bạn có thể đóng cửa sổ này.</p><script nonce="'+nonce+'">window.close()</script>',{headers})
+   return finishLogin('done',id)
   }
   const session=sid&&/^[A-Za-z0-9_-]{43}$/.test(sid)?await sessions.get(sid,'json'):null
   if(path==='/api/logout'&&req.method==='POST'){
@@ -102,5 +105,5 @@ export async function onRequest({request:req,env}){
   headers.Prefer='resolution=merge-duplicates,return=minimal'
   const result=await fetch(api,{headers,method:'POST',body:JSON.stringify({id:x.id,owner,kind:x.kind,name:x.name,data:x.data,updated_at:new Date().toISOString()})})
   return result.ok?json({ok:true}):fail(403)
- }catch{return fail(502)}
+ }catch{return path==='/api/callback'?finishLogin('failed'):fail(502)}
 }

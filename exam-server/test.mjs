@@ -16,7 +16,10 @@ const env={EXAM_ORIGIN:origin,SUPABASE_URL:'https://example.test',SUPABASE_PUBLI
 const call=(path,headers={},method='GET',body)=>onRequest({env,request:new Request(origin+'/api/'+path,{headers,method,body})})
 assert.equal((await call('records')).status,401)
 assert.equal((await call('records',{},'POST')).status,403)
-assert.equal((await call('callback?code=test')).status,401)
+const rejected=await call('callback?code=test')
+assert.equal(rejected.status,303)
+assert.equal(rejected.headers.get('location'),origin+'/?login=failed')
+assert.equal((await call('callback?error=access_denied')).headers.get('location'),origin+'/?login=cancel')
 const start=await call('login')
 assert.equal(start.status,302)
 const verifier=start.headers.get('set-cookie').split(';')[0]
@@ -30,6 +33,9 @@ globalThis.fetch=async(url,init)=>{
  return Response.json([])
 }
 const cb=await call('callback?code=test',{cookie:verifier})
+assert.equal(cb.status,303)
+assert.equal(cb.headers.get('location'),origin+'/?login=done')
+assert.equal(await cb.text(),'')
 const cookie=cb.headers.getSetCookie()[0].split(';')[0]
 assert.match(cookie,/^__Host-exam-sid=/)
 assert.equal((await (await call('session',{cookie})).json()).user.id,id)
