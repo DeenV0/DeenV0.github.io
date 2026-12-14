@@ -6,7 +6,7 @@ A bilingual portfolio for IT support, Python and Vietnamese AI evaluation. It in
 
 | Try it | What to explore | Source |
 | --- | --- | --- |
-| [ExamLab](https://kaivo.info.vn/exam/) | Practice with a question bank or an original document and a separate answer key | [Source](exam/) |
+| [ExamLab](https://exam.kaivo.info.vn/) | Repair shuffled answer keys and plan a confidence-based review | [Source](exam/) |
 | [EvalLab](https://kaivo.info.vn/lab/) | Compare Vietnamese responses using a weighted rubric | [DeenV0/evallab](https://github.com/DeenV0/evallab) |
 | [DataCheck](https://kaivo.info.vn/datacheck/) | Inspect missing values and duplicates before cleaning a file | [DeenV0/datacheck](https://github.com/DeenV0/datacheck) |
 | [TicketLens](https://kaivo.info.vn/ticketlens/) | Inspect service-level targets and try a simulated triage model | [DeenV0/ticketlens](https://github.com/DeenV0/ticketlens) |
@@ -15,8 +15,9 @@ A bilingual portfolio for IT support, Python and Vietnamese AI evaluation. It in
 
 ## Worked examples
 
-[Read the five case studies](https://kaivo.info.vn/case-studies/) and repeat each check with synthetic data.
+[Read the six case studies](https://kaivo.info.vn/case-studies/) and repeat each check with synthetic data.
 
+- [ExamLab 1.2](https://kaivo.info.vn/case-studies/#examlab) corrects 18 misplaced keys across 24 synthetic quiz versions while leaving 102 rows intact. [Reproduce the checks](exam/RESEARCH.md).
 - [ShiftPay](https://kaivo.info.vn/case-studies/#shiftpay) reconciles a split day and an overnight shift against a 12-hour statement. The sample gap is 100,000 VND at the base rate.
 - [SheetDiff](https://kaivo.info.vn/case-studies/#sheetdiff) groups three field edits under two changed products, even when the row and column orders change.
 

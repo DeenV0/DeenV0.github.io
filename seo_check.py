@@ -69,7 +69,10 @@ def browser_check(browser,base,live):
  for width in (320,768,1440):
   p=browser.new_page(viewport={'width':width,'height':840})
   assert p.goto(base+'case-studies/').ok
-  assert p.locator('article').count()==5
+  assert p.locator('article').count()==6
+  assert p.locator('article#examlab .links a').first.get_attribute('href')=='https://exam.kaivo.info.vn/?example=shuffle'
+  for lang in ('en','vi'):
+   assert '/case-studies/#examlab' in file('home',lang).read_text()
   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
   for key in ('lab','ticketlens','datacheck','shiftpay','sheetdiff'):
    assert p.locator('article#'+key+' .links a').first.get_attribute('href')==path(key,'en')

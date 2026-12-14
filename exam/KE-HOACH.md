@@ -2,6 +2,21 @@
 
 Ngày 15/12/2026 · [Demo](https://exam.kaivo.info.vn/demo/) · [Đối chiếu đối thủ và tài liệu nghiên cứu](RESEARCH.md) · [Bộ kiểm thử Python](../exam-server/evaluate.py)
 
+## Mốc bàn giao ngày 15/12/2026
+
+| Thời gian theo giờ Việt Nam | Kế hoạch |
+|---|---|
+| 15–18/12/2026 | Tạm ngừng phát triển tính năng trong bốn ngày để tập trung học. Giữ bản 1.2 hoạt động. |
+| Từ 19/12/2026 | Dự kiến tiếp tục khi chủ dự án quay lại. Bắt đầu bằng kiểm tra nhập tệp cho 1.3. |
+
+Bản tham chiếu [f94b8fd](https://github.com/DeenV0/DeenV0.github.io/commit/f94b8fd30c8527f22cdf532a7a1c1ad8ff6b5747) đã qua [kiểm thử ExamLab](https://github.com/DeenV0/DeenV0.github.io/actions/runs/49377636074) và [kiểm thử portfolio](https://github.com/DeenV0/DeenV0.github.io/actions/runs/49377635746). Kết quả gồm 16 bài kiểm thử JavaScript và 250 trường hợp mô phỏng. Luồng tài khoản dùng dữ liệu giả lập.
+
+### Việc đầu tiên khi trở lại
+
+1. Chạy lại `node exam-server/test.mjs` và `python exam-server/evaluate.py`. Thử [mẫu 24 mã đề](https://exam.kaivo.info.vn/?example=shuffle), kiểm tra 18 thay đổi và hoàn tác.
+2. Chuẩn bị tệp Excel và CSV mô phỏng có cột đổi tên, tiêu đề lệch dòng, hai cột cùng nghĩa, số câu trùng và khóa bỏ trống. Ghi lại trường hợp 1.2 không nhập được.
+3. Đề xuất cho 1.3 là cho người dùng ghép cột, xem trước và sửa lỗi theo dòng. Đánh giá bằng số tệp nhập được, thời gian đến khi bắt đầu làm bài và số câu bị mất hoặc ghép sai khóa. Chỉ phát hành khi không âm thầm bỏ dòng hoặc ghi đè đáp án và các kiểm thử 1.2 vẫn đạt.
+
 ## Định vị
 
 ExamLab phục vụ người học đã có ngân hàng riêng. Hai câu hỏi quan trọng là “Có thể tin khóa đáp án này đến đâu?” và “Trong vài phút tiếp theo, nên ôn câu nào trước?”. Người xem có thể tự kiểm tra cách phần mềm trả lời cả hai câu hỏi ngay trên dữ liệu mẫu.
@@ -40,4 +55,4 @@ Không tự động thu thập đề, email hay câu trả lời từ người d
 
 ## Cách trình bày khi phỏng vấn
 
-Mở bản demo, chọn câu 2 và câu 3. Chỉ ra vì sao hai lượt có cùng đáp án vẫn khác thứ tự ôn. Mở tệp 5 dòng, sửa khóa câu 1 của đề 02 từ B thành C, nhập lại và kiểm tra cảnh báo thay đổi. Kết thúc bằng việc chạy bộ đối chiếu độc lập và nêu một tình huống chưa phát hiện được, chẳng hạn cùng một đáp án sai lặp nguyên văn ở mọi mã đề.
+Mở bản demo, chọn câu 2 và câu 3. Chỉ ra vì sao hai lượt có cùng đáp án vẫn khác thứ tự ôn. Mở [case study](https://kaivo.info.vn/case-studies/#examlab), chọn 6 trên mẫu 24 mã đề, xem trước 18 thay đổi rồi hoàn tác. Tải bản đã sửa và nhập lại để kiểm tra. Kết thúc bằng việc chạy bộ đối chiếu độc lập và nêu một tình huống chưa phát hiện được, chẳng hạn cùng một đáp án sai lặp nguyên văn ở mọi mã đề.

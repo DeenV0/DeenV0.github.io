@@ -4,6 +4,10 @@
 
 Practice from a structured question bank or use the original page next to a numbered answer sheet. A numeric score is shown only when there is an answer key. This is a practice tool, not a proctored exam. Browser code has access to the answer key.
 
+## Trạng thái phát hành
+
+Bản đang hoạt động là [1.2](https://github.com/DeenV0/DeenV0.github.io/commit/f94b8fd30c8527f22cdf532a7a1c1ad8ff6b5747). [Case study trên portfolio](https://kaivo.info.vn/case-studies/#examlab) trình bày ví dụ 24 mã đề. [Kế hoạch 1.3](KE-HOACH.md) mô tả bước tiếp theo về nhập bảng có tên cột khác mẫu. Tính năng này đang ở giai đoạn đề xuất.
+
 ## Sửa khóa và trộn đề trong 1.2
 
 [Thử sửa 24 mã đề](https://exam.kaivo.info.vn/?example=shuffle) · [Tệp gốc để đối chiếu](demo/24-ma-de.csv)

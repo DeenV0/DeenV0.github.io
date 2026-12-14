@@ -6,6 +6,8 @@
 
 This is a self-study app for people bringing their own question banks. A guest can run the entire example without Google login. The scoring and recommendation logic runs in JavaScript in the browser. Python checks the decisions against independently labelled examples. No model, training data, analytics tracker or paid API is required.
 
+[Portfolio case study](https://kaivo.info.vn/case-studies/#examlab) · [Tested release](https://github.com/DeenV0/DeenV0.github.io/commit/f94b8fd30c8527f22cdf532a7a1c1ad8ff6b5747) · [CI results](https://github.com/DeenV0/DeenV0.github.io/actions/runs/49377636074)
+
 ## One correction across 24 papers
 
 [Open the exercise](https://exam.kaivo.info.vn/?example=shuffle) · [Inspect the original CSV](demo/24-ma-de.csv) · [Review the implementation](repair.mjs) · [Run the acceptance test](../exam-server/repair.test.mjs)
@@ -104,6 +106,6 @@ The Python harness sends synthetic fixtures to the actual JavaScript functions o
 
 - **File review.** Ask consenting contributors for de-identified examples from different subjects. Use independent labels from two reviewers, resolve disagreements and split by source bank. Report conflict precision and recall by layout, including time spent on false alerts.
 - **Study value.** Compare wrong-only practice with the proposed queue. Randomize at learner level, keep feedback and practice budgets equal, and test a predefined common item set seven days later. Track follow-up completion alongside accuracy and confidence coverage. An immediate score increase alone is insufficient.
-- **Next experiment.** Compare the repair preview with spreadsheet editing on matched tasks before building an OCR pipeline. Measure corrected questions per minute and key alignment on held-out pages. Uncertain rows should remain ungraded pending confirmation.
+- **Next experiment.** For 1.3, measure whether mapping unfamiliar spreadsheet columns lets learners begin practice sooner. Count lost rows and misassigned keys independently. Compare the repair preview with manual spreadsheet editing on matched tasks. Measure corrected questions per minute and key alignment on held-out pages. Uncertain rows should remain ungraded pending confirmation.
 
 No production user study has been conducted. The public comparison contains synthetic attempts only.
