@@ -14,10 +14,10 @@ header,nav,.links,footer{display:flex;align-items:center;flex-wrap:wrap;gap:4px 
 @media(max-width:720px){.hero,.grid{grid-template-columns:1fr}.hero{gap:10px;padding-top:30px}article,aside{padding:18px}nav{gap:4px 16px}}
 </style></head><body>
 <header><a href="/vi/">← Kai Vo</a><a href="https://github.com/DeenV0/DeenV0.github.io/tree/main/data">GitHub ↗</a></header>
-<main><section class="hero"><div><small>TEST DATA · V1.0.0</small><h1>Kho dữ liệu kiểm thử</h1>
+<main><section style="margin-top:25px;padding:22px;border:1px solid #356d63;background:#112626;border-radius:18px"><small>DATA HUB · V2.0</small><h2 style="margin:8px 0">Dữ liệu sự cố và đánh giá tiếng Việt</h2><p>24.865 hồ sơ sự cố từ UCI và 344 cặp tiếng Việt. Có tập huấn luyện, xác thực, kiểm tra và bộ chấm điểm Python.</p><div class="links"><a href="/data/v2/">Khám phá Data Hub 2.0 →</a><a href="/vi/lab/?dataset=challenge">Chấm thử 24 câu ↗</a></div></section><section class="hero"><div><small>TEST DATA · V1.0.0</small><h1>Kho dữ liệu kiểm thử</h1>
 <p>Thử 5 công cụ bằng dữ liệu mô phỏng và đối chiếu kết quả ngay trên trang. Mỗi bộ có trường hợp bình thường, tình huống biên và tệp cố ý chứa lỗi.</p>
 <div class="links"><a href="expected.json" download>Kết quả kỳ vọng</a><a href="manifest.json" download>Mã kiểm tra SHA-256</a></div></div>
-<aside><a class="zip" href="kai-test-data.zip" download>↓ Tải trọn bộ ZIP</a><p>CSV · JSON · JSONL · Python</p><span>Giải nén và chạy <code>python verify.py</code> để kiểm tra dữ liệu. Không cần cài thư viện ngoài.</span></aside></section>
+<aside><a class="zip" href="kai-test-data.zip" download>↓ Tải bộ kiểm thử 1.0</a><p>CSV · JSON · JSONL · Python</p><span>Giải nén và chạy <code>python verify.py</code> để kiểm tra dữ liệu. Không cần cài thư viện ngoài.</span></aside></section>
 <nav aria-label="Dự án"><a href="#evallab">EvalLab</a><a href="#datacheck">DataCheck</a><a href="#ticketlens">TicketLens</a><a href="#sheetdiff">SheetDiff</a><a href="#shiftpay">ShiftPay</a></nav>
 <div class="grid">
 <article id="evallab"><small>01 / ĐỒNG THUẬN</small><h2>EvalLab</h2><p>Mở phiên A rồi chọn tệp B ở mục so sánh trong Thống kê. Hai bộ nhãn mô phỏng khớp <b>10/12 cặp</b>, Cohen κ ≈ 0,778. Hai câu bất đồng được tạo có chủ đích.</p><div class="links"><a href="/vi/lab/?dataset=v1">Mở phiên A ↗</a><a href="evallab/reviewer-b.jsonl" download>↓ Tệp B</a><a href="evallab/reviewer-a.jsonl" download>↓ Tệp A</a></div></article>

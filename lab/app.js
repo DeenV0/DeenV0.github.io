@@ -8,7 +8,8 @@ const labels=()=>vi?['Chính xác','Tuân thủ','Lập luận','Liên quan','Đ
 const result=k=>({tie:t('Tie','Hòa'),neither:t('Neither','Cả hai sai')})[k]||k
 const key='eval-lab:2.0'
 let state={reviews:{},custom:[],current:bank[0].id},persistent=true
-const fixture=new URLSearchParams(location.search).get('dataset')==='v1'
+const challenge=new URLSearchParams(location.search).get('dataset')==='challenge'
+const fixture=challenge||new URLSearchParams(location.search).get('dataset')==='v1'
 let lastSaved=null
 if(!fixture)try{
  lastSaved=localStorage.getItem(key)
@@ -240,6 +241,70 @@ function custom(){
  }
 }
 
+// Disposable assessment. Preserve the canonical response order in exported decisions.
+function loadVietnameseChallenge(cases){
+ if(!challenge)return
+ const sessions=cases.map(c=>({c,order:Math.random()<.5?['A','B']:['B','A'],note:'',vote:null}))
+ let pos=0,revealed=false,comparison=''
+ const completed=()=>sessions.filter(x=>x.vote!==null)
+ const records=()=>completed().map(({c,order,note,vote})=>({
+  id:c.id,prompt:c.prompt,answers:{A:c.A,B:c.B},preference:vote,
+  rationale:note,display_order:order.join(''),rubric_version:'VI-2.0'
+ }))
+ function render(){
+  document.documentElement.lang=vi?'vi':'en'
+  $('#lang').textContent=vi?'EN':'VI'
+  $('#nav').innerHTML='<a href="/data/v2/">← Data Hub 2.0</a>'
+  $('#storage').textContent=t('Temporary session. Export before reloading.','Phiên tạm thời. Xuất kết quả trước khi tải lại trang.')
+  const {c,order,vote,note}=sessions[pos]
+  const opts=[[order[0],'X'],[order[1],'Y'],['tie',t('Both correct','Cả hai đúng')],['neither',t('Both incorrect','Cả hai sai')]]
+  const done=completed().length,total=sessions.length
+  const hit=completed().filter(x=>x.vote===x.c.key).length
+  const label=k=>opts.find(pair=>pair[0]===k)[1]
+  $('#view').innerHTML=`<div class="row"><h1>${t('Vietnamese challenge','Thử thách tiếng Việt')}</h1><span class="badge" id="tally">${done} / ${total} · ${t('reviewed','đã chấm')}</span></div>
+   <p class="muted">${t('Judge correctness, evidence and explicit constraints. Positions are randomized. This session is not saved.','Xét tính đúng, căn cứ và yêu cầu cụ thể. Thứ tự câu trả lời được trộn. Phiên này không tự lưu.')}</p>
+   <section class="panel"><div class="tag">${pos+1} / ${total} · ${escapeHTML(c.category)}</div><div class="prompt">${escapeHTML(c.prompt)}</div></section>
+   <div class="dual">${order.map((s,i)=>`<section class="card ${i?'b':'a'}"><b>${i?'Y':'X'}</b><div>${escapeHTML(c[s])}</div></section>`).join('')}</div>
+   <section class="panel"><h2>${t('Which answer is correct?','Câu nào đúng?')}</h2>
+   <div class="tabs">${opts.map(([v,txt],i)=>`<button data-vote="${i}" aria-pressed="${vote===v}" class="${vote===v?'primary':''}" ${revealed?'disabled':''}>${txt}</button>`).join('')}</div>
+   <label>${t('Optional rationale','Lý do (tùy chọn)')}<textarea maxlength="1500" id="rationale" ${revealed?'disabled':''}>${escapeHTML(note)}</textarea></label>
+   ${revealed?`<p class="tag">${hit}/${total} · ${t('Provisional key','Nhãn tạm thời')}: ${label(c.key)}</p><p id="why">${escapeHTML(c.vi)}</p>`:''}
+   <div class="row space"><button id="backCase" ${pos===0?'disabled':''}>${t('Previous','Trước')}</button>
+   <select id="jump" aria-label="${t('Question','Câu hỏi')}">${sessions.map((x,i)=>`<option value="${i}" ${i===pos?'selected':''}>${i+1} ${x.vote?'✓':''}${revealed&&x.vote!==x.c.key?' · ≠':''}</option>`).join('')}</select>
+   <button class="primary" id="nextCase" ${pos===total-1?'disabled':''}>${t('Next','Tiếp')}</button></div></section>
+   <div class="tabs space"><button id="downloadVotes" ${done?'':'disabled'}>${t('Export','Xuất')} JSONL · ${done}</button>
+   ${revealed?'':`<button id="reveal" ${done!==total?'disabled':''}>${t('Lock & reveal after all 24','Khóa và xem đáp án sau 24 câu')}</button>`}</div>
+   <p>${t('Reference labels are AI-generated and pending independent review. Export includes your notes.','Nhãn tham chiếu do AI tạo, chưa được thẩm định độc lập. Tệp xuất gồm cả ghi chú của bạn.')}</p>
+   <label style="display:block;max-width:100%">${t('Compare peer JSONL after all 24','So sánh JSONL người chấm khác sau 24 câu')} <input id="peer" type="file" accept=".jsonl" ${done===total?'':'disabled'}></label>
+   <p id="peerResult" role="status">${escapeHTML(comparison)}</p>`
+  document.querySelectorAll('[data-vote]').forEach(b=>b.onclick=()=>{
+   sessions[pos].vote=opts[+b.dataset.vote][0];comparison='';render()
+   document.querySelector('[data-vote="'+b.dataset.vote+'"]').focus({preventScroll:true})
+  })
+  $('#rationale').oninput=e=>{sessions[pos].note=e.target.value}
+  const jump=i=>{pos=i;render();window.scrollTo(0,0)}
+  $('#backCase').onclick=()=>jump(pos-1)
+  $('#nextCase').onclick=()=>jump(pos+1)
+  $('#jump').onchange=e=>jump(+e.target.value)
+  $('#downloadVotes').onclick=()=>download('vi-challenge.jsonl',records().map(x=>JSON.stringify(x)).join('\\n')+'\\n')
+  if(!revealed)$('#reveal').onclick=()=>{revealed=true;jump(0)}
+  $('#peer').onchange=async e=>{
+   const input=e.target,f=input.files[0];if(!f)return
+   try{
+    if(f.size>2000000)throw Error()
+    const other=(await f.text()).trim().split(/\\r?\\n/).map(x=>JSON.parse(x))
+    if(!input.isConnected)return
+    const match=agreement(records(),other)
+    if(other.length!==total||!match.includes('/'+total+' ·'))throw Error()
+    comparison=match
+   }catch{comparison=t('Upload a full matching export under 2 MB.','Cần đủ 24 câu khớp, tệp tối đa 2 MB.')}
+   $('#peerResult').textContent=comparison
+  }
+ }
+ $('#lang').onclick=()=>{vi=!vi;render()}
+ render()
+}
+
 function loadReviewFixture(records){
  if(!fixture)return
  const custom=records.map(({id,category,prompt,answers})=>({id,category,prompt,...answers}))
@@ -249,7 +314,7 @@ function loadReviewFixture(records){
 }
 if(fixture){
  const script=document.createElement('script')
- script.src='/data/evallab/demo.js'
+ script.src=challenge?'/data/v2/challenge.js':'/data/evallab/demo.js'
  script.onerror=()=>$('#view').textContent='Test data unavailable · Không tải được mẫu'
  document.head.append(script)
 }else draw()

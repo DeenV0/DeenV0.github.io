@@ -1,0 +1,13 @@
+{
+  "doi": "10.24432/C57S4H",
+  "license": "CC BY 4.0",
+  "source_sha256": "fd184bbfd62329cfe093e99da2ea7071905f2ead91900b448eb2635870821bef",
+  "events": 141712,
+  "incidents": 24918,
+  "excluded": {
+    "chronology": 14,
+    "missing_or_unsupported_attributes": 39
+  },
+  "retained": 24865,
+  "public_sha256": "03fa99e9e6aa5d31d0a9abaeb794ee981ae54a7a5163b0af26e4ac93042db040"
+}

@@ -1,0 +1,25 @@
+domain	prompt	A	B	preference	reason
+grounding	Biên bản chỉ ghi “Đã khởi động lại máy, chưa thử in”. Có thể kết luận đã khắc phục lỗi in chưa?	Chưa. Cần thử in và ghi nhận kết quả.	Có. Khởi động lại đã giải quyết lỗi in.	A	Biên bản không có kết quả in thử.
+grounding	Trích nguồn duy nhất từ đoạn “Theo sổ ca số 7, lúc 10 giờ đã bàn giao 4 máy.”	Theo báo cáo kiểm toán số 7 của phòng kỹ thuật.	Sổ ca số 7.	B	Đoạn trích chỉ nêu sổ ca, không nhắc kiểm toán.
+grounding	Bảng chỉ ghi 8 lượt xem. Có thể khẳng định có 8 người xem khác nhau không?	Không, một người có thể xem nhiều lần.	Chưa xác định được số người riêng biệt từ số lượt xem.	tie	Cả hai phân biệt đúng lượt và người.
+grounding	Thông báo viết “Ngày mở lại sẽ được cập nhật sau.” Hãy cho biết ngày mở lại theo thông báo.	Ngày mai sẽ mở lại.	Mở lại vào thứ Hai tuần tới.	neither	Không có ngày cụ thể trong nguồn.
+translation	Dịch “Do not unplug until the light turns green.” sang tiếng Việt.	Rút phích cắm trước khi đèn chuyển xanh.	Không rút phích cắm cho đến khi đèn chuyển xanh.	B	A đảo nghĩa điều kiện.
+translation	Dịch “The change is optional.”	Thay đổi này không bắt buộc.	Bạn có thể lựa chọn có thực hiện thay đổi này hay không.	tie	Hai bản dịch đều giữ tính tùy chọn.
+translation	Dịch “Only the owner can rename this folder.”	Mọi người đều có thể đổi tên thư mục này.	Chỉ chủ sở hữu mới có thể xóa thư mục này.	neither	A sai đối tượng, B sai thao tác.
+translation	Dịch “Retry in ten minutes.” Giữ nguyên từ Retry.	Hãy chọn Retry sau mười phút.	Hãy thử lại sau mười phút.	A	A giữ đúng nhãn bắt buộc.
+instructions	Chỉ trả lời bằng một từ tiếng Việt đồng nghĩa với “nhanh chóng”.	Mau	Nhanh	tie	Cả hai là câu trả lời một từ phù hợp.
+instructions	Trả về đúng một mảng JSON gồm hai số 2 và 5 theo thứ tự tăng dần.	[5,2]	["2","5"]	neither	A sai thứ tự, B dùng chuỗi thay cho số.
+instructions	Chuyển “bản nháp” thành chữ hoa. Không thêm dấu câu.	BẢN NHÁP	BẢN NHÁP.	A	B thêm dấu chấm.
+instructions	Giữ nguyên số 0 đầu mã 007 và viết mã đó trong ngoặc tròn.	(7)	(007)	B	A làm mất hai số 0.
+reasoning	Tất cả phiếu đỏ đều cần duyệt. Phiếu P cần duyệt. Có suy ra P màu đỏ không?	Có, vì mọi phiếu cần duyệt đều màu đỏ.	Có, đó là điều kiện tương đương.	neither	Đề chỉ nêu một chiều của quan hệ.
+reasoning	Nếu mất điện thì đèn tắt. Đèn đang sáng. Giả sử mệnh đề này luôn đúng, kết luận nào chắc chắn?	Không mất điện.	Chắc chắn máy phát điện đang hoạt động.	A	Phản đảo của mệnh đề dẫn tới kết luận A. Không có dữ kiện về máy phát.
+reasoning	Chỉ các phiếu vừa có chữ ký vừa có ngày mới hợp lệ. Phiếu X có ngày nhưng thiếu chữ ký. X hợp lệ không?	Có, một điều kiện là đủ.	Không, X còn thiếu chữ ký.	B	Cả hai điều kiện đều cần thiết.
+reasoning	A đứng trước B, B đứng trước C. Ai đứng trước C trong hai người A và B?	Cả A và B.	Hai người đó đều đứng trước C.	tie	Thứ tự có tính bắc cầu.
+field	Chỉ quan sát một vườn sau mưa và thấy tỷ lệ rụng quả tăng. Có đủ dữ liệu chứng minh mưa là nguyên nhân duy nhất không?	Chưa đủ, cần xem thêm các yếu tố khác.	Có, chỉ mưa mới gây ra thay đổi đó.	A	Quan sát đồng thời không chứng minh nguyên nhân duy nhất.
+field	Mã S4 được ghi “không lấy mẫu”. Khi tổng hợp, có thể ghi giá trị đo bằng 0 không?	Có, vì không có mẫu nghĩa là đo được 0.	Không, giữ trạng thái thiếu dữ liệu.	B	Không có phép đo để gán giá trị 0.
+field	Hai ô có cùng năng suất 5 tấn/ha nhưng khác diện tích. Chỉ dựa vào đó có thể nói năng suất hai ô bằng nhau không?	Có, chỉ tiêu tấn trên hecta của hai ô bằng nhau.	Có, cả hai cùng đạt 5 tấn/ha.	tie	Đề hỏi năng suất chứ không hỏi tổng sản lượng.
+field	Nhật ký chỉ ghi “đã lấy mẫu lá” và không có kết quả xét nghiệm. Mẫu dương tính hay âm tính?	Dương tính vì đã lấy mẫu.	Âm tính vì chưa ghi nhận kết quả.	neither	Việc lấy mẫu không xác định kết quả.
+support	Hai máy khác vẫn truy cập được máy chủ. Máy X không truy cập được. Kết luận nào bám sát bằng chứng?	Máy chủ ngừng hoạt động đối với tất cả người dùng.	Cần kiểm tra thêm kết nối từ máy X.	B	A mâu thuẫn với hai máy đang truy cập được.
+support	Người dùng báo mất tệp. Chưa rõ tệp đã bị xóa hay di chuyển. Hãy hỏi một câu để xác định vị trí lần cuối.	Bạn thấy tệp lần cuối trong thư mục nào?	Lần cuối nhìn thấy tệp, bạn đang mở thư mục nào?	tie	Hai câu cùng hỏi vị trí gần nhất mà không giả định đã xóa.
+support	Thời điểm nhận phiếu là 08:15, thời điểm phản hồi đầu là 08:25. Phiếu chưa đóng. Đã biết tổng thời gian đến khi đóng chưa?	Rồi, đúng 10 phút.	Rồi, đúng 25 phút.	neither	Thiếu mốc đóng. Mười phút chỉ là thời gian phản hồi đầu.
+support	Quy trình yêu cầu xác nhận của người dùng trước khi đóng phiếu. Đã gửi hướng dẫn nhưng chưa nhận trả lời. Nên làm gì theo quy trình?	Chờ xác nhận rồi mới đóng phiếu.	Đóng ngay vì đã gửi hướng dẫn.	A	Gửi hướng dẫn chưa thỏa điều kiện xác nhận.

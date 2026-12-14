@@ -1,0 +1,152 @@
+{
+  "incidents": {
+    "categories": 57,
+    "gap": 3851,
+    "monthly_edits": 42,
+    "splits": {
+      "test": {
+        "brier_constant_train": 0.300733,
+        "first": "2016-05-11",
+        "last": "2017-02-16",
+        "median_minutes": 7365,
+        "n": 4963,
+        "positive": 1481,
+        "priority": {
+          "P1": 35,
+          "P2": 61,
+          "P3": 4746,
+          "P4": 121
+        },
+        "rate": 0.29841,
+        "unseen_categories": [
+          "C10",
+          "C12",
+          "C14",
+          "C16",
+          "C2",
+          "C21",
+          "C33",
+          "C48",
+          "C5",
+          "C50",
+          "C52",
+          "C59",
+          "C6"
+        ]
+      },
+      "train": {
+        "brier_constant_train": 0.239862,
+        "first": "2016-02-29",
+        "last": "2016-04-12",
+        "median_minutes": 13181.0,
+        "n": 12524,
+        "positive": 7523,
+        "priority": {
+          "P1": 92,
+          "P2": 130,
+          "P3": 11888,
+          "P4": 414
+        },
+        "rate": 0.60069,
+        "unseen_categories": []
+      },
+      "validation": {
+        "brier_constant_train": 0.304586,
+        "first": "2016-04-20",
+        "last": "2016-05-03",
+        "median_minutes": 7294,
+        "n": 3527,
+        "positive": 985,
+        "priority": {
+          "P1": 32,
+          "P2": 84,
+          "P3": 3331,
+          "P4": 80
+        },
+        "rate": 0.27927,
+        "unseen_categories": []
+      }
+    },
+    "views": {
+      "from-may": 7760,
+      "through-april": 17105
+    }
+  },
+  "version": "2.0.0",
+  "vi": {
+    "challenge": {
+      "domains": {
+        "field": 4,
+        "grounding": 4,
+        "instructions": 4,
+        "reasoning": 4,
+        "support": 4,
+        "translation": 4
+      },
+      "labels": {
+        "A": 6,
+        "B": 6,
+        "neither": 6,
+        "tie": 6
+      },
+      "n": 24
+    },
+    "test": {
+      "domains": {
+        "calendar": 8,
+        "data": 8,
+        "field": 8,
+        "inventory": 8,
+        "reading": 8,
+        "sla": 8,
+        "support": 8,
+        "work": 8
+      },
+      "labels": {
+        "A": 16,
+        "B": 16,
+        "neither": 16,
+        "tie": 16
+      },
+      "n": 64
+    },
+    "train": {
+      "domains": {
+        "calendar": 24,
+        "data": 24,
+        "field": 24,
+        "inventory": 24,
+        "reading": 24,
+        "sla": 24,
+        "support": 24,
+        "work": 24
+      },
+      "labels": {
+        "A": 48,
+        "B": 48,
+        "neither": 48,
+        "tie": 48
+      },
+      "n": 192
+    },
+    "validation": {
+      "domains": {
+        "calendar": 8,
+        "data": 8,
+        "field": 8,
+        "inventory": 8,
+        "reading": 8,
+        "sla": 8,
+        "support": 8,
+        "work": 8
+      },
+      "labels": {
+        "A": 16,
+        "B": 16,
+        "neither": 16,
+        "tie": 16
+      },
+      "n": 64
+    }
+  }
+}

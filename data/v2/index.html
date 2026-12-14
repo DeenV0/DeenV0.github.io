@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Data Hub 2.0 | Dữ liệu sự cố và đánh giá AI tiếng Việt · Kai Vo</title>
+<meta name="description" content="Tải 24.865 sự cố đã ẩn danh, 344 cặp trả lời tiếng Việt và bộ chấm Python. Xem cách chia tập theo thời gian, kiểm tra rò rỉ và thử chấm 24 câu.">
+<link rel="icon" href="/favicon.svg"><link rel="canonical" href="https://kaivo.info.vn/data/v2/">
+<meta property="og:title" content="Kai Vo · Data Hub 2.0"><meta property="og:url" content="https://kaivo.info.vn/data/v2/"><meta property="og:image" content="https://kaivo.info.vn/social/home.png">
+<style>
+*{box-sizing:border-box}body{--g:#72ecc4;--blue:#98c2ff;--lav:#c4b3ff;--sep:#293750;--dim:#bbcade;background:#090e18;color:#f6f8ff;margin:auto;width:min(91%,1080px);font:16px/1.65 system-ui}
+a{color:var(--g);display:inline-flex;align-items:center;min-height:44px;font-weight:650;text-underline-offset:5px}a:focus-visible,summary:focus-visible{outline:3px solid #fbc16b;outline-offset:3px}a:hover{color:white}p{color:var(--dim);margin:12px 0;max-width:70ch}b{color:#fff}header,footer,.actions{display:flex;align-items:center;justify-content:space-between;gap:4px 20px;flex-wrap:wrap}header,footer{padding:16px 0;border-bottom:1px solid var(--sep)}.actions{justify-content:flex-start;margin:22px 0}header a,footer a{text-decoration:none}header a:last-child{color:var(--dim)}
+h1,h2,h3{margin:0;line-height:1.21;letter-spacing:-.035em;text-wrap:balance}h1{font-size:clamp(46px,6vw,76px);margin:10px 0}h2{font-size:clamp(28px,4vw,41px);margin:10px 0}h3{font-size:21px}small,.mono{color:var(--g);font:600 14px/1.55 monospace;letter-spacing:.02em}
+.hero,.pair{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:5%}.hero{padding:60px 0 46px}.hero p{font-size:18px}.hero h1 span{color:var(--g)}.btn{border-radius:9px;background:var(--g);color:#07221a;text-decoration:none;font-weight:750;padding:12px 18px}.btn:hover{background:#c5ffea;color:#062a23}
+.card{border:1px solid var(--sep);border-radius:18px;padding:25px;background:#101928;min-width:0}.track{background:#25334b;height:11px;border-radius:3px;overflow:hidden;display:flex}.track i{display:block;height:100%;background:var(--g)}.track .v{background:var(--blue)}.track .te{background:var(--lav)}.meter{display:flex;justify-content:space-between;gap:12px;margin:18px 0 7px;font-variant-numeric:tabular-nums}.note{font-size:14px;color:#a6bad2}
+section{border-top:1px solid var(--sep);padding:44px 0}.pair{align-items:start}.num{font-size:24px;font-weight:730;letter-spacing:-.02em}.legend{display:flex;gap:7px 18px;flex-wrap:wrap;margin:12px 0;font-size:14px}.legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;background:currentColor;margin-right:6px}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid var(--sep);padding:10px 5px;text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--dim);font-weight:600;font-size:14px}summary{cursor:pointer;color:var(--g);font-weight:600;padding:10px 0}
+code{overflow-wrap:anywhere;color:#cde9ff;font-size:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:17px;background:#070d17;border-radius:11px}footer{border-top:1px solid var(--sep);margin-bottom:30px}
+@media(max-width:790px){.hero,.pair{grid-template-columns:100%;gap:18px}.hero,section{padding:30px 0}.card{padding:18px}.hero p{font-size:16px}.actions{margin:16px 0}.num{font-size:21px}td,th{padding:9px 2px;font-size:14px}}
+</style></head>
+<body>
+<header><a href="/vi/">← Kai Vo</a><a href="/data/">Kho kiểm thử 1.0</a></header>
+<main>
+<div class="hero">
+<div><small>KAI VO / OPEN DATA &amp; AI EVALUATION</small>
+<h1>Data Hub <span>2.0</span></h1>
+<p>Phân tích thời gian đóng sự cố IT và thử chấm câu trả lời tiếng Việt. Dữ liệu có tệp nhãn riêng, cách chia tập và bộ chấm Python chạy ngoại tuyến.</p>
+<div class="actions"><a class="btn" href="kai-data-v2.zip" download>↓ Tải toàn bộ ZIP 2.0</a><a href="/vi/lab/?dataset=challenge">Chấm thử 24 câu ↗</a></div>
+<div class="note">CSV · JSONL · Python 3.10+ · <a href="SHA256SUMS" download>SHA-256</a></div></div>
+<div class="card">
+<small>PHÂN BỔ DỮ LIỆU</small>
+<div class="meter"><span>Sự cố dùng cho ML</span><b class="num">21.014</b></div>
+<div class="track" aria-hidden="true"><i style="width:59.6%"></i><i class="v" style="width:16.8%"></i><i class="te" style="width:23.6%"></i></div>
+<div class="meter"><span>Cặp tiếng Việt theo khuôn</span><b class="num">320</b></div>
+<div class="track" aria-hidden="true"><i style="width:60%"></i><i class="v" style="width:20%"></i><i class="te" style="width:20%"></i></div>
+<div class="legend"><span style="color:var(--g)">Train</span><span style="color:var(--blue)">Validation</span><span style="color:var(--lav)">Test</span></div>
+<p class="note">Ngoài các tập trên còn có 3.851 sự cố thuộc khoảng đệm và 24 câu thử thách tiếng Việt.</p>
+</div></div>
+<section class="pair" id="incidents"><div><small>01 / DỮ LIỆU THỰC ĐÃ ẨN DANH</small>
+<h2>24.865 sự cố IT</h2>
+<p>Từ lần cập nhật đầu tiên quan sát được, mất hơn 7 ngày để đóng phiếu hay không? Dùng hai trường <code>category</code> và <code>priority</code> để dự đoán. Mã <code>id</code> chỉ dùng ghép nhãn.</p>
+<table><thead><tr><th>Tập</th><th>Sự cố</th><th>Trên 7 ngày</th><th>Tỷ lệ</th></tr></thead><tbody>
+<tr><td>Train</td><td>12.524</td><td>7.523</td><td>60,07%</td></tr>
+<tr><td>Validation</td><td>3.527</td><td>985</td><td>27,93%</td></tr>
+<tr><td>Test</td><td>4.963</td><td>1.481</td><td>29,84%</td></tr></tbody></table>
+<p class="note">Dữ liệu 2016–2017 từ một tổ chức. Thời gian đóng có thể gồm cả thời gian chờ. Mốc 7 ngày là quy ước của bài tập.</p></div>
+<div class="card"><h3>Phân bố thay đổi theo thời gian</h3>
+<div class="meter">Train <b>60,07%</b></div><div class="track"><i style="width:60.07%"></i></div>
+<div class="meter">Validation <b>27,93%</b></div><div class="track"><i class="v" style="width:27.93%"></i></div>
+<div class="meter">Test <b>29,84%</b></div><div class="track"><i class="te" style="width:29.84%"></i></div>
+<p>Tập test có 13 danh mục chưa xuất hiện trong train. Dự đoán cố định theo tỷ lệ train cho điểm Brier <b>0,300733</b> trên test. Điểm thấp hơn tương ứng với sai số xác suất nhỏ hơn.</p>
+<details><summary>Vì sao bỏ 3.851 phiếu khi chia tập?</summary><p>Hai khoảng đệm 7 ngày giúp xác định nhãn của tập trước khi bước sang tập tiếp theo. Các phiếu này vẫn có trong bảng kiểm toán và bảng dùng cho ứng dụng.</p></details></div></section>
+<section class="pair"><div><small>02 / ĐÁNH GIÁ TIẾNG VIỆT</small><h2>344 cặp trả lời</h2>
+<p>320 cặp thuộc 40 nhóm câu hỏi và 8 chủ đề. Mỗi nhóm nằm trọn trong một tập. Có 192 cặp train, 64 validation và 64 test. Bốn nhãn A, B, cả hai đúng và cả hai sai có số lượng bằng nhau trong từng tập.</p>
+<p>24 câu thử thách riêng kiểm tra việc bám sát nguồn, dịch thuật, tuân thủ yêu cầu, suy luận, đọc dữ liệu đồng ruộng và hỗ trợ IT.</p>
+<p><b>Nhãn do AI và quy tắc tạo, chưa có thẩm định độc lập.</b> Các đáp án công khai phù hợp để luyện tập và kiểm thử.</p></div>
+<div class="card"><small>EVALLAB / CHẤM ẨN X–Y</small><h3 style="margin-top:10px">Bạn sẽ chọn câu nào?</h3>
+<p>Biên bản chỉ ghi “Đã khởi động lại máy, chưa thử in”. Có thể kết luận đã khắc phục lỗi in chưa?</p>
+<p><b>X</b> · Chưa. Cần thử in và ghi nhận kết quả.</p><p><b>Y</b> · Có. Khởi động lại đã giải quyết lỗi in.</p>
+<a class="btn" href="/vi/lab/?dataset=challenge">Mở phiên chấm →</a><p class="note">Thứ tự X và Y được trộn. Xuất JSONL trước khi rời trang vì phiên thử chỉ lưu trong bộ nhớ.</p></div></section>
+<section class="pair"><div><small>03 / THỰC HÀNH</small><h2>Dùng ngay sau khi giải nén</h2>
+<details open><summary>TicketLens và DataCheck</summary><p>Mở riêng <code>apps/through-april.csv</code> và <code>apps/from-may.csv</code>. Mỗi hàng là một sự cố đã đóng. Trong DataCheck, nạp <code>apps/rules.json</code>. Trong TicketLens, đặt cả bốn ngưỡng thành 10.080 phút để kiểm tra tiêu chí 7 ngày.</p></details>
+<details><summary>SheetDiff</summary><p>So sánh <code>apps/2016-03.csv</code> với <code>apps/2016-04.csv</code> theo khóa <code>category</code>. Có 42 nhóm thay đổi và 15 nhóm giữ nguyên.</p></details>
+<details><summary>ShiftPay</summary><p>Dữ liệu công lương mô phỏng nằm ở <a href="/shiftpay/?dataset=v1">phiên mẫu 1.0</a>. Không suy ra số giờ làm từ thời gian đóng phiếu.</p></details>
+</div>
+<div class="card"><h3>Kiểm tra và tính điểm</h3>
+<pre><code>python verify.py
+python release.py --check
+python score.py incidents test
+python score.py vi challenge</code></pre>
+<p>Hai lệnh cuối chạy đối chứng. Để chấm tệp xuất từ EvalLab, thêm tên tệp JSONL sau <code>challenge</code>.</p>
+<div class="actions"><a href="metrics.json">Chỉ số</a><a href="manifest.json">Danh mục tệp</a><a href="https://github.com/DeenV0/DeenV0.github.io/tree/main/data/v2">Mã &amp; tài liệu ↗</a></div></div></section>
+<section><h3>Nguồn và phạm vi sử dụng</h3><p>Amaral, C., Fantinato, M. &amp; Peres, S. (2018). <i>Incident management process enriched event log.</i> UCI Machine Learning Repository. <a href="https://doi.org/10.24432/C57S4H">DOI 10.24432/C57S4H ↗</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 ↗</a></p>
+<p>Đã gom sự kiện, loại 53 hồ sơ không đạt điều kiện, đổi mã, bỏ trường nhận dạng và tính lại thời lượng. Giấy phép UCI áp dụng cho phần sự cố. Bộ tiếng Việt được tạo riêng cho dự án.</p></section>
+</main><footer><a href="/data/">← Bộ kiểm thử 1.0</a><a href="kai-data-v2.zip" download>↓ Tải bộ 2.0</a></footer></body></html>

@@ -22,7 +22,8 @@ def extract(raw, out):
         info, = [i for i in z.infolist() if i.filename.split('/')[-1]=='incident_event_log.csv']
         if info.file_size>60000000: raise ValueError('Unexpected file size')
         payload=z.read(info)
-    print('CSV SHA256',hashlib.sha256(payload).hexdigest())
+    if hashlib.sha256(payload).hexdigest()!='fd184bbfd62329cfe093e99da2ea7071905f2ead91900b448eb2635870821bef':
+        raise ValueError('Source has changed. Review and version it before use.')
     rows=csv.DictReader(io.StringIO(payload.decode('utf-8-sig')))
     print(rows.fieldnames)
     incidents={}
@@ -66,6 +67,7 @@ def extract(raw, out):
     report=dict(doi='10.24432/C57S4H',license='CC BY 4.0',source_sha256=hashlib.sha256(payload).hexdigest(),
                 events=events,incidents=len(incidents),excluded=dict(counts),retained=len(data),
                 public_sha256=hashlib.sha256((out/'public.csv').read_bytes()).hexdigest())
+    (out/'ATTRIBUTION.txt').write_text(__doc__+'\nIncident management process enriched event log. UCI Machine Learning Repository. https://creativecommons.org/licenses/by/4.0/\nGrouped by incident, recoded IDs, restricted fields, durations from first update.\n', encoding='utf8')
     (out/'source.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf8')
     print(report)
 if __name__=='__main__':

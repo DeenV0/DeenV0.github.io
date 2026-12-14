@@ -75,7 +75,7 @@ Homepage styles live in index.html to avoid a separate blocking request. The sma
 
 ## Search and sharing
 
-Edit the original seven pages and the bilingual metadata in `seo.py`. Edit `locale-source.js` for language switching. Run `python seo.py` to regenerate alternate routes, `locale.js` and [sitemap.xml](https://kaivo.info.vn/sitemap.xml). Run `python seo_check.py` before committing. The integration suite checks all 16 URLs in Chromium, including language switches and social image responses.
+Edit the original seven pages and the bilingual metadata in `seo.py`. Edit `locale-source.js` for language switching. Run `python seo.py` to regenerate alternate routes, `locale.js` and [sitemap.xml](https://kaivo.info.vn/sitemap.xml). Run `python seo_check.py` before committing. The integration suite checks all 17 URLs in Chromium, including language switches and social image responses.
 
 The English home and four English tools have Vietnamese versions under `/vi/`. ShiftPay and Privacy use Vietnamese by default and have English versions under `/en/`. Existing language query links remain supported. Each translation has a self-referencing canonical and reciprocal language links.
 
@@ -91,3 +91,7 @@ The English home and four English tools have Vietnamese versions under `/vi/`. S
 [Download the test collection](https://kaivo.info.vn/data/) · [Data contracts and instructions](data/README.md)
 
 The versioned fixtures cover five applications, known results and rejection cases. Run `python data/verify.py`, `python data/build.py --check` and `node data/check.cjs` from the repository root. Browser tests also check the archive download and isolation of disposable demo sessions.
+
+### Data Hub 2.0
+
+[Data Hub](https://kaivo.info.vn/data/v2/) includes 24,865 de-identified incidents derived from UCI 498 (CC BY 4.0), temporal splits for a seven-day outcome, 320 generated Vietnamese response pairs and a 24-item [EvalLab challenge](https://kaivo.info.vn/vi/lab/?dataset=challenge). Labels are provisional. See [sources, terms and limitations](data/v2/README.md). Check the artifact with `python data/v2/release.py --check --site`.
