@@ -6,11 +6,19 @@
 <title>ExamLab · Tạo đề và ôn thi trực tuyến | Kai Vo</title>
 <meta name="description" content="Tạo đề ôn tập từ Excel, CSV, văn bản, PDF hoặc ảnh. Bấm giờ, làm bài, chấm điểm và xem lại từng câu ngay trên trình duyệt.">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="focus.css"><link rel="stylesheet" href="repair.css">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="multi.css"><link rel="stylesheet" href="studio.css">
 </head><body>
 <header><div class="wrap row"><button class="brand" id="brand"><img src="mark.svg" width="35" height="35" alt=""><span>ExamLab<small>by Kai Vo</small></span></button>
-<div class="row"><span id="sync" role="status"></span><div id="account"></div></div></div></header>
+<div class="row"><span id="sync" role="status"></span><button id="theme" aria-label="Đổi giao diện"></button><div id="account"></div></div></div></header>
 <main id="app" class="wrap"></main>
-<footer class="wrap row"><a href="https://kaivo.info.vn/vi/">← Kai Vo</a><a href="privacy/">Quyền riêng tư</a><a href="terms/">Điều khoản</a><a href="mailto:diendev@kaivo.info.vn">Hỗ trợ</a><a href="https://github.com/DeenV0/DeenV0.github.io/tree/main/exam">Mã nguồn ↗</a></footer>
+<footer class="foot"><div class="wrap">
+<div class="foot-grid">
+<div><div class="signature"><img src="mark.svg" alt="" width="36" height="36">ExamLab</div>
+<p>Tạo đề, luyện tập và xem lại từng câu.</p></div>
+<nav aria-label="Tài nguyên"><strong>Tài nguyên</strong><a href="sample.csv" download>Mẫu câu hỏi CSV ↓</a><a href="demo/">Hướng dẫn ôn tập</a><a href="mailto:diendev@kaivo.info.vn">Liên hệ hỗ trợ ↗</a></nav>
+<nav aria-label="Thông tin"><strong>Thông tin</strong><a href="privacy/">Quyền riêng tư</a><a href="terms/">Điều khoản</a><a href="https://github.com/DeenV0/DeenV0.github.io/tree/main/exam">Mã nguồn ↗</a></nav>
+</div><div class="row credit"><a href="https://kaivo.info.vn/vi/">© 2026 Kai Vo</a><a href="#brand">Đầu trang ↑</a></div></div></footer>
 <dialog id="dialog"><button class="close" aria-label="Đóng" id="close">×</button><div id="modal"></div></dialog>
 <script type="module" src="app.mjs"></script>
 </body></html>

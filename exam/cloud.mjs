@@ -34,6 +34,7 @@ export function attach(s){
   return
  }
  box.innerHTML='<button class="link">Lưu bài vào tài khoản</button>'
+ if(s.finished)box.firstChild.textContent='Lưu vào lịch sử làm bài'
  const button=box.firstChild
  if(active===s)button.textContent='Đồng bộ lại'
  button.onclick=()=>{
@@ -79,7 +80,7 @@ async function library(){
    remove.onclick=async()=>{
     if(ui.busy())return status('Hãy nộp hoặc rời bài trước.')
     if(!confirm('Xóa bản đã lưu này khỏi tài khoản?'))return
-    try{await api('records?id='+encodeURIComponent(r.id),'DELETE');box.remove()}catch(x){status(x.message)}
+    try{await api('records?id='+encodeURIComponent(r.id),'DELETE');box.remove();$('#workspace')?.replaceChildren();dashboard()}catch(x){status(x.message)}
    }
    box.append(document.createElement('br'),open,remove);list.append(box)
   }
@@ -139,4 +140,82 @@ export async function init(callbacks){
    if(result&&!user)status(result==='cancel'?'Đã hủy đăng nhập.':'Chưa nhận được phiên. Hãy tải lại trang hoặc đăng nhập lại.')
   }
  }catch{status('Đang dùng chế độ khách')}
+}
+
+// A saved draft keeps its original id and sync preference when reopened.
+export function resume(data){
+ if(user&&!data.paper&&!data.simulated)active=data
+}
+export function offerHistory(data){
+ if(!user||data.paper||data.simulated||active===data)return
+ const label=document.createElement('label'),check=document.createElement('input')
+ check.type='checkbox'
+ label.append(check,' Lưu bài làm và kết quả vào lịch sử tài khoản')
+ $('#yes').parentElement.before(label)
+ $('#yes').addEventListener('click',()=>{if(check.checked)resume(data)},{capture:true,once:true})
+}
+async function openRecord(r){
+ if(ui.busy()||!ui.mayLeave())return
+ const owner=user,source=$('#workspace')
+ try{
+  const x=await api('records?id='+encodeURIComponent(r.id))
+  if(owner===user&&source?.isConnected&&!ui.busy())ui.restore(x.kind,x.data,x.name)
+ }catch(x){status(x.message)}
+}
+export async function dashboard(){
+ const host=$('#workspace')
+ if(!user||!host||host.childElementCount)return
+ const owner=user
+ host.innerHTML=`<div class="welcome"><div><span class="tag">Góc học tập</span><h1></h1><p id="totals" role="status">Đang tải bài đã lưu…</p></div>
+ <button class="primary" id="createExam">Tạo đề mới ＋</button></div>
+ <div class="shelf"><div class="row"><div class="categories" role="group" aria-label="Bài đã lưu">
+ <button data-kind="result">Lịch sử làm bài</button><button data-kind="draft">Đang làm</button><button data-kind="bank">Ngân hàng</button></div>
+ <input type="search" placeholder="Tìm theo tên đề" aria-label="Tìm theo tên đề"></div>
+ <div class="entries"></div></div>`
+ host.querySelector('h1').textContent='Chào '+(user.email?.split('@')[0]||'bạn')+'!'
+ $('#createExam').onclick=()=>$('#materials').scrollIntoView({block:'start'})
+ const totals=$('#totals'),search=host.querySelector('input'),entries=host.querySelector('.entries')
+ const tabs=[...host.querySelectorAll('[data-kind]')]
+ let kind='result',rows=[]
+ function render(){
+  for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.kind===kind))
+  const matches=rows.filter(r=>r.kind===kind&&r.name.toLowerCase().includes(search.value.trim().toLowerCase()))
+  entries.replaceChildren()
+  if(!matches.length){
+   entries.textContent=search.value.trim()?'Không tìm thấy đề phù hợp.':{
+    result:'Chưa có kết quả đã lưu. Khi nộp bài, chọn lưu vào lịch sử để xem lại tại đây.',
+    draft:'Chọn “Lưu bài vào tài khoản” khi đang làm để tiếp tục vào lần sau.',
+    bank:'Bạn có thể lưu ngân hàng sau khi nhập tài liệu.'
+   }[kind]
+  }
+  for(const r of matches){
+   const line=document.createElement('button')
+   line.className='entry'
+   line.innerHTML='<span><strong></strong><small></small></span><b></b>'
+   line.querySelector('strong').textContent=r.name
+   line.querySelector('small').textContent='Cập nhật '+new Date(r.updated_at).toLocaleString('vi-VN',{dateStyle:'short',timeStyle:'short'})
+   line.querySelector('b').textContent=({draft:'Tiếp tục',result:'Xem kết quả',bank:'Tạo đề'})[kind]+' →'
+   line.onclick=()=>openRecord(r)
+   entries.append(line)
+  }
+ }
+ for(const b of tabs)b.onclick=()=>{kind=b.dataset.kind;search.value='';render()}
+ search.oninput=render
+ try{
+  await queue
+  if(!host.isConnected||owner!==user)return
+  rows=await api('records')
+  if(!host.isConnected||owner!==user)return
+  rows.sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at))
+  const count=k=>rows.filter(r=>r.kind===k).length
+  totals.textContent=count('result')+' bài đã nộp · '+count('draft')+' bài đang làm · '+count('bank')+' ngân hàng đã lưu'
+  if(!count('result'))kind=count('draft')?'draft':count('bank')?'bank':'result'
+  render()
+ }catch(x){
+  totals.textContent=x.message
+  const retry=document.createElement('button')
+  retry.textContent='Tải lại'
+  retry.onclick=()=>{host.replaceChildren();dashboard()}
+  host.querySelector('.shelf').replaceChildren(retry)
+ }
 }
