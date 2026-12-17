@@ -6,7 +6,7 @@
 #workspace:not(:empty)+.hero{display:block;padding:0;margin:0 0 28px;background:none}
 #workspace:not(:empty)+.hero :is(img,h1,p,.tag){display:none}
 #workspace:not(:empty)+.hero .actions{flex-direction:row;align-items:center;font-size:14px}
-#workspace:not(:empty)+.hero .primary{background:none;color:var(--v);border:0;padding:0}
+#workspace:not(:empty)+.hero #demo{display:none}
 .welcome{background:radial-gradient(ellipse at 95% 150%,#b7e9eb,transparent 48%),linear-gradient(120deg,#edeaff,#dedaff);display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:clamp(20px,4vw,40px);border-radius:24px;overflow-wrap:anywhere}
 .welcome h1{font-size:clamp(26px,3vw,38px);margin-bottom:8px}
 .welcome p{margin:0}
@@ -15,7 +15,7 @@
 .categories{display:flex;flex-wrap:wrap;gap:4px}
 .categories button{font-size:14px;padding:9px;border:0;color:var(--grey)}
 .categories [aria-pressed=true]{background:#eeeaff;color:var(--v)}
-.entries{margin-top:16px;max-height:390px;overflow:auto;color:var(--grey);padding:4px}
+.entries{margin-top:10px;color:var(--grey);padding:0 4px}
 .entry{display:flex;justify-content:space-between;width:100%;border:none;border-top:1px solid var(--line);border-radius:0;padding:16px 4px;text-align:left;color:#201f3e}
 .entry span{overflow-wrap:anywhere}
 .entry small{display:block;font-weight:400;margin-top:6px}
@@ -33,7 +33,11 @@
  .foot-grid{grid-template-columns:1fr 1fr;gap:18px}
  .foot-grid>div{grid-column:1/-1}
  .foot{padding-top:28px}
- .entry{flex-direction:column;align-items:start}
+ .entry{display:grid;grid-template-columns:1fr auto;gap:4px;padding:10px 2px;font-size:14px;align-items:center}
+ .entry span{display:contents}
+ .entry strong{grid-column:1/-1;overflow-wrap:anywhere}
+ .entry small{margin:0;font-size:12px}
+ .entry b{font-size:12px;white-space:nowrap}
  .categories button{font-size:13px;padding:6px}
  .shelf input[type=search]{width:100%}
  .shelf{padding:10px}
@@ -80,3 +84,8 @@ html[data-theme=dark]{color-scheme:dark}
 [data-theme=dark] .level-options [aria-pressed=true]{background:#6655ce;color:white}
 [data-theme=dark] .option[aria-pressed=true] b{background:#6851e1;color:white}
 [data-theme=dark] .foot{background:#111124}
+
+#recordsPager[hidden]{display:none}
+#recordsPager{border-top:1px solid var(--line);padding-top:10px;gap:4px}
+#recordsPager button{padding:7px 10px;font-size:14px}
+#recordsInfo{font-variant-numeric:tabular-nums}

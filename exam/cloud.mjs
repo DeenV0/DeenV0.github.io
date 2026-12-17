@@ -171,15 +171,26 @@ export async function dashboard(){
  <div class="shelf"><div class="row"><div class="categories" role="group" aria-label="Bài đã lưu">
  <button data-kind="result">Lịch sử làm bài</button><button data-kind="draft">Đang làm</button><button data-kind="bank">Ngân hàng</button></div>
  <input type="search" placeholder="Tìm theo tên đề" aria-label="Tìm theo tên đề"></div>
- <div class="entries"></div></div>`
+ <div class="entries"></div>
+ <nav id="recordsPager" class="row" aria-label="Trang bài đã lưu" hidden>
+ <button id="recordsPrev">← Trước</button><small id="recordsInfo" aria-live="polite"></small><button id="recordsNext">Tiếp →</button>
+ </nav></div>`
  host.querySelector('h1').textContent='Chào '+(user.email?.split('@')[0]||'bạn')+'!'
  $('#createExam').onclick=()=>$('#materials').scrollIntoView({block:'start'})
  const totals=$('#totals'),search=host.querySelector('input'),entries=host.querySelector('.entries')
  const tabs=[...host.querySelectorAll('[data-kind]')]
- let kind='result',rows=[]
+ const pageSize=matchMedia('(max-width: 800px)').matches?3:5
+ const prev=$('#recordsPrev'),next=$('#recordsNext'),pager=$('#recordsPager')
+ let kind='result',rows=[],page=0
  function render(){
   for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.kind===kind))
   const matches=rows.filter(r=>r.kind===kind&&r.name.toLowerCase().includes(search.value.trim().toLowerCase()))
+  const pages=Math.ceil(matches.length/pageSize)
+  page=Math.max(0,Math.min(page,pages-1))
+  pager.hidden=pages<=1
+  prev.disabled=page===0
+  next.disabled=page+1>=pages
+  $('#recordsInfo').textContent=pages?'Trang '+(page+1)+' / '+pages:''
   entries.replaceChildren()
   if(!matches.length){
    entries.textContent=search.value.trim()?'Không tìm thấy đề phù hợp.':{
@@ -188,7 +199,7 @@ export async function dashboard(){
     bank:'Bạn có thể lưu ngân hàng sau khi nhập tài liệu.'
    }[kind]
   }
-  for(const r of matches){
+  for(const r of matches.slice(page*pageSize,(page+1)*pageSize)){
    const line=document.createElement('button')
    line.className='entry'
    line.innerHTML='<span><strong></strong><small></small></span><b></b>'
@@ -199,8 +210,16 @@ export async function dashboard(){
    entries.append(line)
   }
  }
- for(const b of tabs)b.onclick=()=>{kind=b.dataset.kind;search.value='';render()}
- search.oninput=render
+ function move(delta){
+  page+=delta
+  render()
+  const shelf=host.querySelector('.shelf')
+  if(shelf.getBoundingClientRect().top<0)shelf.scrollIntoView({block:'start'})
+ }
+ prev.onclick=()=>move(-1)
+ next.onclick=()=>move(1)
+ for(const b of tabs)b.onclick=()=>{kind=b.dataset.kind;search.value='';page=0;render()}
+ search.oninput=()=>{page=0;render()}
  try{
   await queue
   if(!host.isConnected||owner!==user)return
