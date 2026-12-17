@@ -2,6 +2,7 @@ from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from threading import Thread
 from learning_ui import check_learning,check_saved
 from repair_ui import check_repair,check_bank_save,check_ca4
+from check_conversion_ui import check_converted
 import subprocess, sys, json
 subprocess.run([sys.executable,'exam-server/evaluate.py'], check=True)
 from pathlib import Path
@@ -17,7 +18,7 @@ with sync_playwright() as pw:
         for step in ['home','demo','score']:
             if step=='demo':p.click('#demo')
             if step=='score':
-                for sel in ('[data-answer="B"]','#submit','#yes'):p.click(sel)
+                for sel in ('[data-index="0"] [data-answer="B"]','#submit','#yes'):p.click(sel)
             p.wait_for_selector({'demo':'#nav','home':'#mode0','score':'#score'}[step])
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(width,step)
             p.screenshot(path=f'preview/{step}{width}.png',full_page=True)
@@ -28,8 +29,11 @@ with sync_playwright() as pw:
     check_learning(browser,f'http://127.0.0.1:{srv.server_port}/exam/')
     check_repair(browser,f'http://127.0.0.1:{srv.server_port}/exam/')
     check_ca4(browser,f'http://127.0.0.1:{srv.server_port}/exam/')
+    check_converted(browser,f'http://127.0.0.1:{srv.server_port}/exam/')
     # Simulate the custom domain and OAuth return without contacting Google.
     import mimetypes
+    from urllib.parse import urlsplit, parse_qs
+    from datetime import datetime, timezone
     account=None
     records=[]
     def serve(route):
@@ -38,10 +42,22 @@ with sync_playwright() as pw:
             route.fulfill(json={'ready':True,'user':account})
         elif path=='api/records':
             if route.request.method=='POST':
-                records.append(json.loads(route.request.post_data))
+                row=json.loads(route.request.post_data)
+                if not account or row['owner']!=account['id']:
+                    route.fulfill(status=403,json={'ok':False})
+                    return
+                row['updated_at']=datetime.now(timezone.utc).isoformat()
+                records[:]=[r for r in records if (r['owner'],r['id'])!=(row['owner'],row['id'])]
+                records.append(row)
                 route.fulfill(json={'ok':True})
             else:
-                route.fulfill(json=records[0] if '?' in route.request.url else records)
+                visible=[r for r in records if account and r['owner']==account['id']]
+                rid=parse_qs(urlsplit(route.request.url).query).get('id',[None])[0]
+                if rid:
+                    match=next((r for r in visible if r['id']==rid),None)
+                    route.fulfill(status=200 if match else 404,json=match or {'ok':False})
+                else:
+                    route.fulfill(json=visible)
         elif path=='api/login':
             route.fulfill(content_type='text/html',body='<script>location.replace("/?login=cancel")</script>')
         else:
@@ -68,3 +84,4 @@ with sync_playwright() as pw:
     check_saved(p)
     check_bank_save(p,records)
     browser.close()
+
