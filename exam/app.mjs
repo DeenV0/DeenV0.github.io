@@ -240,11 +240,14 @@ wideExam.addEventListener('change',()=>{
 function run(){
  clearInterval(interval)
  app.innerHTML=`<div class="row strip exam-heading"><strong>${e(s.name)}</strong><div><small>${s.deadline?'Còn lại':'Đã làm'} </small><span class="clock" id="time"></span></div></div>
- <div class="split exam-layout"><section class="panel ${s.paper?'sheet':''}"><div id="viewer"></div><div id="question"></div></section>
+ <div class="split exam-layout"><section class="panel ${s.paper?'sheet':''}"><div id="viewer"></div><div id="question"></div>
+ ${s.paper?'':`<nav class="row exam-footer" aria-label="Chuyển trang đề thi">
+ <button id="pageBack">← Trang trước</button><small id="pageInfo" aria-live="polite"></small><button id="pageForward" class="primary"></button>
+ </nav>`}</section>
  <aside class="panel"><h3 id="count"></h3><div class="meter"><div id="bar"></div></div>
  ${s.paper?'':`<div class="exam-paging">
  <label class="row">Câu mỗi trang<select id="pageSize"><option>10</option><option>20</option><option value="all">Tất cả</option></select></label>
- <div class="row"><button id="pageBack" aria-label="Trang trước">←</button><small id="pageInfo" aria-live="polite"></small><button id="pageForward" aria-label="Trang sau">→</button></div></div>`}
+ </div>`}
  <div id="nav" class="nav"></div><p class="hint">Xanh lá · Đã làm<br>Gạch vàng · Đánh dấu xem lại</p>
  <button id="submit" class="primary full">Nộp bài</button><div id="syncBtn"></div></aside></div>`
  if(s.paper&&!s.receipt)pages.show($('#viewer'))
@@ -274,9 +277,9 @@ function go(i,rebuild=false){
   if(size){
    $('#pageInfo').textContent=`Trang ${1+start/step} / ${Math.ceil(total/step)}`
    $('#pageBack').disabled=!start
-   $('#pageForward').disabled=end===total
+   $('#pageForward').textContent=end===total?'Nộp bài':'Trang sau →'
    $('#pageBack').onclick=()=>go(start-step)
-   $('#pageForward').onclick=()=>go(end)
+   $('#pageForward').onclick=()=>end===total?submit():go(end)
   }
  }
  nav()
@@ -299,15 +302,20 @@ function renderQuestion(view,i,suffix){
  <div class="text">${e(q.title)}</div>
  ${q.opts.length?q.opts.map((x,j)=>`<button class="option" data-answer="${'ABCDEF'[j]}" aria-pressed="${s.answers[i]==='ABCDEF'[j]}"><b>${'ABCDEF'[j]}</b>${e(x)}</button>`).join(''):`<label>Trả lời ngắn<input maxlength="800" id="short${suffix}" autocomplete="off" value="${e(s.answers[i])}"></label>`}`:
  `<span class="tag">Nghị luận · 30 điểm</span><div class="text">${e(s.essay.prompt)}</div><label>Bài viết<textarea id="body" rows="12" maxlength="30000">${e(s.body)}</textarea></label><small id="words"></small>`
- card.insertAdjacentHTML('beforeend',`<div class="row stack"><button id="prev${suffix}" ${i?'':'disabled'}>← Trước</button><button class="link" id="flag${suffix}"></button><button id="next${suffix}">${last?'Nộp bài':'Tiếp →'}</button></div>
+ const single=s.paper||!wideExam.matches
+ const flagButton=`<button class="link" id="flag${suffix}"></button>`
+ const controls=single?`<button id="prev${suffix}" ${i?'':'disabled'}>← Trước</button>${flagButton}<button id="next${suffix}">${last?'Nộp bài':'Tiếp →'}</button>`:flagButton
+ card.insertAdjacentHTML('beforeend',`<div class="row stack">${controls}</div>
  <div id="confidence${suffix}"></div>`)
  const changed=()=>{pos=i;nav();cloud.changed(s)}
  const flag=$('#flag'+suffix)
  const updateFlag=()=>flag.textContent=s.flags[i]?'★ Bỏ dấu':'☆ Đánh dấu'
  updateFlag()
  flag.onclick=()=>{s.flags[i]=!s.flags[i];updateFlag();changed()}
- $('#prev'+suffix).onclick=()=>go(i-1)
- $('#next'+suffix).onclick=()=>last?submit():go(i+1)
+ if(single){
+  $('#prev'+suffix).onclick=()=>go(i-1)
+  $('#next'+suffix).onclick=()=>last?submit():go(i+1)
+ }
  if(!q){
   const count=()=>$('#words').textContent=(s.body.match(/\S+/g)||[]).length+' từ · Mục tiêu 500 từ'
   $('#body').oninput=ev=>{s.body=ev.target.value;count();changed()}
