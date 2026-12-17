@@ -66,9 +66,9 @@ def check_repair(browser,url):
         expect(p.locator('#audit')).to_contain_text('0 nhóm khác đáp án · 2 nhóm trùng · 0 câu thiếu khóa')
         p.select_option('#paper','02')
         p.click('#go')
-        p.click('[data-answer="C"]')
-        p.click('#next')
-        p.click('[data-answer="B"]')
+        p.click('[data-index="0"] [data-answer="C"]')
+        p.click('#nav [data-n="1"]')
+        p.click('[data-index="1"] [data-answer="B"]')
         p.click('#submit')
         p.click('#yes')
         expect(p.locator('#score')).to_have_text('10 / 10')
@@ -157,3 +157,4 @@ def check_ca4(browser,url):
     assert result>0
     p.close()
     print('Synthetic CA4 worksheet, quick keys, essay and rubric passed a full round trip')
+
