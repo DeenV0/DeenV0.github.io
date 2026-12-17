@@ -236,8 +236,8 @@ function run(){
  clearInterval(interval)
  app.innerHTML=`<div class="row strip"><strong>${e(s.name.slice(-54))}</strong><div><small>${s.deadline?'Còn lại':'Đã làm'} </small><span class="clock" id="time"></span></div></div>
  <div class="split"><section class="panel ${s.paper?'sheet':''}"><div id="viewer"></div><div id="question"></div>
- <div id="confidence"></div>
- <div class="row stack"><button id="prev">← Trước</button><button class="link" id="flag"></button><button id="next">Tiếp →</button></div></section>
+ <div class="row stack"><button id="prev">← Trước</button><button class="link" id="flag"></button><button id="next">Tiếp →</button></div>
+ <div id="confidence"></div></section>
  <aside class="panel"><h3 id="count"></h3><div class="meter"><div id="bar"></div></div>
  <div id="nav" class="nav"></div><p class="hint">Xanh lá · Đã làm<br>Gạch vàng · Đánh dấu xem lại</p>
  <button id="submit" class="primary full">Nộp bài</button><div id="syncBtn"></div></aside></div>`
