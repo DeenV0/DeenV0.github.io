@@ -32,7 +32,7 @@
 
 
 
-<meta name="theme-color" content="#090e18">
+<meta name="theme-color" content="#070913">
 
 
 
@@ -40,19 +40,19 @@
 
 
 <script src="/main.js" defer fetchpriority="high"></script>
-<script src="/art.js" defer fetchpriority="low"></script>
+<script src="/knot.js" defer></script><script src="/art.js" defer fetchpriority="low"></script>
 <style>
 @font-face{font-family:DM;font-display:swap;src:url(/DMSans_400Regular.woff2) format('woff2')}@font-face{font-family:DM;font-weight:700;font-display:swap;src:url(/DMSans_700Bold.woff2) format('woff2')}
-*{box-sizing:border-box}body{--bg:#090e18;--panel:#101827;--line:#253043;--fg:#f4f7ff;--sub:#b0bdd1;--mint:#60f2c3;margin:0;background:var(--bg);color:var(--fg);font:16px/1.35 system-ui,Arial,sans-serif}
+*{box-sizing:border-box}body{--bg:#070913;--panel:#111424;--line:#25293e;--fg:#f7f8ff;--sub:#afb7cf;--mint:#8baeff;margin:0;background:var(--bg);color:var(--fg);font:16px/1.35 system-ui,Arial,sans-serif}
 html[lang="en"] body.ready{font-family:DM,Arial,sans-serif}
-body.light{--bg:#f5f8ff;--panel:white;--fg:#121c37;--line:#cbd6e4;--sub:#41506a;--mint:#006d58}
+body.light{--bg:#f5f8ff;--panel:white;--fg:#121c37;--line:#cbd6e4;--sub:#41506a;--mint:#344bbf}
 .wrap{width:min(1140px,88%);margin:auto}header{border-bottom:1px solid var(--line)}header .wrap,nav,.brand,.controls,.actions,.btn,.status,.top,.row{display:flex;align-items:center}header .wrap,.top,.row{justify-content:space-between}header .wrap{height:80px}a,button{font:inherit;color:inherit;text-decoration:none;cursor:pointer}button{border:none;background:none;padding:0}.brand{font-size:23px;letter-spacing:-1px;font-weight:bold;gap:12px}.brand svg,.label,strong,.active,nav a:hover{color:var(--mint)}nav{gap:36px;color:var(--sub);font-size:15px}.controls{gap:18px}#lang{font:14px monospace;border:1px solid var(--line);border-radius:6px;padding:6px 10px}#theme{display:grid;place-items:center}
-.hero{position:relative;isolation:isolate;overflow:hidden;border-bottom:1px solid var(--line)}#land{position:absolute;inset:0;width:100%;height:100%;z-index:-2;image-rendering:pixelated}.hero:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--bg) 3%,color-mix(in srgb,var(--bg) 94%,transparent) 35%,transparent 65%)}.hero .wrap{padding:clamp(65px,6.2vw,104px) 0}.status,.label{font:14px 'Courier New',monospace;color:var(--mint);gap:11px}.status i{width:8px;height:8px;border-radius:100%;background:currentColor;box-shadow:0 0 12px currentColor}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(60px,6.5vw,98px);line-height:1.08;letter-spacing:-.065em;margin:22px 0 12px}h1 strong{font-weight:700}.hero h2{font-size:clamp(22px,2.1vw,32px);letter-spacing:-.035em}p{color:var(--sub);line-height:1.65}.hero p{font-size:18px;max-width:min(480px,46%);margin:18px 0 30px}.actions{gap:14px;flex-wrap:wrap}.btn{font-weight:700;justify-content:center;background:var(--mint);color:var(--bg);padding:0 22px;min-height:48px;border-radius:9px;gap:10px}.btn svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.alt{color:var(--fg);background:var(--panel);border:1px solid var(--line)}.btn:hover{filter:brightness(1.14);box-shadow:0 0 0 1px var(--mint)}
+.status,.label{font:14px 'Courier New',monospace;color:var(--mint);gap:11px}
+h1,h2,h3,p{margin:0}p{color:var(--sub);line-height:1.65}.actions{gap:14px;flex-wrap:wrap}.btn{font-weight:700;justify-content:center;background:var(--mint);color:var(--bg);padding:0 22px;min-height:48px;border-radius:9px;gap:10px}.btn svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.alt{color:var(--fg);background:var(--panel);border:1px solid var(--line)}.btn:hover{filter:brightness(1.14);box-shadow:0 0 0 1px var(--mint)}
 .block{padding:56px 0;border-bottom:1px solid var(--line)}.label{letter-spacing:2px;font-weight:bold}.block h2{font-size:clamp(32px,3vw,46px);letter-spacing:-.05em;margin:9px 0 28px}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
 article{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column}article canvas{display:block;width:100%;height:auto;image-rendering:pixelated}article .copy{padding:24px;display:flex;flex-direction:column;flex:1;gap:13px}h3{font-size:25px;letter-spacing:-1px}.copy p{flex:1}.copy a{color:var(--sub);text-decoration:underline;text-underline-offset:4px}.copy button{font-weight:bold;color:var(--mint)}.row{gap:10px;flex-wrap:wrap;margin-top:8px}#about p{max-width:720px;font-size:18px}
-@media(max-width:850px){#grid{grid-template-columns:1fr 1fr}nav{gap:18px}.hero p{max-width:55%}.hero:before{background:linear-gradient(90deg,var(--bg),transparent 85%)}}
-@media(max-width:680px){header .wrap{height:auto;flex-wrap:wrap;padding:16px 0;gap:18px}nav{order:3;width:100%;justify-content:space-between;font-size:14px;gap:5px}#grid{grid-template-columns:1fr}.hero .wrap{padding:44px 0 236px}#land{top:auto;height:290px;width:740px;left:auto;right:-82px}.hero:before{background:linear-gradient(var(--bg) calc(100% - 290px),transparent calc(100% - 175px))}.hero p{max-width:100%;font-size:16px;margin:14px 0 22px}.btn{padding:0 14px;font-size:15px}h1{font-size:14vw}.hero h2{font-size:5.4vw}.block{padding:38px 0}.actions{gap:10px}dialog{padding:16px}.score{grid-template-columns:1fr 55px 55px}}
+@media(max-width:850px){#grid{grid-template-columns:1fr 1fr}nav{gap:18px}}
+@media(max-width:680px){header .wrap{height:auto;flex-wrap:wrap;padding:16px 0;gap:18px}nav{order:3;width:100%;justify-content:space-between;font-size:14px;gap:5px}#grid{grid-template-columns:1fr}.btn{padding:0 14px;font-size:15px}.block{padding:38px 0}.actions{gap:10px}dialog{padding:16px}.score{grid-template-columns:1fr 55px 55px}}
 .copy a.lab-link{font-weight:700;color:var(--mint);text-decoration:none}
 body:not(.ready) .js{visibility:hidden}body:not(.ready) .exercise.js{display:none}
 :focus-visible{outline:3px solid var(--mint);outline-offset:4px}
@@ -62,8 +62,8 @@ header{position:sticky;top:0;z-index:3;background:var(--bg)}
 nav a[aria-current]{color:var(--mint)}
 section[id]{scroll-margin-top:80px}
 main{overflow:clip}
-.hero p{max-width:min(480px,46%);text-wrap:pretty}
-.hero h1{font-size:clamp(60px,6.25vw,92px)}
+
+
 #lang,#theme{min-width:40px;min-height:40px}
 .controls{gap:9px}
 .section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:9px 0 28px}
@@ -104,30 +104,24 @@ dd span,dd.muted{font-size:16px;display:block;color:var(--sub)}
 #notice{display:block;min-height:28px;margin-top:10px;color:var(--mint)}
 footer.row{flex-wrap:wrap;gap:6px 12px;padding:22px 0 32px;color:var(--sub)}
 @media(min-width:681px) and (max-width:990px){
- .hero:before{background:linear-gradient(90deg,var(--bg) 8%,color-mix(in srgb,var(--bg) 85%,transparent) 43%,transparent 75%)}
- .hero p{max-width:53%}
  #grid{grid-template-columns:1fr}
  article{display:grid;grid-template-columns:34% 1fr}
  article canvas{height:100%;object-fit:cover}
 }
 @media(max-width:850px){.exercise,.bio{grid-template-columns:1fr;gap:28px}}
 @media(max-width:680px){
- .hero p{max-width:100%}.hero h1{font-size:14vw}
  header .wrap{gap:10px;padding:10px 0}
  section[id]{scroll-margin-top:98px}
  nav a{padding:6px 0}
- .hero .wrap{padding-bottom:222px}
  .section-title{align-items:start;flex-direction:column}
  #contact .actions{gap:12px}
  #email{max-width:100%;overflow-wrap:anywhere}
- header .brand{font-size:21px}
  .block,.bio,#contact{padding:36px 0}
  .bio dl{padding-left:16px}
 }
 @media(max-width:380px){
  nav{font-size:13px}
  .wrap{width:91%}
- .hero .btn{font-size:14px;padding:0 10px}
  .ids code{padding:6px 8px}
  .status{font-size:13px}
  article .copy{padding:16px}
@@ -135,7 +129,7 @@ footer.row{flex-wrap:wrap;gap:6px 12px;padding:22px 0 32px;color:var(--sub)}
 
 nav a,.copy a,.text-link,footer a,.brand{display:inline-flex;align-items:center;min-height:40px}
 nav a{min-height:44px}
-header .brand{display:flex}
+
 #lang,#theme{min-width:44px;min-height:44px}
 :where(a,button,select,input,textarea){touch-action:manipulation}
 #projects:focus{outline-offset:-3px}
@@ -151,19 +145,34 @@ header .brand{display:flex}
 @media(max-height:500px){header{position:static}section[id]{scroll-margin-top:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
-<script src="/locale.js" defer></script></head>
+<script src="/locale.js" defer></script><link rel="stylesheet" href="/landing.css"><noscript><style>#knot{background:center/contain no-repeat url(/knot.webp)}</style></noscript></head>
 <body id="home"><a class="skip" href="#projects" data-v="Đến dự án" data-e="Skip to projects">Đến dự án</a>
-<header><div class="wrap"><a href="#home" class="brand"><svg width="36" height="30" viewBox="0 0 13 11" fill="currentColor"><path d="M2 0h1v1H2zm8 0h1v1h-1zM3 1h1v1H3zm6 0h1v1H9zM2 3h2V2h5v1h2v1h1v1h1v4h-1V7h-1v2H2V7H1v2H0V5h1V4h1zm1 2v2h2V5zm5 0v2h2V5zM2 10h3v1H2zm6 0h3v1H8z" fill-rule="evenodd"/></svg>Kai Vo</a>
-<nav aria-label="Main"><a href="#home" data-v="Trang chủ" data-e="Home">Trang chủ</a><a href="#projects" data-v="Dự án" data-e="Projects">Dự án</a><a href="#about" data-v="Giới thiệu" data-e="About">Giới thiệu</a><a href="#contact" data-v="Liên hệ" data-e="Contact">Liên hệ</a></nav>
-<div class="controls js"><button id="lang">EN</button><button id="theme" aria-label="Toggle color theme"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg></button></div></div></header>
+<header><div class="wrap"><a href="#home" class="brand"><svg width="52" height="34" viewBox="0 0 60 36" aria-hidden="true">
+ <defs><linearGradient id="kv"><stop stop-color="#38bdff"/><stop offset="1" stop-color="#a477ff"/></linearGradient></defs>
+ <path fill="url(#kv)" d="M0 34 7 2h7L7 34zm10-16L27 2h9L19 18l10 16h-9zm21-7 6-6 4 18L53 2h7L42 34h-6z"/></svg>Kai Vo</a>
+<nav id="links" aria-label="Main"><a href="#home" data-v="Trang chủ" data-e="Home">Trang chủ</a><a href="#projects" data-v="Dự án" data-e="Projects">Dự án</a><a href="#about" data-v="Giới thiệu" data-e="About">Giới thiệu</a><a href="#contact" data-v="Liên hệ" data-e="Contact">Liên hệ</a></nav>
+<div class="controls js"><button id="lang">EN</button><button id="theme" aria-label="Toggle color theme"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></svg></button>
+ <button id="menu" aria-expanded="false" aria-controls="links" aria-label="Menu"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M2 8H22M2 16H22"/></svg></button></div></div></header>
 <main>
-<section class="hero"><canvas id="land" width="600" height="224" aria-hidden="true"></canvas>
-<div class="wrap"><div class="status"><i></i><span data-v="Nhận việc từ xa · TP.HCM" data-e="Open to remote work · Vietnam">Nhận việc từ xa · TP.HCM</span></div>
-<h1><span data-v="Tôi là " data-e="Hi, I&#x27;m ">Tôi là </span><strong>Kai Vo</strong><strong>.</strong></h1>
-<h2 data-v="Hỗ trợ IT &amp; Lập trình Python" data-e="IT Support &amp; Python Developer">Hỗ trợ IT &amp; Lập trình Python</h2>
-<p data-v="Từ kinh nghiệm hỗ trợ IT, tôi xây dựng công cụ đánh giá câu trả lời AI bằng tiếng Việt, kiểm tra dữ liệu và phân tích ticket." data-e="I turn help desk problems into Python tools for reviewing Vietnamese AI answers, checking data quality and tracking support tickets.">Từ kinh nghiệm hỗ trợ IT, tôi xây dựng công cụ đánh giá câu trả lời AI bằng tiếng Việt, kiểm tra dữ liệu và phân tích ticket.</p>
-<div class="actions"><a class="btn" href="#projects"><svg viewBox="0 0 24 24"><path d="M2 6q0-2 2-2h6l2 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z"/></svg><span data-v="Xem dự án" data-e="View projects">Xem dự án</span></a>
-<a class="btn alt" href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg><span data-v="Liên hệ" data-e="Contact me">Liên hệ</span></a></div>
+<section class="hero">
+<div class="wrap">
+ <div class="sculpture" aria-hidden="true"><canvas id="knot" width="900" height="900"></canvas></div>
+ <div class="intro">
+  <div class="status"><i></i><span data-v="Nhận việc từ xa" data-e="Open to remote work">Nhận việc từ xa</span></div>
+  <h1>Kai Vo<span>.</span></h1>
+  <div class="fullname">Võ Quốc Điền</div>
+  <h2 data-v="Lập trình Python &amp; Hỗ trợ IT" data-e="Python Developer &amp; IT Support">Lập trình Python &amp; Hỗ trợ IT</h2>
+  <p data-v="Tôi xây dựng công cụ Python để kiểm tra dữ liệu, theo dõi ticket hỗ trợ và đánh giá câu trả lời AI bằng tiếng Việt." data-e="I build Python tools to check data, track support tickets and evaluate AI responses in Vietnamese.">Tôi xây dựng công cụ Python để kiểm tra dữ liệu, theo dõi ticket hỗ trợ và đánh giá câu trả lời AI bằng tiếng Việt.</p>
+  <div class="actions">
+   <a class="btn" href="#projects"><span data-v="Xem dự án" data-e="View projects">Xem dự án</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+   <a class="btn alt" href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg><span data-v="Liên hệ" data-e="Contact me">Liên hệ</span></a>
+  </div>
+ </div>
+ <div class="base">
+  <a href="https://github.com/DeenV0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1A11 11 0 0 0 8.5 22.44c.55.1.75-.23.75-.53v-2.06c-3.06.66-3.7-1.3-3.7-1.3-.5-1.28-1.22-1.62-1.22-1.62-1-.69.08-.68.08-.68 1.1.08 1.68 1.14 1.68 1.14.98 1.68 2.57 1.2 3.2.92.1-.72.38-1.2.7-1.48-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.19 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .92-.3 3.03 1.12a10.5 10.5 0 0 1 5.5 0c2.1-1.42 3.03-1.12 3.03-1.12.6 1.51.22 2.63.11 2.91.7.76 1.13 1.75 1.13 2.95 0 4.23-2.58 5.16-5.03 5.43.4.35.75 1.02.75 2.06v3.03c0 .3.2.64.76.53A11 11 0 0 0 12 1"/></svg>GitHub</a>
+  <a href="https://www.linkedin.com/in/kai-vo-1603uyd/"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M4 2h16q2 0 2 2v16q0 2-2 2H4q-2 0-2-2V4q0-2 2-2M5 9v10h3V9zm1.5-5a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 1 0 0-3.6M10 9v10h3v-5c0-3 3-3 3-.2V19h3v-6c0-5-4-5-6-3V9z"/></svg>LinkedIn</a>
+  <button id="motion" hidden aria-label="Pause animation"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3v12H5zm7 0h3v12h-3z"/></svg></button>
+ </div>
 </div></section>
 <section id="projects" tabindex="-1" class="wrap block">
 <div class="label">// <span data-v="DỰ ÁN" data-e="PORTFOLIO">DỰ ÁN</span></div>
