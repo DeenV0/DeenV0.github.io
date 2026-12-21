@@ -4,10 +4,10 @@ from pathlib import Path
 import re, json, sys
 BASE='https://kaivo.info.vn'
 DATA={
- 'home':('Kai Vo', 'Kai Vo | Applied AI & Automation',
- 'Kai Vo (Võ Quốc Điền) | Ứng dụng AI và tự động hóa',
- 'Explore tools by Kai Vo (Võ Quốc Điền) for Vietnamese AI evaluation, spreadsheet checks, help desk analytics and shift tracking.',
- 'Khám phá các công cụ của Võ Quốc Điền để đánh giá AI tiếng Việt, kiểm tra dữ liệu, phân tích ticket hỗ trợ IT và đối soát lương.'),
+ 'home':('Kai Vo','Kai Vo | IT Infrastructure, Software & AI',
+ 'Kai Vo (Võ Quốc Điền) | Hạ tầng IT, phần mềm và AI',
+ 'Kai Vo’s IT portfolio covering hardware, software, networks, servers, Python automation and applied AI.',
+ 'Hồ sơ Võ Quốc Điền về phần cứng, phần mềm, mạng, máy chủ, tự động hóa với Python và ứng dụng AI.'),
  'lab':('EvalLab','EvalLab | Compare Vietnamese AI responses – Kai Vo',
  'EvalLab | Đánh giá câu trả lời AI tiếng Việt – Kai Vo',
  'Compare AI answers in a blind review, record sources and export JSONL. Check reviewer agreement across 100 Vietnamese practice pairs or custom cases.',
@@ -45,7 +45,7 @@ def meta(k,l):
  u=url(k,l)
  img=BASE+'/social/'+k+'.png'
  person={'@type':'Person','@id':BASE+'/#kai','name':'Võ Quốc Điền','alternateName':'Kai Vo','url':BASE+'/','sameAs':['https://github.com/DeenV0','https://www.linkedin.com/in/kai-vo-1603uyd/'],'knowsAbout':['Python','IT support','Vietnamese AI evaluation','Data quality']}
- if k=='home':person['knowsAbout'][:0]=['Applied AI','Workflow automation']
+ if k=='home':person['knowsAbout'][:0]=['IT infrastructure','Software','Applied AI','Workflow automation']
  site={'@type':'WebSite','@id':BASE+'/#site','name':'Kai Vo','url':BASE+'/','inLanguage':['en','vi'],'author':{'@id':person['@id']}}
  page={'@type':'ProfilePage' if k=='home' else 'WebPage','@id':u+'#page','name':title,'url':u,'inLanguage':l,'description':desc,'image':img,'isPartOf':{'@id':site['@id']}}
  if k=='home':page['mainEntity']={'@id':person['@id']}

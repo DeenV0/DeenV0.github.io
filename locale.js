@@ -4,10 +4,10 @@ const pages={
  "home": [
   "/",
   "/vi/",
-  "Kai Vo | Applied AI & Automation",
-  "Kai Vo (Võ Quốc Điền) | Ứng dụng AI và tự động hóa",
-  "Explore tools by Kai Vo (Võ Quốc Điền) for Vietnamese AI evaluation, spreadsheet checks, help desk analytics and shift tracking.",
-  "Khám phá các công cụ của Võ Quốc Điền để đánh giá AI tiếng Việt, kiểm tra dữ liệu, phân tích ticket hỗ trợ IT và đối soát lương."
+  "Kai Vo | IT Infrastructure, Software & AI",
+  "Kai Vo (Võ Quốc Điền) | Hạ tầng IT, phần mềm và AI",
+  "Kai Vo’s IT portfolio covering hardware, software, networks, servers, Python automation and applied AI.",
+  "Hồ sơ Võ Quốc Điền về phần cứng, phần mềm, mạng, máy chủ, tự động hóa với Python và ứng dụng AI."
  ],
  "lab": [
   "/lab/",

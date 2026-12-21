@@ -13,7 +13,7 @@ header{color:white;transition:background .3s}
 header .wrap{width:min(1400px,92%)}
 .deep header{background:#050a1edb;backdrop-filter:blur(24px)}
 #progress{position:absolute;inset:auto 0 -1px;height:2px;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#5bcdff,#b492ff)}
-.brand{letter-spacing:-1.2px;font-size:24px;gap:9px}
+.brand{font-weight:700;letter-spacing:-1.2px;font-size:24px;gap:9px}
 .brand svg{width:46px;filter:drop-shadow(0 0 10px #68daff49)}
 .controls{gap:4px;background:#0c142e6b;border:1px solid #dbeaff2b;border-radius:30px}
 #lang,#theme,#menu{border:0;border-radius:50%}
@@ -56,11 +56,21 @@ h1 span:last-child{color:#79d5ff}
 body:not(.light) #projects>.row,body:not(.light) .exercise{background:#0e162bef}
 #about .text-link{margin-top:18px}
 #credentials{padding-block:70px}
-.certs{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-.certs a{display:grid;align-content:start;padding:30px;border-radius:20px;background:linear-gradient(135deg,#558eff1f,transparent),var(--panel);border:1px solid var(--line);gap:12px}
-.certs a:hover{border-color:var(--mint)}
-.certs small{color:var(--sub);font:14px monospace}
-.certs b{color:var(--mint);margin-top:12px}
+.certs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.certs>*{display:grid;text-align:left;padding:24px;border-radius:18px;background:linear-gradient(135deg,#558eff1f,transparent),var(--panel);border:1px solid var(--line);gap:14px;grid-template-rows:auto 1fr auto}
+.certs>*:hover,#more[aria-expanded=true]{border-color:var(--mint)}
+.certs small{font:14px monospace;color:var(--mint)}
+.certs h3{font-size:22px;line-height:1.2}
+#more{background:linear-gradient(140deg,#264895,#171e4a);color:white;align-content:center;grid-template-rows:auto auto;gap:4px;font-weight:600}
+#more strong{font:700 52px/1 Arial;color:#93d9ff}
+#more span:after{content:'＋';float:right}
+#more[aria-expanded=true] span:after{content:'−'}
+#more{scroll-margin-top:90px}
+#courses details{background:var(--panel);border-radius:16px;margin-top:12px;padding:0 20px}
+#courses summary{padding:20px 0;cursor:pointer;font-weight:700}
+#courses small{color:var(--mint)}
+#courses a{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 24px;padding:14px 0;border-top:1px solid var(--line)}
+#courses a:hover{color:var(--mint)}
 #contact h2{font-size:clamp(30px,4.5vw,66px);max-width:65%;line-height:1.12}
 footer{padding:40px 0 26px}
 .foot,footer .row{justify-content:space-between}

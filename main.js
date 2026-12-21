@@ -14,6 +14,27 @@ let light = settings.read('theme') === 'light'
 let answer = ''
 const t = (en, vn) => vi ? vn : en
 
+const more=$('#more'),courses=$('#courses')
+more.onclick=async()=>{
+  if(more.ariaBusy==='true')return
+  more.ariaBusy='true'
+  try{
+    if(!courses.children.length){
+      const m=await import('/courses.js')
+      courses.textContent=''
+      m.list(courses)
+    }
+    courses.hidden=!courses.hidden
+  }catch{
+    courses.hidden=false
+    courses.textContent=t('Unable to load. Try again.','Chưa tải được. Vui lòng thử lại.')
+  }finally{
+    more.ariaBusy='false'
+    more.setAttribute('aria-expanded',String(!courses.hidden))
+    if(!courses.hidden)more.scrollIntoView({block:'start'})
+  }
+}
+
 function applyTheme() {
   document.body.classList.toggle('light', light)
   $('#theme').setAttribute('aria-label', light ? t('Use dark mode','Dùng nền tối') : t('Use light mode','Dùng nền sáng'))

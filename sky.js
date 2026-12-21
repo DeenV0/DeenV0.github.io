@@ -230,7 +230,7 @@ function startCinema(){
     document.body.dataset.sky=alt>7?'day':alt< -5?'night':angle<0?'dawn':'dusk'
     lastSky=-1
   }
-  const cards=[...all('#projects>.row,article,.exercise,.bio>*,.certs a,#contact>div')]
+  const cards=[...all('#projects>.row,article,.exercise,.bio>*,.certs>*,#contact>div')]
   const progress=$('#progress')
   function layout(){
     const vh=innerHeight,off=paused||reduced.matches

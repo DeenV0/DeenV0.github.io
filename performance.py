@@ -51,7 +51,7 @@ def measure(browser, url, live):
             p.click('#motion')
             assert not p.locator('.scenes').count()
             assert p.locator('#local').inner_text().strip()
-            assert p.locator('#credentials a').count()==2
+            assert p.locator('.certs a').count()==5
             if width==1520:
                 for local,sky in [('06:04','dawn'),('12:00','day'),('17:36','dusk'),('23:00','night')]:
                     p.clock.set_fixed_time('2026-12-21T'+local+':00+07:00')
@@ -66,6 +66,14 @@ def measure(browser, url, live):
             p.emulate_media(reduced_motion='reduce')
             p.wait_for_selector('#motion',state='hidden')
             assert p.is_hidden('#replay')
+            p.click('#more')
+            expect(p.locator('#courses details')).to_have_count(5)
+            expect(p.locator('#courses a')).to_have_count(39)
+            urls=p.locator('#credentials a').evaluate_all('a=>a.map(el=>el.href)')
+            assert len(set(urls))==44
+            assert all(u.startswith('https://www.coursera.org/account/accomplishments/') for u in urls)
+            p.click('#more')
+            expect(p.locator('#courses')).to_be_hidden()
             p.close()
     # Check the default English font delivery and basic keyboard path.
     p=browser.new_page(viewport={'width':390,'height':840})
