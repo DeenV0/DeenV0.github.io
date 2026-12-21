@@ -27,12 +27,6 @@ const skills=[
   ['Tự động hóa dữ liệu','Data automation','DataCheck','datacheck','Kiểm tra dữ liệu CSV và Excel bằng Python','Checking CSV and Excel data with Python'],
   ['AI ứng dụng','Applied AI','EvalLab','lab','Đánh giá phản hồi tiếng Việt theo 7 tiêu chí','Vietnamese responses scored on seven criteria']
 ]
-const timeline=about.querySelector('dl')
-const locationLabel=timeline.querySelector('dt:last-of-type')
-const milestone=add(timeline,'dt',['Tháng 12 · 2026','December 2026'])
-const award=add(timeline,'dd')
-link(award,'#credentials',['5 chương trình trên Coursera →','5 Coursera programs →'])
-locationLabel.before(milestone,award)
 const rail=add(about,'div',null,'skillRail')
 for(const [vi,en,project,tool,v,e] of skills){
   const card=link(rail,one('a[data-tool="'+tool+'"]').href)
@@ -98,7 +92,7 @@ function resume(){
   const print=add(tools,'button',['In / Lưu PDF','Print / Save PDF'])
   print.onclick=()=>window.print()
   const text=s=>one(s).textContent
-  const dd=all('#about dd').map(n=>n.textContent)
+  const dd=all('#about dd:not(.job)').map(n=>n.textContent)
   const line=add(body,'div',null,'cvLine')
   add(line,'h2',text('.fullname')+' · Kai Vo').id='kaiTitle'
   add(line,'strong',text('.hero h2'))
@@ -110,8 +104,10 @@ function resume(){
   link(contacts,'https://kaivo.info.vn/','kaivo.info.vn')
   add(body,'p',text('.hero p'))
   add(body,'h3',['Kinh nghiệm','Experience'])
-  add(body,'b',one('#about dd').firstChild.textContent+'  /  '+text('#about dd span'))
-  add(body,'p',text('#about p'))
+  for(const job of all('#about .job')){
+    add(body,'b',job.firstChild.textContent+'  /  '+job.querySelector('span').textContent)
+    add(body,'p',job.querySelector('.duties').textContent)
+  }
   add(body,'h3',['Kỹ năng và dự án','Skills and projects'])
   for(const card of all('.skillRail a')){
     const p=add(body,'p')
@@ -123,7 +119,7 @@ function resume(){
   }
   add(body,'p',text('#about p+p'))
   add(body,'h3',['Học vấn','Education'])
-  add(body,'p',dd[1]+' · '+dd[2])
+  add(body,'p',dd[0]+' · '+dd[1])
   add(body,'h3',text('#credentials h2'))
   for(const a of certs){
     const p=add(body,'div',null,'cvAward')
