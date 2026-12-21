@@ -58,8 +58,19 @@ export function list(target){
     parent.append(el)
     return el
   }
+  const bar=add(target,'div')
+  bar.className='courseTools'
+  const query=add(bar,'input')
+  query.type='search'
+  const picker=add(bar,'select')
+  const count=add(bar,'output')
+  count.setAttribute('aria-live','polite')
+  const labels=[['Tất cả chủ đề','All topics'],...groups]
+  labels.forEach((_,i)=>{add(picker,'option').value=i})
+  const sections=[]
   for(const [vn,en,items,issuer='Google'] of groups){
     const section=add(target,'details')
+    sections.push(section)
     const title=add(section,'summary')
     const label=add(title,'span',document.documentElement.lang==='vi'?vn:en)
     label.dataset.v=vn
@@ -73,5 +84,34 @@ export function list(target){
       add(link,'small',org+' ↗')
     }
   }
-  target.firstElementChild.open=true
+  const fold=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d')
+  function filter(){
+    const q=fold(query.value.trim())
+    let total=0
+    sections.forEach((section,i)=>{
+      let n=0
+      for(const a of section.querySelectorAll('a')){
+        const haystack=[a.firstChild.data,a.lastChild.textContent,...labels[i+1].slice(0,2)].join(' ')
+        a.hidden=(picker.selectedIndex>0&&picker.selectedIndex!==i+1)||!fold(haystack).includes(q)
+        if(!a.hidden)n++
+      }
+      section.hidden=!n
+      section.open=!!n&&(!!q||!!picker.selectedIndex||i===0)
+      section.querySelector('summary small').textContent=' · '+n
+      total+=n
+    })
+    count.textContent=total?total+' / '+target.querySelectorAll('a').length:
+      document.documentElement.lang==='vi'?'Không tìm thấy khóa học':'No courses found'
+  }
+  function localize(){
+    const k=document.documentElement.lang==='vi'?0:1
+    query.placeholder=['Tìm khóa học, đơn vị cấp…','Find a course or issuer…'][k]
+    query.setAttribute('aria-label',query.placeholder)
+    picker.setAttribute('aria-label',['Chủ đề','Topic'][k])
+    labels.forEach((pair,i)=>picker.options[i].textContent=pair[k])
+    filter()
+  }
+  query.oninput=picker.onchange=filter
+  new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
+  localize()
 }

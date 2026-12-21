@@ -14,6 +14,17 @@ let light = settings.read('theme') === 'light'
 let answer = ''
 const t = (en, vn) => vi ? vn : en
 
+const loadProfile=()=>import('/profile.js').catch(()=>{})
+if('IntersectionObserver' in window){
+  const near=new IntersectionObserver(entries=>{
+    if(entries.some(e=>e.isIntersecting)){
+      near.disconnect()
+      loadProfile()
+    }
+  },{rootMargin:'550px'})
+  all('#about,#credentials,#contact').forEach(e=>near.observe(e))
+}else loadProfile()
+
 const more=$('#more'),courses=$('#courses')
 more.onclick=async()=>{
   if(more.ariaBusy==='true')return

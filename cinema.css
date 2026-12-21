@@ -66,11 +66,6 @@ body:not(.light) #projects>.row,body:not(.light) .exercise{background:#0e162bef}
 #more span:after{content:'＋';float:right}
 #more[aria-expanded=true] span:after{content:'−'}
 #more{scroll-margin-top:90px}
-#courses details{background:var(--panel);border-radius:16px;margin-top:12px;padding:0 20px}
-#courses summary{padding:20px 0;cursor:pointer;font-weight:700}
-#courses small{color:var(--mint)}
-#courses a{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 24px;padding:14px 0;border-top:1px solid var(--line)}
-#courses a:hover{color:var(--mint)}
 #contact h2{font-size:clamp(30px,4.5vw,66px);max-width:65%;line-height:1.12}
 footer{padding:40px 0 26px}
 .foot,footer .row{justify-content:space-between}
