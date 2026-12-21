@@ -78,15 +78,15 @@ footer a:hover{color:var(--mint)}
 #projects>.row{background:linear-gradient(115deg,#5378ff1c,#8e61ff0c)}
 article,.exercise,#projects>.row{box-shadow:0 18px 60px #0001}
 article:hover,.exercise:hover{border-color:var(--mint)}
-article canvas{background:#090e21}
+
 #contact{position:relative;isolation:isolate}
 #contact p{max-width:min(62%,610px)}
 #signature{position:absolute;width:32%;height:62%;right:0;top:3%;z-index:-1}
 .light #signature{filter:brightness(.58) saturate(1.9)}
 @media(prefers-reduced-motion:no-preference){
- .hero .btn,article canvas{transition:transform .35s}
+ .hero .btn{transition:transform .35s}
  .hero .btn:hover{transform:translateY(-4px)}
- article:hover canvas{transform:scale(1.045)}
+
  .opening h1 span{animation:type-in .85s cubic-bezier(.17,.83,.23,1) calc(1.48s + var(--i)*.065s) backwards}
  .opening :is(.fullname,.status){animation:lift .75s 1.65s backwards}
  .opening h2,.opening p{animation:lift .78s 1.91s backwards}
@@ -143,3 +143,4 @@ article canvas{background:#090e21}
 @media(max-height:720px) and (max-width:760px){.intro{padding:6px 0 55px}.hero .actions{margin-top:14px}.hero h2{margin:16px 0 8px}}
 @media(forced-colors:active){h1 span{color:CanvasText}}
 @media(prefers-reduced-motion:reduce){#motion,#replay{display:none}}
+.copy a.btn{color:var(--bg);text-decoration:none}.hero h2{text-wrap:balance}.story .copy a.demo:hover{color:#101425}

@@ -28,8 +28,8 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://kaivo.info.vn/#site","name":"Kai Vo","url":"https://kaivo.info.vn/","inLanguage":["en","vi"],"author":{"@id":"https://kaivo.info.vn/#kai"}},{"@type":"Person","@id":"https://kaivo.info.vn/#kai","name":"Võ Quốc Điền","alternateName":"Kai Vo","url":"https://kaivo.info.vn/","sameAs":["https://github.com/DeenV0","https://www.linkedin.com/in/kai-vo-1603uyd/"],"knowsAbout":["IT infrastructure","Software","Applied AI","Workflow automation","Python","IT support","Vietnamese AI evaluation","Data quality"]},{"@type":"ProfilePage","@id":"https://kaivo.info.vn/vi/#page","name":"Kai Vo (Võ Quốc Điền) | Hạ tầng IT, phần mềm và AI","url":"https://kaivo.info.vn/vi/","inLanguage":"vi","description":"Hồ sơ Võ Quốc Điền về phần cứng, phần mềm, mạng, máy chủ, tự động hóa với Python và ứng dụng AI.","image":"https://kaivo.info.vn/social/home.png","isPartOf":{"@id":"https://kaivo.info.vn/#site"},"mainEntity":{"@id":"https://kaivo.info.vn/#kai"}}]}</script>
 <!-- END SEO -->
 <meta name="theme-color" content="#070913">
-<script src="/main.js?v=e3f39d4315f8" defer fetchpriority="high"></script>
-<script src="/sky.js?v=90e302597754" defer></script><script src="/art.js?v=25bbe993ee25" defer fetchpriority="low"></script>
+<script src="/main.js?v=7a56e04c947d" defer fetchpriority="high"></script>
+<script src="/sky.js?v=25cfa4cde834" defer></script>
 <style>
 @font-face{font-family:DM;font-display:swap;src:url(/DMSans_400Regular.woff2) format('woff2')}@font-face{font-family:DM;font-weight:700;font-display:swap;src:url(/DMSans_700Bold.woff2) format('woff2')}
 *{box-sizing:border-box}body{--bg:#070913;--panel:#111424;--line:#25293e;--fg:#f7f8ff;--sub:#afb7cf;--mint:#8baeff;margin:0;background:var(--bg);color:var(--fg);font:16px/1.35 system-ui,Arial,sans-serif}
@@ -38,9 +38,9 @@ body.light{--bg:#f5f8ff;--panel:white;--fg:#121c37;--line:#cbd6e4;--sub:#41506a;
 .wrap{width:min(1140px,88%);margin:auto}header .wrap,nav,.brand,.controls,.actions,.btn,.status,.top,.row{display:flex;align-items:center}header .wrap,.top,.row{justify-content:space-between}header .wrap{height:80px}a,button{font:inherit;color:inherit;text-decoration:none;cursor:pointer}button{border:none;background:none;padding:0}.brand svg,.label,strong,.active,nav a:hover{color:var(--mint)}nav{font-size:15px}#lang{font:14px monospace;border:1px solid var(--line);border-radius:6px;padding:6px 10px}#theme{display:grid;place-items:center}
 .status,.label{font:14px 'Courier New',monospace;color:var(--mint);gap:11px}
 h1,h2,h3,p{margin:0}p{color:var(--sub);line-height:1.65}.actions{gap:14px;flex-wrap:wrap}.btn{font-weight:700;justify-content:center;background:var(--mint);color:var(--bg);padding:0 22px;min-height:48px;border-radius:9px;gap:10px}.btn svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.alt{color:var(--fg);background:var(--panel);border:1px solid var(--line)}.btn:hover{filter:brightness(1.14);box-shadow:0 0 0 1px var(--mint)}
-.block{padding:56px 0;border-bottom:1px solid var(--line)}.label{letter-spacing:2px;font-weight:bold}.block h2{font-size:clamp(32px,3vw,46px);letter-spacing:-.05em;margin:9px 0 28px}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-article{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column}article canvas{display:block;width:100%;height:auto;image-rendering:auto}article .copy{padding:24px;display:flex;flex-direction:column;flex:1;gap:13px}h3{font-size:25px;letter-spacing:-1px}.copy p{flex:1}.copy a{color:var(--sub);text-decoration:underline;text-underline-offset:4px}.row{gap:10px;flex-wrap:wrap;margin-top:8px}#about p{max-width:720px;font-size:18px}
-@media(max-width:850px){#grid{grid-template-columns:1fr 1fr}}
+.block{padding:56px 0;border-bottom:1px solid var(--line)}.label{letter-spacing:2px;font-weight:bold}.block h2{font-size:clamp(32px,3vw,46px);letter-spacing:-.05em;margin:9px 0 28px}#grid{display:grid;gap:24px;margin-bottom:32px}.story,article.exercise{display:grid;grid-template-columns:1fr 1.35fr}.screen{aspect-ratio:1.35;background:#192343}.story .copy{padding:24px}
+article{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column}article .copy{padding:24px;display:flex;flex-direction:column;flex:1;gap:13px}h3{font-size:25px;letter-spacing:-1px}.copy p{flex:1}.copy a{color:var(--sub);text-decoration:underline;text-underline-offset:4px}.row{gap:10px;flex-wrap:wrap;margin-top:8px}#about p{max-width:720px;font-size:18px}
+@media(max-width:850px){.story,article.exercise{grid-template-columns:1fr}}
 @media(max-width:680px){nav{order:3;width:100%;justify-content:space-between;font-size:14px;gap:5px}#grid{grid-template-columns:1fr}.btn{padding:0 14px;font-size:15px}.block{padding:38px 0}.actions{gap:10px}}
 .copy a.lab-link{font-weight:700;color:var(--mint);text-decoration:none}
 body:not(.ready) .js{visibility:hidden}body:not(.ready) .exercise.js{display:none}
@@ -117,7 +117,7 @@ nav a,.copy a,.text-link,footer a,.brand{display:inline-flex;align-items:center;
 nav a{min-height:44px}
 #lang,#theme{min-width:44px;min-height:44px}
 :where(a,button,select,input,textarea){touch-action:manipulation}
-#projects:focus{outline-offset:-3px}
+#projects:focus{outline:none}#projects:focus-visible h2{outline:2px solid var(--mint)}
 @media(max-width:680px){
 
  nav a{padding:0 1px}
@@ -130,7 +130,7 @@ nav a{min-height:44px}
 @media(max-height:500px){header{position:static}section[id]{scroll-margin-top:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
-<script src="/locale.js?v=544671e6ddbe" defer></script><link rel="stylesheet" href="/cinema.css?v=612093ab5ee6"></head>
+<script src="/locale.js?v=544671e6ddbe" defer></script><link rel="stylesheet" href="/cinema.css?v=33028faf3081"></head>
 <body id="home"><a class="skip" href="#projects" data-v="Đến dự án" data-e="Skip to projects">Đến dự án</a>
 <div class="sky" aria-hidden="true"><canvas id="space"></canvas><canvas id="dust"></canvas></div>
 <header><div id="progress" aria-hidden="true"></div><div class="wrap"><a href="#home" class="brand"><svg aria-hidden="true" width="46" height="46" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="fold" x2=".8" y2="1"><stop stop-color="#7ef9fd"/><stop offset="1" stop-color="#4174ff"/></linearGradient></defs><g id="mark"><path fill="url(#fold)" d="M2 14 14 7V49L2 56ZM35 56 50 23H63L48 56Z"/><path fill="#edfbff" d="M18 25 34 8H50L28 31 37 44 32 56 18 36Z"/><path fill="#ffad62" d="M52 19 57 8H64V19Z"/></g></svg>Kai Vo</a>
@@ -163,35 +163,43 @@ nav a{min-height:44px}
 <section id="projects" tabindex="-1" class="wrap block">
 <div class="label">// <span data-v="DỰ ÁN" data-e="PORTFOLIO">DỰ ÁN</span></div>
 <div class="section-title"><h2 data-v="Dự án nổi bật" data-e="Featured projects">Dự án nổi bật</h2><a href="https://github.com/DeenV0" class="text-link" data-v="GitHub của tôi" data-e="GitHub profile">GitHub của tôi</a></div>
+<div id="grid">
+<article class="story">
+
+<div class="copy"><div class="kind" data-v="Chất lượng dữ liệu" data-e="Data quality">Chất lượng dữ liệu</div>
+<h3>DataCheck</h3><p data-v="Trước khi tổng hợp thời gian hỗ trợ, tôi lọc các ticket trùng để tránh tính hai lần. Trong bảng mẫu, T005 và T003 đều lặp lại." data-e="Before adding up support time, I check for duplicate tickets. T005 and T003 each appear twice in the sample.">Trước khi tổng hợp thời gian hỗ trợ, tôi lọc các ticket trùng để tránh tính hai lần. Trong bảng mẫu, T005 và T003 đều lặp lại.</p><div class="stack">Python · CSV · Excel</div>
+<div class="row"><a class="lab-link demo" data-tool="datacheck" href="/vi/datacheck/" data-v="Mở DataCheck" data-e="Open DataCheck">Mở DataCheck</a>
+<a href="https://github.com/DeenV0/datacheck" title="DataCheck · GitHub" data-v="Mã nguồn" data-e="Source code">Mã nguồn</a></div><a class="text-link" href="/case-studies/#datacheck" data-v="Phân tích dự án (EN)" data-e="Case study →">Phân tích dự án (EN)</a></div>
+
+<button class="screen js" data-screen="datacheck"><span data-v="16 dòng · 2 dòng trùng" data-e="16 rows · 2 duplicates">16 dòng · 2 dòng trùng</span></button></article>
+<article class="story">
+
+<div class="copy"><div class="kind" data-v="Phân tích hỗ trợ IT" data-e="Help desk analytics">Phân tích hỗ trợ IT</div>
+<h3>TicketLens</h3><p data-v="Trong 5.000 ticket mô phỏng, tôi tìm TL-0042 để kiểm tra thời gian xử lý và đối chiếu với cam kết SLA." data-e="I trace TL-0042 across 5,000 simulated tickets to check its resolution time against the SLA.">Trong 5.000 ticket mô phỏng, tôi tìm TL-0042 để kiểm tra thời gian xử lý và đối chiếu với cam kết SLA.</p><div class="stack">Python · scikit-learn · JavaScript</div>
+<div class="row"><a class="lab-link demo" data-tool="ticketlens" href="/vi/ticketlens/" data-v="Mở TicketLens" data-e="Open TicketLens">Mở TicketLens</a>
+<a href="https://github.com/DeenV0/ticketlens" title="TicketLens · GitHub" data-v="Mã nguồn" data-e="Source code">Mã nguồn</a></div><a class="text-link" href="/case-studies/#ticketlens" data-v="Phân tích dự án (EN)" data-e="Case study →">Phân tích dự án (EN)</a></div>
+
+<button class="screen js" data-screen="ticketlens"><span data-v="TL-0042 · Xử lý trong 7 phút" data-e="TL-0042 · Resolved in 7 minutes">TL-0042 · Xử lý trong 7 phút</span></button></article>
+<section class="story" aria-labelledby="diff-title">
+<div class="copy"><div class="label" data-v="CÔNG CỤ BẢNG TÍNH" data-e="SPREADSHEET TOOL">CÔNG CỤ BẢNG TÍNH</div>
+<h3 id="diff-title">SheetDiff</h3>
+<p data-v="Hai bảng kho đều có 4 dòng nhưng hàng hóa đã thay đổi. Tôi đối chiếu theo SKU để tìm mã mới, mã bị xóa và các ô đã sửa." data-e="Both inventory sheets have four rows. Matching by SKU reveals new and removed items as well as changed cells.">Hai bảng kho đều có 4 dòng nhưng hàng hóa đã thay đổi. Tôi đối chiếu theo SKU để tìm mã mới, mã bị xóa và các ô đã sửa.</p>
+<div class="actions"><a class="btn demo" data-tool="sheetdiff" href="/vi/sheetdiff/" data-v="Mở SheetDiff" data-e="Open SheetDiff">Mở SheetDiff</a>
+<a class="text-link" href="https://github.com/DeenV0/DeenV0.github.io/tree/main/sheetdiff" data-v="Mã nguồn" data-e="Source code">Mã nguồn</a></div><a class="text-link" href="/case-studies/#sheetdiff" data-v="Phân tích dự án (EN)" data-e="Case study →">Phân tích dự án (EN)</a></div>
+<button class="screen js" data-screen="sheetdiff"><span data-v="1 thêm · 1 xóa · 2 sửa" data-e="1 added · 1 removed · 2 changed">1 thêm · 1 xóa · 2 sửa</span></button></section>
+</div>
 <div class="row" style="border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0 22px;flex-wrap:wrap;gap:18px">
 <div style="flex:1 1 310px;min-width:0"><b>ExamLab</b><div data-v="Cùng đúng 8/12 câu, vì sao nên ôn khác nhau?" data-e="Same 8/12 score. Different questions to review.">Cùng đúng 8/12 câu, vì sao nên ôn khác nhau?</div><div style="font-size:14px;margin-top:6px" data-v="Sửa đáp án trên 24 mã đề và tạo bài ôn theo độ tự tin." data-e="Repair keys across 24 papers and practise by confidence.">Sửa đáp án trên 24 mã đề và tạo bài ôn theo độ tự tin.</div></div>
 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px">
 <a href="https://exam.kaivo.info.vn/demo/" class="btn" data-v="Xem tình huống →" data-e="Interactive demo →">Xem tình huống →</a>
 <a href="https://exam.kaivo.info.vn/" class="text-link" data-v="Ôn thi" data-e="Practice (VI)">Ôn thi</a>
 <a href="/case-studies/#examlab" class="text-link" data-v="Phân tích dự án (EN)" data-e="Case study">Phân tích dự án (EN)</a></div></div>
-<div id="grid">
-<article>
-<canvas class="js" width="720" height="312" aria-hidden="true"></canvas>
+<article class="exercise">
 <div class="copy"><div class="kind" data-v="Đánh giá AI" data-e="AI evaluation">Đánh giá AI</div>
 <h3>EvalLab</h3><p data-v="So sánh hai câu trả lời theo 7 tiêu chí. Thử 100 bài mô phỏng hoặc nhập cặp phản hồi của bạn." data-e="Compare two answers against seven criteria. Try 100 synthetic exercises or bring your own response pair.">So sánh hai câu trả lời theo 7 tiêu chí. Thử 100 bài mô phỏng hoặc nhập cặp phản hồi của bạn.</p><div class="stack">Python · JavaScript · JSONL</div>
 <div class="row"><a class="lab-link demo" data-tool="lab" href="/vi/lab/" data-v="Mở EvalLab" data-e="Open EvalLab">Mở EvalLab</a>
-<a href="https://github.com/DeenV0/evallab" aria-label="EvalLab · GitHub" data-v="Mã nguồn" data-e="Source code">Mã nguồn</a></div><a class="text-link" href="/case-studies/#lab" data-v="Phân tích dự án (EN)" data-e="Case study →">Phân tích dự án (EN)</a></div>
-</article>
-<article>
-<canvas class="js" width="720" height="312" aria-hidden="true"></canvas>
-<div class="copy"><div class="kind" data-v="Chất lượng dữ liệu" data-e="Data quality">Chất lượng dữ liệu</div>
-<h3>DataCheck</h3><p data-v="Tìm dòng trùng, ô trống và ngoại lệ. Xem trước thay đổi trước khi xuất dữ liệu đã làm sạch." data-e="Find duplicates, missing values and outliers. Preview changes before exporting a clean dataset.">Tìm dòng trùng, ô trống và ngoại lệ. Xem trước thay đổi trước khi xuất dữ liệu đã làm sạch.</p><div class="stack">Python · CSV · Excel</div>
-<div class="row"><a class="lab-link demo" data-tool="datacheck" href="/vi/datacheck/" data-v="Mở DataCheck" data-e="Open DataCheck">Mở DataCheck</a>
-<a href="https://github.com/DeenV0/datacheck" aria-label="DataCheck · GitHub" data-v="Mã nguồn" data-e="Source code">Mã nguồn</a></div><a class="text-link" href="/case-studies/#datacheck" data-v="Phân tích dự án (EN)" data-e="Case study →">Phân tích dự án (EN)</a></div>
-</article>
-<article>
-<canvas class="js" width="720" height="312" aria-hidden="true"></canvas>
-<div class="copy"><div class="kind" data-v="Phân tích hỗ trợ IT" data-e="Help desk analytics">Phân tích hỗ trợ IT</div>
-<h3>TicketLens</h3><p data-v="Ước tính nguy cơ trễ SLA, xuất danh sách theo hạn và so sánh mô hình trên 5.000 ticket mô phỏng." data-e="Estimate SLA risk, export a deadline queue and compare ML models on 5,000 simulated tickets.">Ước tính nguy cơ trễ SLA, xuất danh sách theo hạn và so sánh mô hình trên 5.000 ticket mô phỏng.</p><div class="stack">Python · scikit-learn · JavaScript</div>
-<div class="row"><a class="lab-link demo" data-tool="ticketlens" href="/vi/ticketlens/" data-v="Mở TicketLens" data-e="Open TicketLens">Mở TicketLens</a>
-<a href="https://github.com/DeenV0/ticketlens" aria-label="TicketLens · GitHub" data-v="Mã nguồn" data-e="Source code">Mã nguồn</a></div><a class="text-link" href="/case-studies/#ticketlens" data-v="Phân tích dự án (EN)" data-e="Case study →">Phân tích dự án (EN)</a></div>
-</article>
-</div>
+<a href="https://github.com/DeenV0/evallab" title="EvalLab · GitHub" data-v="Mã nguồn" data-e="Source code">Mã nguồn</a></div><a class="text-link" href="/case-studies/#lab" data-v="Phân tích dự án (EN)" data-e="Case study →">Phân tích dự án (EN)</a></div>
+<div class="ids"><code>JSONL</code><a class="btn" href="#sample" data-v="Thử đánh giá ↓" data-e="Try a review ↓">Thử đánh giá ↓</a></div></article>
 <section class="exercise" aria-labelledby="shift-title">
 <div><div class="label" data-v="QUẢN LÝ GIỜ LÀM" data-e="TIME TRACKING">QUẢN LÝ GIỜ LÀM</div>
 <h3 id="shift-title">ShiftPay</h3>
@@ -204,17 +212,6 @@ nav a{min-height:44px}
 <div class="row"><span data-v="Đã ghi nhận" data-e="Credited">Đã ghi nhận</span><b>12h</b></div>
 <div style="height:8px;border-radius:5px;background:linear-gradient(to right,var(--mint) 75%,#df9d48 75%);margin:8px 0"></div>
 <div class="row"><span data-v="Chênh lệch" data-e="Difference">Chênh lệch</span><b data-v="100.000 ₫" data-e="100,000 ₫">100.000 ₫</b></div></div></section>
-<section class="exercise" aria-labelledby="diff-title">
-<div><div class="label" data-v="CÔNG CỤ BẢNG TÍNH" data-e="SPREADSHEET TOOL">CÔNG CỤ BẢNG TÍNH</div>
-<h3 id="diff-title">SheetDiff</h3>
-<p data-v="So sánh hai tệp Excel hoặc CSV theo mã. Tìm dòng thêm, dòng mất và từng ô đã sửa ngay trên thiết bị." data-e="Compare two Excel or CSV files by ID. Spot new rows, missing records and edited cells on your device.">So sánh hai tệp Excel hoặc CSV theo mã. Tìm dòng thêm, dòng mất và từng ô đã sửa ngay trên thiết bị.</p>
-<div class="actions"><a class="btn demo" data-tool="sheetdiff" href="/vi/sheetdiff/" data-v="Mở SheetDiff" data-e="Open SheetDiff">Mở SheetDiff</a>
-<a class="text-link" href="https://github.com/DeenV0/DeenV0.github.io/tree/main/sheetdiff" data-v="Mã nguồn" data-e="Source code">Mã nguồn</a></div><a class="text-link" href="/case-studies/#sheetdiff" data-v="Phân tích dự án (EN)" data-e="Case study →">Phân tích dự án (EN)</a></div>
-<div style="border:1px solid var(--line);border-radius:12px;padding:20px;font:15px/2 monospace">
-<div class="row" style="color:var(--sub)"><span>SKU</span><span data-v="Tồn kho" data-e="Stock">Tồn kho</span></div>
-<div class="row"><span>A01</span><span>24 → 19</span></div>
-<div class="row"><span>A02</span><span>10 → 12</span></div>
-<div class="row" style="color:var(--mint)"><span>+ A05</span><span data-v="Mới · 5" data-e="New · 5">Mới · 5</span></div></div></section>
 <section id="sample" class="exercise js" aria-labelledby="try-title">
 <div><div class="label">EVALLAB / <span data-v="VÍ DỤ MÔ PHỎNG" data-e="SAMPLE REVIEW">VÍ DỤ MÔ PHỎNG</span></div>
 <h3 id="try-title" data-v="Bạn chọn câu trả lời nào?" data-e="Which answer would you choose?">Bạn chọn câu trả lời nào?</h3>

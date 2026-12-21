@@ -76,7 +76,7 @@ function translate() {
     if (e.textContent !== value) e.textContent = value
   })
   $('#lang').textContent = t('VI','EN')
-  $('#lang').setAttribute('aria-label',t('Tiếng Việt','English'))
+  $('#lang').setAttribute('aria-label',t('VI · Tiếng Việt','EN · English'))
   $('nav').setAttribute('aria-label',t('Main','Điều hướng chính'))
   $('#notice').textContent = ''
   applyTheme()
@@ -142,17 +142,13 @@ document.addEventListener("DOMContentLoaded", () => {
     startCinema()
   })
 }, {once:true})
-function observeCards() {
-  const pictures = [...all('article canvas')]
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) {
-        icon(entry.target, pictures.indexOf(entry.target))
-        observer.unobserve(entry.target)
-      }
-    }, {rootMargin:'200px'})
-    pictures.forEach(c => observer.observe(c))
-  } else pictures.forEach(icon)
+function observeCards(){
+  const load=()=>import('/art.js')
+  if(!window.IntersectionObserver)return load()
+  const io=new IntersectionObserver(entries=>{
+    if(entries[0].isIntersecting){io.disconnect();load()}
+  },{rootMargin:'92px'})
+  io.observe($('#grid'))
 }
 scheduleMark()
 window.addEventListener('scroll',scheduleMark,{passive:true})

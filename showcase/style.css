@@ -1,0 +1,29 @@
+#grid{gap:36px}
+.story{--tone:#71e6db;--wash:#154053;align-items:center;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--panel)}
+.story:nth-child(2){--tone:#cbb5ff;--wash:#442e72}
+.story:nth-child(3){--tone:#ffd097;--wash:#683f2a}
+.story .copy{display:flex;flex-direction:column;gap:14px;padding:clamp(22px,3vw,44px)}
+.story .copy h3{font-size:clamp(32px,3vw,46px);margin:0;letter-spacing:-.055em}
+body:not(.light) .story .kind,body:not(.light) .story .label{color:var(--tone)}
+.story .copy .row{border:0;margin:0;padding:0}
+.story .copy .demo{background:var(--wash);color:white;border:1px solid var(--tone);border-radius:24px;text-decoration:none;padding:12px 20px;font-weight:700}
+.story .copy .demo:hover{background:var(--tone);color:#101425}
+.story .stack{margin:0}
+.screen{position:relative;display:grid;align-content:center;gap:16px;align-self:stretch;width:100%;aspect-ratio:auto;text-align:left;cursor:zoom-in;padding:clamp(20px,3vw,38px);color:white;background:radial-gradient(ellipse at 74% 28%,var(--wash),#0a1024 95%)}
+.screen:before{content:attr(data-label);color:var(--tone);font:600 12px system-ui;letter-spacing:.12em;text-transform:uppercase}
+.screen span{font-weight:600;font-size:15px}
+.screen:after{content:'↗';position:absolute;right:6%;top:5%;font-size:22px}
+.screen img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 14px 38px #0006}
+.screen:focus-visible{outline-offset:-4px}
+@media(min-width:851px){.story:nth-child(2){grid-template-columns:1.35fr 1fr}.story:nth-child(2) .screen{grid-area:1/1}}
+@media(prefers-reduced-motion:no-preference){.screen img{transition:transform .55s;transform:perspective(1100px) rotateY(-5deg) rotateX(3deg)}.screen:is(:hover,:focus-visible) img{transform:scale(1.035)}}
+article.exercise{margin-bottom:24px}
+article.exercise .copy{padding:0}
+article.exercise .ids{justify-content:center}
+.previewTool{width:min(94vw,1120px);padding:0;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--fg);overscroll-behavior:contain}
+.previewTool::backdrop{background:#030517df;backdrop-filter:blur(10px)}
+.previewTool header,.previewTool footer{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);padding:12px 20px}
+.previewTool footer{flex-wrap:wrap}
+.previewTool button{min-width:44px;height:44px;border-radius:50%;background:var(--line);font-size:24px}
+.previewTool img{width:100%;display:block;max-height:66vh;object-fit:contain}
+@media(max-width:850px){.story .copy{gap:10px}.screen{gap:12px}.previewTool img{width:100%}}
