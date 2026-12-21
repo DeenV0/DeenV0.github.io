@@ -82,7 +82,7 @@ $('#copy').onclick = async () => {
   }
 }
 let activeId, frame
-const sections = all('main section[id]')
+const sections = all('main > section[id]')
 const navLinks = all('nav a')
 function mark() {
   frame = null

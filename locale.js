@@ -4,8 +4,8 @@ const pages={
  "home": [
   "/",
   "/vi/",
-  "Kai Vo | Python, IT Support & Vietnamese AI Evaluation",
-  "Kai Vo (Võ Quốc Điền) | Python, hỗ trợ IT và đánh giá AI",
+  "Kai Vo | Applied AI & Automation",
+  "Kai Vo (Võ Quốc Điền) | Ứng dụng AI và tự động hóa",
   "Explore tools by Kai Vo (Võ Quốc Điền) for Vietnamese AI evaluation, spreadsheet checks, help desk analytics and shift tracking.",
   "Khám phá các công cụ của Võ Quốc Điền để đánh giá AI tiếng Việt, kiểm tra dữ liệu, phân tích ticket hỗ trợ IT và đối soát lương."
  ],

@@ -42,16 +42,22 @@ def measure(browser, url, live):
                 assert p.locator('[data-side]').count()==70
                 assert p.locator('[data-side]').evaluate_all('nodes=>nodes.every(n=>n.offsetWidth>=40 && n.offsetHeight>=40)')
         p.close()
-    # Regression: scene controls on short laptop screens and the narrow mobile menu.
+    # Check the automatic sky and controls on a short laptop and a phone.
     if not live:
         for width,height in [(1520,639),(390,844)]:
             p=browser.new_page(viewport={'width':width,'height':height})
             p.goto(url+'vi/')
             p.wait_for_selector('#motion:visible')
             p.click('#motion')
-            if p.is_visible('.scenes'):
-                p.locator('.scenes button').nth(1).click()
-                assert p.locator('.scenes button').nth(1).get_attribute('aria-pressed')=='true'
+            assert not p.locator('.scenes').count()
+            assert p.locator('#local').inner_text().strip()
+            assert p.locator('#credentials a').count()==2
+            if width==1520:
+                for local,sky in [('06:04','dawn'),('12:00','day'),('17:36','dusk'),('23:00','night')]:
+                    p.clock.set_fixed_time('2026-12-21T'+local+':00+07:00')
+                    p.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+                    expect(p.locator('body')).to_have_attribute('data-sky',sky)
+                    expect(p.locator('#local')).to_have_text(local)
             assert p.evaluate("""()=> {
               const box=s=>document.querySelector(s).getBoundingClientRect()
               return !scrollY && !document.querySelector('.hero').scrollTop &&

@@ -4,8 +4,8 @@ from pathlib import Path
 import re, json, sys
 BASE='https://kaivo.info.vn'
 DATA={
- 'home':('Kai Vo', 'Kai Vo | Python, IT Support & Vietnamese AI Evaluation',
- 'Kai Vo (Võ Quốc Điền) | Python, hỗ trợ IT và đánh giá AI',
+ 'home':('Kai Vo', 'Kai Vo | Applied AI & Automation',
+ 'Kai Vo (Võ Quốc Điền) | Ứng dụng AI và tự động hóa',
  'Explore tools by Kai Vo (Võ Quốc Điền) for Vietnamese AI evaluation, spreadsheet checks, help desk analytics and shift tracking.',
  'Khám phá các công cụ của Võ Quốc Điền để đánh giá AI tiếng Việt, kiểm tra dữ liệu, phân tích ticket hỗ trợ IT và đối soát lương.'),
  'lab':('EvalLab','EvalLab | Compare Vietnamese AI responses – Kai Vo',
@@ -45,6 +45,7 @@ def meta(k,l):
  u=url(k,l)
  img=BASE+'/social/'+k+'.png'
  person={'@type':'Person','@id':BASE+'/#kai','name':'Võ Quốc Điền','alternateName':'Kai Vo','url':BASE+'/','sameAs':['https://github.com/DeenV0','https://www.linkedin.com/in/kai-vo-1603uyd/'],'knowsAbout':['Python','IT support','Vietnamese AI evaluation','Data quality']}
+ if k=='home':person['knowsAbout'][:0]=['Applied AI','Workflow automation']
  site={'@type':'WebSite','@id':BASE+'/#site','name':'Kai Vo','url':BASE+'/','inLanguage':['en','vi'],'author':{'@id':person['@id']}}
  page={'@type':'ProfilePage' if k=='home' else 'WebPage','@id':u+'#page','name':title,'url':u,'inLanguage':l,'description':desc,'image':img,'isPartOf':{'@id':site['@id']}}
  if k=='home':page['mainEntity']={'@id':person['@id']}
