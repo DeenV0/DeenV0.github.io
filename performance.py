@@ -42,6 +42,25 @@ def measure(browser, url, live):
                 assert p.locator('[data-side]').count()==70
                 assert p.locator('[data-side]').evaluate_all('nodes=>nodes.every(n=>n.offsetWidth>=40 && n.offsetHeight>=40)')
         p.close()
+    # Regression: scene controls on short laptop screens and the narrow mobile menu.
+    if not live:
+        for width,height in [(1520,639),(390,844)]:
+            p=browser.new_page(viewport={'width':width,'height':height})
+            p.goto(url+'vi/')
+            p.wait_for_selector('#motion:visible')
+            p.click('#motion')
+            if p.is_visible('.scenes'):
+                p.locator('.scenes button').nth(1).click()
+                assert p.locator('.scenes button').nth(1).get_attribute('aria-pressed')=='true'
+            assert p.evaluate("""()=> {
+              const box=s=>document.querySelector(s).getBoundingClientRect()
+              return !scrollY && !document.querySelector('.hero').scrollTop &&
+                box('header').bottom<=box('h1').top && box('#motion').bottom<=innerHeight
+            }""")
+            p.emulate_media(reduced_motion='reduce')
+            p.wait_for_selector('#motion',state='hidden')
+            assert p.is_hidden('#replay')
+            p.close()
     # Check the default English font delivery and basic keyboard path.
     p=browser.new_page(viewport={'width':390,'height':840})
     p.set_default_timeout(10000)

@@ -1,22 +1,45 @@
+// Compact visual examples of each tool; the adjacent links open the real application.
 function icon(canvas,n){
- const c=canvas.getContext('2d')
- let [bg,edge,back,hi]=[['#103036','#51efbe','#128c80','#c2fff2'],['#241e42','#b999ff','#7154bc','#efe3ff'],['#372636','#ffac74','#be6353','#ffe7a8']][n]
- function r(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h)}
- r(0,0,180,78,bg)
- for(let i=0;i<180;i+=8)for(let j=0;j<78;j+=8)r(i,j,1,1,edge+'28')
- for(let [x,y] of [[48,23],[124,52],[134,18],[57,56],[113,12]]){r(x-1,y,3,1,edge);r(x,y-1,1,3,edge)}
- const ink='#0c1221'
- if(!n){
-  r(67,17,46,36,ink);r(69,19,42,32,edge);r(72,22,36,25,ink);r(82,53,16,4,back);r(76,57,28,3,edge)
-  for(let i=0;i<6;i++){r(78+i,29+i,3,2,hi);r(78+i,39-i,3,2,hi)}r(89,39,10,2,edge)
- }else if(n===1){
-  for(let y of [43,31,19]){
-   r(71,y,38,13,ink);r(73,y,34,13,back);r(78,y+11,24,3,back);r(73,y,4,11,edge);r(77,y-2,26,6,edge);r(73,y,34,3,edge);r(78,y-2,24,2,hi);r(99,y+6,4,3,hi)
+  const c=canvas.getContext('2d')
+  const accent=['#61e9da','#b39aff','#ffc085'][n]
+  const rect=(x,y,w,h,r,color)=>{
+    c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()
   }
- }else{
-  r(66,22,19,31,back);r(69,19,14,4,edge);r(80,25,30,28,back);r(68,29,40,25,hi);r(66,32,44,25,edge);r(66,54,44,3,back)
-  for(let i=0;i<11;i++)r(106+i,47+i,5,5,hi)
-  for(let i=-11;i<=11;i++){let w=Math.round(Math.sqrt(121-i*i));r(100-w,41+i,2*w+1,1,ink);if(Math.abs(i)<9){let u=Math.round(Math.sqrt(81-i*i));r(100-u,41+i,2*u+1,1,hi)}}
-  r(96,40,2,5,back);r(100,37,2,8,back);r(104,42,2,3,back)
- }
+  const text=(value,x,y,size=19,color='#eef2ff')=>{
+    c.fillStyle=color;c.font='600 '+size+'px monospace';c.fillText(value,x,y)
+  }
+  const bg=c.createRadialGradient(360,280,20,360,280,450)
+  bg.addColorStop(0,accent+'70');bg.addColorStop(1,'#090d21')
+  rect(0,0,720,312,0,bg)
+  for(let x=0;x<720;x+=30)for(let y=0;y<312;y+=30)rect(x,y,2,2,1,'#ffffff40')
+  c.save()
+  c.translate(360,167);c.rotate(-.055);c.translate(-360,-167)
+  rect(94,36,532,292,26,accent+'62')
+  rect(96,38,528,294,24,'#0d1226')
+  for(let i=0;i<3;i++)rect(125+i*20,65,10,10,5,i? '#59617c':accent)
+  text(['EvalLab','DataCheck','TicketLens'][n],212,78,21)
+  rect(96,100,528,2,0,'#293044')
+  if(n===0){
+    for(let i=0;i<2;i++){
+      const x=126+i*245
+      rect(x,126,222,156,15,i?'#19203a':'#10323d')
+      text(i?'B':'A',x+19,166,26,i?'#c3cbe0':accent)
+      for(let j=0;j<3;j++)rect(x+18,190+16*j,175-25*j,6,3,'#7786a3')
+      for(let j=0;j<7;j++)rect(x+18+j*27,249,21,8,4,j<(i?3:6)?accent:'#4a566e')
+    }
+  }else if(n===1){
+    const data=[['A01','240','✓'],['A02','—','!'],['A03','150','✓']]
+    data.forEach((row,i)=>{
+      rect(124,121+55*i,470,45,9,i===1?'#423046':'#191f39')
+      row.forEach((v,j)=>text(v,148+190*j,151+55*i,22,i===1?'#ffb593':accent))
+    })
+  }else{
+    text('SLA',130,147,21,accent)
+    for(let i=0;i<14;i++){
+      const h=28+[2,4,3,7,5,2,4,6,4,7,9,5,6,8][i]*13
+      rect(132+i*33,274-h,20,h,5,i===10?accent:'#6176d2')
+    }
+    rect(121,174,465,2,0,accent)
+  }
+  c.restore()
 }

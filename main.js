@@ -107,7 +107,7 @@ document.body.classList.add('ready')
 document.addEventListener("DOMContentLoaded", () => {
   requestAnimationFrame(() => {
     observeCards()
-    startKnot()
+    startCinema()
   })
 }, {once:true})
 function observeCards() {

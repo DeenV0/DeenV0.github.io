@@ -67,6 +67,13 @@ def related(k,l):
 <p id="purpose" style="margin:0 auto 12px;color:inherit">{escape(DATA[k][3+(l=='vi')])}</p>
 <div style="display:flex;justify-content:center;gap:0 20px;flex-wrap:wrap">{links}<a data-tool="privacy" href="{path('privacy',l)}?app={dict(lab='lab',shiftpay='shift').get(k,'prefs')}">Privacy · Sao lưu</a></div></div>"""
 def build(k,src,l):
+ if k=='home':
+  # Both languages use the same asset revision, including on CRLF checkouts.
+  import hashlib
+  def revision(m):
+   asset=Path(m[1]).read_text(encoding='utf8').encode()
+   return '/'+m[1]+'?v='+hashlib.sha256(asset).hexdigest()[:12]
+  src=re.sub(r'(?<=")/(main\.js|art\.js|sky\.js|cinema\.css|locale\.js)(?:\?v=[a-f0-9]+)?(?=")',revision,src)
  s=re.sub(r'<!-- SEO -->.*?<!-- END SEO -->',lambda m:'<!-- SEO -->\n'+meta(k,l)+'\n<!-- END SEO -->',src,flags=re.S)
  s=re.sub(r'<!-- RELATED -->.*?<!-- END RELATED -->',lambda m:'<!-- RELATED -->'+related(k,l)+'<!-- END RELATED -->',s,flags=re.S)
  s=re.sub(r'<html lang="[^"]+"[^>]*>',f'<html lang="{l}" data-release="seo-1" data-seo-page="{k}">',s)
