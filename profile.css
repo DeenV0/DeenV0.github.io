@@ -58,3 +58,4 @@ body:has(.kaiModal[open]){overflow:hidden}
  .resume .cvLinks{margin:14px 0}
  .resume .cvAward{display:flex;break-inside:avoid}
 }
+.credential .widePreview{overflow:hidden;border-radius:8px;margin-top:22px}.credential .widePreview img{width:147%;margin:0 0 0 -23.5%}

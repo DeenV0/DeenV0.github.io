@@ -58,15 +58,16 @@ function reset(kind){
   tools.replaceChildren(close)
   body.replaceChildren()
 }
-const previews={L22XVZNU7MTN:'/credentials/L22XVZNU7MTN.jpg'}
+const previews=new Set(['L22XVZNU7MTN','9O2G0NUQ523X','DYLKCMP9TF5E','GF124S1X8WXH','W52HNTPG2WDS'])
 for(const a of certs){
   const code=a.href.split('/').pop()
+  const preview=previews.has(code)?'/credentials/'+code+'.jpg':null
   const topic=a.querySelector('p')
   const title=a.querySelector('h3').textContent
   const issuer=a.querySelector('small').textContent.replace(' ↗','')
   a.querySelector('small').textContent=issuer
   a.setAttribute('aria-haspopup','dialog')
-  add(a,'b',previews[code]?['Xem ảnh chứng chỉ ↗','View certificate image ↗']:['Xem chi tiết →','View details →'])
+  add(a,'b',preview?['Xem ảnh chứng chỉ ↗','View certificate image ↗']:['Xem chi tiết →','View details →'])
   a.addEventListener('click',e=>{
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
     e.preventDefault()
@@ -77,14 +78,15 @@ for(const a of certs){
     const verify=link(body,a.href,['Xác minh trên Coursera ↗','Verify on Coursera ↗'],'btn')
     verify.target='_blank'
     verify.rel='noopener'
-    if(previews[code]){
-      const full=link(body,previews[code],null,'fullImage')
+    if(preview){
+      const full=link(body,preview,null,'fullImage')
+      if(code!=='L22XVZNU7MTN')full.classList.add('widePreview')
       full.target='_blank'
       full.rel='noopener'
       const image=add(full,'img')
       image.alt=title
       image.onerror=()=>image.remove()
-      image.src=previews[code]
+      image.src=preview
     }
     show()
   })
