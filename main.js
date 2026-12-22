@@ -14,7 +14,12 @@ let light = settings.read('theme') === 'light'
 let answer = ''
 const t = (en, vn) => vi ? vn : en
 
-const loadProfile=()=>import('/profile.js').catch(()=>{})
+const loadProfile=()=>import('/profile.js').catch(()=>null)
+$('#quickCV').onclick=async()=>{
+  const profile=await loadProfile()
+  if(profile?.resume)profile.resume()
+  else location.hash='about'
+}
 if('IntersectionObserver' in window){
   const near=new IntersectionObserver(entries=>{
     if(entries.some(e=>e.isIntersecting)){
@@ -135,11 +140,12 @@ function scheduleMark() {
 }
 translate()
 document.body.classList.add('ready')
+if(!location.hash&&!scrollY) $('.hero').classList.add('opening')
 // Load the decorative scene after the controls are ready.
 document.addEventListener("DOMContentLoaded", () => {
   requestAnimationFrame(() => {
     observeCards()
-    startCinema()
+    requestAnimationFrame(startCinema)
   })
 }, {once:true})
 function observeCards(){
@@ -153,7 +159,7 @@ function observeCards(){
 scheduleMark()
 window.addEventListener('scroll',scheduleMark,{passive:true})
 window.addEventListener('resize',scheduleMark)
-document.fonts?.ready.then(scheduleMark)
+if(!vi)document.fonts?.ready.then(scheduleMark)
 
 const menu = $('#menu')
 function toggleMenu(open) {

@@ -49,6 +49,10 @@ def measure(browser, url, live):
             p.goto(url+'vi/')
             p.wait_for_selector('#motion:visible')
             p.click('#motion')
+            # The 300px canvas default means the worker never delivered a frame.
+            expect(p.locator('#dust')).not_to_have_js_property('width',300)
+            if p.evaluate("typeof OffscreenCanvas!='undefined' && !!new OffscreenCanvas(1,1).getContext('webgl')"):
+                expect(p.locator('#space')).not_to_have_js_property('width',300)
             assert not p.locator('.scenes').count()
             assert p.locator('#local').inner_text().strip()
             assert p.locator('.certs a').count()==5
@@ -63,6 +67,13 @@ def measure(browser, url, live):
               return !scrollY && !document.querySelector('.hero').scrollTop &&
                 box('header').bottom<=box('h1').top && box('#motion').bottom<=innerHeight
             }""")
+            p.locator('#quickCV').press('Enter')
+            sheet=p.locator('.resume[open]')
+            expect(sheet).to_contain_text('Software Engineering · KMS')
+            expect(sheet).to_contain_text('IT Helpdesk · PLS')
+            expect(sheet.locator('.cvAward')).to_have_count(5)
+            p.keyboard.press('Escape')
+            expect(p.locator('#quickCV')).to_be_focused()
             p.emulate_media(reduced_motion='reduce')
             p.wait_for_selector('#motion',state='hidden')
             assert p.is_hidden('#replay')

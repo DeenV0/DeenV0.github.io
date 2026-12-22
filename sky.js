@@ -1,121 +1,68 @@
 function startCinema(){
-  const hero=$('.hero'), sky=$('#space'), dust=$('#dust'), sig=$('#signature')
+  let hero=$('.hero'), sky=$('#space'), dust=$('#dust'), sig=$('#signature')
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   const pause=$('#motion'), replay=$('#replay')
-  const ctx=dust.getContext('2d'), pen=sig.getContext('2d')
-  const path=new Path2D([...all('.brand #mark path')].map(e=>e.getAttribute('d')).join(' '))
-  // Keep shader compilation and texture uploads off the input thread.
-  // Retain only the latest queued frame on slow graphics hardware.
-  let worker,render,queued,busy=true
-  function fallback(){
-    worker?.terminate()
-    render=null
-    sky.hidden=true
-  }
-  try{
-    worker=new Worker('/sky-worker.js')
-    worker.onerror=fallback
-    worker.onmessage=({data})=>{
-      if(!data)return fallback()
-      busy=false
-      if(queued&&render)render(...queued)
-    }
-    const canvas=sky.transferControlToOffscreen()
-    worker.postMessage({canvas},[canvas])
-    render=(...args)=>{
-      if(busy){queued=args;return}
-      queued=null
-      busy=true
-      worker.postMessage(args)
-    }
-  }catch{fallback()}
-  const stars=[],logo=[]
-  const random=Math.random
   const small=innerWidth<760
-  for(let i=0;i<(small?720:2100);i++){
-    let x,y
-    do{x=random()*64;y=random()*64}while(!ctx.isPointInPath(path,x,y))
-    logo.push([(x-32)/64,(y-32)/64,random()*6.28,random(),random()])
-    if(i<(small?240:890))stars.push([random(),random(),random(),random()])
+  const outline=[...all('.brand #mark path')].map(e=>e.getAttribute('d')).join(' ')
+  // Keep at most one pending frame per layer, even on a slow GPU.
+  function layer(url,targets,options,onError){
+    let worker,queued,busy=true,draw
+    function send(state){
+      if(busy){queued=state;return}
+      if(draw)return draw(state)
+      busy=true
+      worker.postMessage(state)
+    }
+    function ready(){
+      busy=false
+      if(queued){const state=queued;queued=null;send(state)}
+    }
+    async function fallback(){
+      worker?.terminate()
+      busy=true
+      const nodes={}
+      for(const [key,node] of Object.entries(targets)){
+        nodes[key]=node.cloneNode()
+        node.replaceWith(nodes[key])
+      }
+      try{draw=await onError(nodes)}catch{draw=()=>{}}
+      ready()
+    }
+    try{
+      worker=new Worker(url,{type:'module'})
+      worker.onerror=fallback
+      worker.onmessage=({data})=>data?ready():fallback()
+      const transfer=[]
+      for(const [key,node] of Object.entries(targets)){
+        options[key]=node.transferControlToOffscreen()
+        transfer.push(options[key])
+      }
+      worker.postMessage(options,transfer)
+    }catch{fallback()}
+    return send
   }
+  const startSky=()=>layer('/sky-worker.js',{canvas:sky},{},({canvas})=>{
+    canvas.hidden=true
+    return ()=>{}
+  })
+  let render
+  const particles=layer('/particles.js',{dust,sig},{outline,small},async nodes=>{
+    dust=nodes.dust;sig=nodes.sig
+    const {createParticles}=await import('/particles.js')
+    return createParticles({...nodes,outline,small})
+  })
   let w,h,sw,sh,dpr,frame,time=0,last=0,opening=0,started=0,paused=false
   let lastSky=-1,quality=small?320000:1350000,slow=0,weights=[1,0,0]
   let x=0,y=0,dx=0,dy=0,pointer=0,ripple=2,rx=0,ry=0
   const clamp=n=>Math.min(1,Math.max(0,n))
   const ease=n=>clamp(n)**2*(3-2*clamp(n))
-  const tint=['#78ddff','#aca0ff','#f3f6ff','#7499ff']
   const intro=$('.intro')
   all('h1 span').forEach((el,i)=>el.style.setProperty('--i',i))
   function size(){
     dpr=Math.min(small?1.2:1.75,devicePixelRatio)
     w=dust.clientWidth;h=dust.clientHeight
     sw=sig.clientWidth;sh=sig.clientHeight
-    for(const el of [dust,sig]){
-      el.width=el.clientWidth*dpr;el.height=el.clientHeight*dpr
-      el.getContext('2d').setTransform(dpr,0,0,dpr,0,0)
-    }
     lastSky=-1
-  }
-  function mark(c,cx,cy,scale,scatter,warp){
-    c.save()
-    c.translate(cx,cy)
-    c.globalCompositeOperation='lighter'
-    for(let i=0;i<logo.length;i++){
-      const [u,v,a,r,z]=logo[i]
-      const f=ease(scatter*(1+r*.5))
-      const k=1+warp*(4+z*7)
-      const angle=a+f*2.4
-      const px=(u+Math.sin(angle)*f*(.2+r*1.9))*scale*k
-      const py=(v+Math.cos(angle)*f*(.2+r*1.9))*scale*k
-      c.fillStyle=tint[i%4]
-      c.globalAlpha=(.65+.33*Math.sin(time*2+a))*(1-warp)
-      const sz=(1+r*1.55)*(1+warp*5)
-      c.fillRect(px,py,sz,sz)
-    }
-    c.restore()
-  }
-  function field(zoom,travel){
-    ctx.clearRect(0,0,w,h)
-    const ratio=w/h
-    const horizon=.775-travel*.2
-    const mx=w*.824+h*(.025*Math.sin(.07*time)-x*.024)
-    const my=h*(.165+.125*ease((ratio-.72)/.68)-.026*Math.cos(time*.09)+y*.024)
-    for(let i=0;i<stars.length;i++){
-      const [u,v,z,a]=stars[i]
-      const k=1+zoom*(1.4+z)+travel*z*.8
-      let px=w*.5+((u-.5)*w+x*z*30+14*Math.sin(time*.07+z*7))*k
-      let py=h*.45+((v-.45)*h+y*z*19)*k
-      const edge=horizon+.55*((px/w-.5)*Math.min(1,w/h))**2
-      if((py>edge*h&&travel<.4)||py<0||px<0||px>w)continue
-      if((px-mx)**2+(py-my)**2<Math.min(.079*h,.068*w)**2)continue
-      const vx=px-rx,vy=py-ry
-      const dist=Math.hypot(vx,vy)
-      const force=pointer*clamp(1-dist/140)**2+Math.max(0,1-ripple)*clamp(1-Math.abs(dist-ripple*320)/45)
-      px+=vx/(dist+1)*force*46;py+=vy/(dist+1)*force*46
-      const sz=.4+z*z*1.7
-      ctx.globalAlpha=(1-weights[0]*.73)*(1-travel*.58)*clamp((.35+.28*Math.sin(time*(.45+a)+a*70)+.3*z)*(.16+.84*clamp(Math.abs(px/w-.5)*2.8))+force)
-      ctx.fillStyle=tint[i%4]
-      ctx.fillRect(px,py,sz,sz)
-      if(z>.985){
-        ctx.fillRect(px-3,py+.7,8,.65);ctx.fillRect(px+.7,py-4,.65,10)
-      }
-      if(zoom>.015){
-        ctx.strokeStyle=tint[i%4];ctx.beginPath();ctx.moveTo(px,py)
-        ctx.lineTo(px+(px-w*.5)*zoom*.24,py+(py-h*.45)*zoom*.24);ctx.stroke()
-      }
-    }
-    if(opening>0){
-      const warp=ease((opening-1.15)/.86)
-      mark(ctx,w*.5,h*.39,Math.min(w*.49,h*.38),1-ease(opening/.68),warp)
-    }
-    const meteor=(time%6)/1.4
-    if(meteor<1){
-      const mx=w*(.93-.68*meteor),my=h*(.04+.35*meteor)
-      const g=ctx.createLinearGradient(mx,my,mx+w*.14,my-h*.072)
-      g.addColorStop(0,'#cffbff');g.addColorStop(1,'#849fff00')
-      ctx.strokeStyle=g;ctx.globalAlpha=Math.sin(meteor*Math.PI);ctx.beginPath()
-      ctx.moveTo(mx,my);ctx.lineTo(mx+w*.14,my-h*.072);ctx.stroke()
-    }
   }
   function labels(){
     pause.setAttribute('aria-label',paused?t('Play animation','Bật chuyển động'):t('Pause animation','Tạm dừng chuyển động'))
@@ -152,35 +99,30 @@ function startCinema(){
     const vh=innerHeight,off=paused||reduced.matches
     progress.style.transform='scaleX('+scrollY/Math.max(1,document.documentElement.scrollHeight-vh)+')'
     intro.style.transform=off?'':'translateY('+Math.min(h,scrollY)*.17+'px)'
-    for(const el of cards){
-
+    const transforms=cards.map(el=>{
       const parent=el.offsetParent
-      if(!parent)continue
+      if(!parent)return
       const top=el.offsetTop+(parent===document.body?-scrollY:parent.getBoundingClientRect().top)
       const k=off||el.matches(':focus-within')?0:1-ease((vh-top)/(vh*.34))
-      el.style.transform=k?'perspective(1200px) translateY('+k*48+'px) rotateX('+k*11+'deg) scale('+(1-k*.05)+')':''
-
-    }
+      return k?'perspective(1200px) translateY('+k*48+'px) rotateX('+k*11+'deg) scale('+(1-k*.05)+')':''
+    })
+    cards.forEach((el,i)=>el.style.transform=transforms[i]||'')
     document.body.classList.toggle('deep',scrollY>32)
     document.body.style.setProperty('--fold',hero.getBoundingClientRect().bottom+'px')
-    signature()
-  }
-  function signature(){
     const rect=sig.getBoundingClientRect()
-    if(rect.top>innerHeight||rect.bottom<0)return
-    pen.clearRect(0,0,sw,sh)
-    const f=paused||reduced.matches?0:1-ease((innerHeight-rect.top)/sh)
-    mark(pen,sw*.5,sh*.5,Math.min(sw*.87,sh*.94),f,0)
+    signature=rect.top>innerHeight||rect.bottom<0?null:off?0:1-ease((innerHeight-rect.top)/sh)
+    if(off)paint()
   }
+  let signature=null
   function paint(){
     const end=document.documentElement.scrollHeight-innerHeight-scrollY
     const travel=paused||reduced.matches?0:clamp(scrollY/h)*ease(end/h)
     const zoom=opening?Math.sin(Math.PI*ease((opening-1.12)/1.1)):0
     if(render&&(lastSky<0||time-lastSky>(small ? .062 : .032)||zoom>0)){
-      render(w,h,time,zoom,travel,x,y,weights,quality)
+      render([w,h,time,zoom,travel,x,y,weights,quality])
       lastSky=time
     }
-    field(zoom,travel)
+    particles([w,h,sw,sh,dpr,zoom,travel,signature,time,opening,x,y,weights,pointer,ripple,rx,ry])
   }
   function animate(now){
     if((small||scrollY>h)&&now-last<32){frame=requestAnimationFrame(animate);return}
@@ -200,7 +142,8 @@ function startCinema(){
     pause.hidden=replay.hidden=reduced.matches
     if(paused||reduced.matches)begin(false)
     lastSky=-1
-    layout();paint()
+    if(scrollY||reduced.matches||paused||document.body.classList.contains('deep'))layout()
+    if(!reduced.matches&&!paused)paint()
     if(!paused&&!reduced.matches&&!document.hidden){
       last=performance.now();frame=requestAnimationFrame(animate)
     }
@@ -230,7 +173,7 @@ function startCinema(){
     if(scrollY>50&&opening)begin(false)
     if(!pending)pending=requestAnimationFrame(()=>{pending=0;layout()})
   },{passive:true})
-  new ResizeObserver(()=>{size();sync()}).observe(dust.parentElement)
+  new ResizeObserver(()=>{if(w!==dust.clientWidth||h!==dust.clientHeight||sw!==sig.clientWidth||sh!==sig.clientHeight){size();sync()}}).observe(dust.parentElement)
   reduced.addEventListener('change',()=>sync())
   document.addEventListener('visibilitychange',()=>{updateSky();sync()})
   updateSky()
@@ -238,4 +181,12 @@ function startCinema(){
   size()
   begin(!reduced.matches&&!scrollY&&!location.hash)
   sync()
+  // Let the logo appear before competing for GPU resources.
+  function start(){
+    render=startSky()
+    lastSky=-1
+    paint()
+  }
+  if(small&&opening)setTimeout(start,600)
+  else start()
 }

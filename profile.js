@@ -87,7 +87,7 @@ for(const a of certs){
 }
 const cvButton=add(about.firstElementChild,'button',['Xem CV ↗','View CV ↗'],'btn cvOpen')
 const second=add(one('#contact .actions'),'button',['Xem CV ↗','View CV ↗'],'btn alt')
-function resume(){
+export function resume(){
   reset('resume')
   const print=add(tools,'button',['In / Lưu PDF','Print / Save PDF'])
   print.onclick=()=>window.print()
