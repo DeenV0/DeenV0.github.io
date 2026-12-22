@@ -2,6 +2,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin
+from urllib.robotparser import RobotFileParser
 import xml.etree.ElementTree as ET
 import json, struct
 from seo import BASE, DATA, default, file, generate, path, url
@@ -79,12 +80,20 @@ def browser_check(browser,base,live):
    for lang in ('en','vi'):
     assert '/case-studies/#'+key in file('home',lang).read_text()
   p.close()
- if live:
-  with browser.new_page() as p:
-   r=p.request.get(base+'sitemap.xml')
-   def locations(root):
-    return sorted(el.text for el in root.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc'))
-   assert r.ok and locations(ET.fromstring(r.body()))==locations(ET.parse('sitemap.xml').getroot())
+ # A crawler requests these resources directly, outside the page's script CSP.
+ with browser.new_page() as p:
+  robots=p.request.get(urljoin(base,'robots.txt'))
+  assert robots.status==200 and robots.headers['content-type'].startswith('text/plain')
+  rules=RobotFileParser()
+  rules.parse(robots.text().splitlines())
+  assert BASE+'/sitemap.xml' in (rules.site_maps() or [])
+  r=p.request.get(urljoin(base,'sitemap.xml'))
+  def locations(root):
+   return sorted(el.text for el in root.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc'))
+  assert r.ok and locations(ET.fromstring(r.body()))==locations(ET.parse('sitemap.xml').getroot())
+  for dest in locations(ET.fromstring(r.body())):
+   assert rules.can_fetch('Googlebot',dest) and rules.can_fetch('*',dest),dest
+   assert p.request.get(dest.replace(BASE+'/',base,1)).ok,dest
  print('SEO routes passed',base)
 
 if __name__=='__main__':static_check()

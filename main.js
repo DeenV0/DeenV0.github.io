@@ -10,9 +10,46 @@ const settings = {
 }
 let vi = (new URL(location.href).searchParams.get('lang') || (document.documentElement.lang==='vi'?'vi':settings.read('lang'))) === 'vi'
 let light = settings.read('theme') === 'light'
-let paintedTheme
+
 let answer = ''
 const t = (en, vn) => vi ? vn : en
+
+const loadProfile=()=>import('/profile.js').catch(()=>null)
+$('#quickCV').onclick=async()=>{
+  const profile=await loadProfile()
+  if(profile?.resume)profile.resume()
+  else location.hash='about'
+}
+if('IntersectionObserver' in window){
+  const near=new IntersectionObserver(entries=>{
+    if(entries.some(e=>e.isIntersecting)){
+      near.disconnect()
+      loadProfile()
+    }
+  },{rootMargin:'550px'})
+  all('#about,#credentials,#contact').forEach(e=>near.observe(e))
+}else loadProfile()
+
+const more=$('#more'),courses=$('#courses')
+more.onclick=async()=>{
+  if(more.ariaBusy==='true')return
+  more.ariaBusy='true'
+  try{
+    if(!courses.children.length){
+      const m=await import('/courses.js')
+      courses.textContent=''
+      m.list(courses)
+    }
+    courses.hidden=!courses.hidden
+  }catch{
+    courses.hidden=false
+    courses.textContent=t('Unable to load. Try again.','Chưa tải được. Vui lòng thử lại.')
+  }finally{
+    more.ariaBusy='false'
+    more.setAttribute('aria-expanded',String(!courses.hidden))
+    if(!courses.hidden)more.scrollIntoView({block:'start'})
+  }
+}
 
 function applyTheme() {
   document.body.classList.toggle('light', light)
@@ -20,11 +57,8 @@ function applyTheme() {
   $('#theme svg').innerHTML = light
     ? '<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z"/>'
     : '<circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/>'
-  $('meta[name="theme-color"]').content = light ? '#f5f8ff' : '#090e18'
-  if (paintedTheme !== undefined && paintedTheme !== light) {
-    landscape(light)
-    paintedTheme = light
-  }
+  $('meta[name="theme-color"]').content = light ? '#f5f8ff' : '#070913'
+
 }
 
 function feedback() {
@@ -47,7 +81,7 @@ function translate() {
     if (e.textContent !== value) e.textContent = value
   })
   $('#lang').textContent = t('VI','EN')
-  $('#lang').setAttribute('aria-label',t('Tiếng Việt','English'))
+  $('#lang').setAttribute('aria-label',t('VI · Tiếng Việt','EN · English'))
   $('nav').setAttribute('aria-label',t('Main','Điều hướng chính'))
   $('#notice').textContent = ''
   applyTheme()
@@ -85,7 +119,7 @@ $('#copy').onclick = async () => {
   }
 }
 let activeId, frame
-const sections = all('main section[id]')
+const sections = all('main > section[id]')
 const navLinks = all('nav a')
 function mark() {
   frame = null
@@ -106,27 +140,46 @@ function scheduleMark() {
 }
 translate()
 document.body.classList.add('ready')
-// Let the text and controls paint before the decorative pixel art.
+if(!location.hash&&!scrollY) $('.hero').classList.add('opening')
+// Load the decorative scene after the controls are ready.
 document.addEventListener("DOMContentLoaded", () => {
   requestAnimationFrame(() => {
-    landscape(light)
-    paintedTheme = light
     observeCards()
+    requestAnimationFrame(startCinema)
   })
 }, {once:true})
-function observeCards() {
-  const pictures = [...all('article canvas')]
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) {
-        icon(entry.target, pictures.indexOf(entry.target))
-        observer.unobserve(entry.target)
-      }
-    }, {rootMargin:'200px'})
-    pictures.forEach(c => observer.observe(c))
-  } else pictures.forEach(icon)
+function observeCards(){
+  const load=()=>import('/art.js')
+  if(!window.IntersectionObserver)return load()
+  const io=new IntersectionObserver(entries=>{
+    if(entries[0].isIntersecting){io.disconnect();load()}
+  },{rootMargin:'92px'})
+  io.observe($('#grid'))
 }
 scheduleMark()
 window.addEventListener('scroll',scheduleMark,{passive:true})
 window.addEventListener('resize',scheduleMark)
-document.fonts?.ready.then(scheduleMark)
+if(!vi)document.fonts?.ready.then(scheduleMark)
+
+const menu = $('#menu')
+function toggleMenu(open) {
+  $('#links').classList.toggle('open',open)
+  menu.setAttribute('aria-expanded',String(open))
+}
+menu.onclick = () => {
+  const open = menu.getAttribute('aria-expanded') !== 'true'
+  toggleMenu(open)
+  if (open) $('#links a').focus()
+}
+document.addEventListener('keydown',event => {
+  if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+    toggleMenu(false)
+    menu.focus()
+  }
+})
+document.addEventListener('click',event => {
+  if (!menu.contains(event.target)) toggleMenu(false)
+})
+document.addEventListener('focusin',event => {
+  if (!event.target.closest('#links,#menu')) toggleMenu(false)
+})

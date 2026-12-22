@@ -42,6 +42,71 @@ def measure(browser, url, live):
                 assert p.locator('[data-side]').count()==70
                 assert p.locator('[data-side]').evaluate_all('nodes=>nodes.every(n=>n.offsetWidth>=40 && n.offsetHeight>=40)')
         p.close()
+    # Check the automatic sky and controls on a short laptop and a phone.
+    if not live:
+        for width,height in [(1520,639),(390,844)]:
+            p=browser.new_page(viewport={'width':width,'height':height})
+            p.goto(url+'vi/')
+            p.wait_for_selector('#motion:visible')
+            p.click('#motion')
+            # The 300px canvas default means the worker never delivered a frame.
+            expect(p.locator('#dust')).not_to_have_js_property('width',300)
+            if p.evaluate("typeof OffscreenCanvas!='undefined' && !!new OffscreenCanvas(1,1).getContext('webgl')"):
+                expect(p.locator('#space')).not_to_have_js_property('width',300)
+            assert not p.locator('.scenes').count()
+            assert p.locator('#local').inner_text().strip()
+            assert p.locator('.certs a').count()==5
+            if width==1520:
+                for local,sky in [('06:04','dawn'),('12:00','day'),('17:36','dusk'),('23:00','night')]:
+                    p.clock.set_fixed_time('2026-12-21T'+local+':00+07:00')
+                    p.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+                    expect(p.locator('body')).to_have_attribute('data-sky',sky)
+                    expect(p.locator('#local')).to_have_text(local)
+            assert p.evaluate("""()=> {
+              const box=s=>document.querySelector(s).getBoundingClientRect()
+              return !scrollY && !document.querySelector('.hero').scrollTop &&
+                box('header').bottom<=box('h1').top && box('#motion').bottom<=innerHeight
+            }""")
+            p.locator('#quickCV').press('Enter')
+            sheet=p.locator('.resume[open]')
+            expect(sheet).to_contain_text('Software Engineering · KMS')
+            expect(sheet).to_contain_text('IT Helpdesk · PLS')
+            expect(sheet.locator('.cvAward')).to_have_count(5)
+            p.keyboard.press('Escape')
+            expect(p.locator('#quickCV')).to_be_focused()
+            p.emulate_media(reduced_motion='reduce')
+            p.wait_for_selector('#motion',state='hidden')
+            assert p.is_hidden('#replay')
+            p.locator('#grid').scroll_into_view_if_needed()
+            expect(p.locator('.screen img')).to_have_count(3)
+            for card in p.locator('.story').all():
+                card.locator('.screen').press('Enter')
+                preview=p.locator('.previewTool[open]')
+                expect(preview).to_be_visible()
+                assert preview.locator('a').evaluate('a=>a.href')==card.locator('.demo').evaluate('a=>a.href')
+                preview.locator('img').evaluate('img=>img.decode()')
+                p.keyboard.press('Escape')
+                expect(card.locator('.screen')).to_be_focused()
+            p.locator('#about').scroll_into_view_if_needed()
+            p.click('.cvOpen')
+            expect(p.locator('.resume[open] .cvAward')).to_have_count(5)
+            p.keyboard.press('Escape')
+            p.locator('.certs a').first.press('Enter')
+            expect(p.locator('.credential[open] img')).to_be_visible()
+            p.keyboard.press('Escape')
+            p.click('#more')
+            expect(p.locator('#courses details')).to_have_count(5)
+            expect(p.locator('#courses a')).to_have_count(39)
+            urls=p.locator('#credentials a').evaluate_all('a=>a.map(el=>el.href)')
+            assert len(set(urls))==44
+            assert all(u.startswith('https://www.coursera.org/account/accomplishments/') for u in urls)
+            p.fill('#courses input','IBM')
+            expect(p.locator('#courses a:visible')).to_have_count(2)
+            p.fill('#courses input','no-such-course')
+            expect(p.locator('#courses a:visible')).to_have_count(0)
+            p.click('#more')
+            expect(p.locator('#courses')).to_be_hidden()
+            p.close()
     # Check the default English font delivery and basic keyboard path.
     p=browser.new_page(viewport={'width':390,'height':840})
     p.set_default_timeout(10000)
