@@ -23,6 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: python3 exam-server/test_convert_exam.py
       - run: node exam-server/test.mjs
       - run: PGPASSWORD=disposable psql -h localhost -U postgres -v ON_ERROR_STOP=1 -f exam-server/check.sql
   preview:
